@@ -9,6 +9,7 @@
 	import { t } from '#lib/i18n/index.ts';
 	import { CATEGORIES, type Category } from '#lib/registry/types.ts';
 	import { haystack, matches } from '#lib/search-text.ts';
+	import { handOff } from '#lib/handoff.ts';
 	import { search } from '#lib/search.svelte.ts';
 	import { BUNDLED, homeTools } from '#lib/site-config.ts';
 	import { ext, kindOf, suggest } from '#lib/suggest.ts';
@@ -106,6 +107,7 @@
 								available
 								{deleteMin}
 								idPrefix="suggest-"
+								onpick={() => handOff(dropped)}
 							/>
 						</li>
 					{/each}

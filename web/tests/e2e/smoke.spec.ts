@@ -49,6 +49,21 @@ test('homepage: compact grid and the "Most used" row', async ({ page }) => {
 	await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText('password');
 });
 
+test('give a file first: suggestions, then the tool opens with it loaded', async ({ page }) => {
+	await page.goto('en/');
+	await page.getByTestId('home-file-input').setInputFiles([fixture('pdf/text3.pdf'), fixture('pdf/text3.pdf')]);
+	const suggested = page.getByRole('region', { name: 'Suggested tools for your file' });
+	await expect(suggested.getByRole('link').first()).toHaveAccessibleName('Merge PDF');
+	await page.getByTestId('home-file-input').setInputFiles(fixture('pdf/text3.pdf'));
+	await expect(suggested.getByRole('link').first()).toHaveAccessibleName('Compress PDF');
+	await suggested.getByRole('link', { name: 'Compress PDF' }).click();
+	await expect(page).toHaveURL(/\/en\/compress-pdf\/$/);
+	await expect(page.getByText('text3.pdf')).toBeVisible(); // no second file picker
+	await page.goto('en/');
+	await page.getByTestId('home-file-input').setInputFiles({ name: 'data.xyz', mimeType: '', buffer: Buffer.from('x') });
+	await expect(page.getByRole('status')).toContainText('XYZ');
+});
+
 test('theme toggle switches and persists', async ({ page }) => {
 	await page.goto('en/');
 	await page.getByRole('button', { name: 'Dark mode' }).click();
