@@ -20,7 +20,7 @@
 			await goto(resolve('/admin') + '/');
 		} catch (err) {
 			const code = err instanceof AdminError ? err.code : 'unknown';
-			error = t(lang, ['wrong', 'too-many', 'not-found', 'offline'].includes(code) ? `admin.err.${code as 'wrong'}` : 'admin.err.unknown');
+			error = t(lang, ['wrong', 'too-many', 'busy', 'not-found', 'offline'].includes(code) ? `admin.err.${code as 'wrong'}` : 'admin.err.unknown');
 		} finally {
 			busy = false;
 		}

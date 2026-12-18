@@ -76,6 +76,11 @@ export async function loadSiteConfig(): Promise<SiteConfig> {
 	}
 }
 
+let live: Promise<SiteConfig> | null = null;
+
+/** loadSiteConfig() once per page load, shared by the layout (banner), homepage and tool pages. */
+export const siteConfig = (): Promise<SiteConfig> => (live ??= loadSiteConfig());
+
 /** Only http(s) links or same-site paths are followed (never javascript: and the like). */
 export function safeLink(link: string): string | null {
 	const l = link.trim();

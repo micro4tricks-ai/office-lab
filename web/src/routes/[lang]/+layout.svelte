@@ -5,12 +5,20 @@
 	import { REPO_URL } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { keepOfflineCurrent } from '#lib/offline.ts';
+	import { BUNDLED, safeLink, siteConfig, type Notice } from '#lib/site-config.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 	const lang = $derived(data.lang);
 
-	onMount(keepOfflineCurrent);
+	// The announcement banner from the site config (set in the admin dashboard, roadmap Stage 3 B3).
+	let banner = $state<Notice>(BUNDLED.banner);
+	onMount(() => {
+		keepOfflineCurrent();
+		siteConfig().then((c) => (banner = c.banner));
+	});
+	const bannerText = $derived(banner.enabled ? banner[lang].trim() : '');
+	const bannerLink = $derived(safeLink(banner.link));
 
 	// Keep <html lang/dir> right after client-side language switches.
 	$effect(() => {
@@ -20,6 +28,14 @@
 </script>
 
 <Header {lang} />
+{#if bannerText}
+	<div class="banner" role="region" aria-label={t(lang, 'site.banner')}>
+		<p class="container">
+			{bannerText}
+			{#if bannerLink}<a href={bannerLink} rel={bannerLink.startsWith('/') ? undefined : 'noopener'}>{t(lang, 'site.more')}</a>{/if}
+		</p>
+	</div>
+{/if}
 <main id="main" tabindex="-1">
 	{@render children()}
 </main>
@@ -39,6 +55,20 @@
 </footer>
 
 <style>
+	.banner {
+		background: var(--accent-soft);
+		color: var(--accent-strong);
+		border-bottom: 1px solid var(--border);
+		font-weight: 600;
+		font-size: 0.92rem;
+	}
+	.banner p {
+		padding-block: var(--space-2);
+		text-align: center;
+	}
+	.banner a {
+		margin-inline-start: var(--space-2);
+	}
 	main {
 		outline: none;
 		min-height: calc(100vh - 140px);

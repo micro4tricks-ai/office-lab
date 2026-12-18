@@ -5,6 +5,7 @@
 	import { t } from '#lib/i18n/index.ts';
 	import { api } from '#lib/admin/api.ts';
 	import { adminLang } from '#lib/admin/lang.svelte.ts';
+	import SiteSettings from '#lib/admin/SiteSettings.svelte';
 	import ToolsManager from '#lib/admin/ToolsManager.svelte';
 	import type { Lang } from '#lib/registry/types.ts';
 
@@ -18,8 +19,12 @@
 		ready = true;
 	});
 
-	const tabs: { id: 'tools'; panel: Component<{ lang: Lang }> }[] = [{ id: 'tools', panel: ToolsManager }];
-	let current = $state<(typeof tabs)[number]['id']>('tools');
+	type TabId = 'tools' | 'settings';
+	const tabs: { id: TabId; panel: Component<{ lang: Lang }> }[] = [
+		{ id: 'tools', panel: ToolsManager },
+		{ id: 'settings', panel: SiteSettings }
+	];
+	let current = $state<TabId>('tools');
 	const Panel = $derived(tabs.find((x) => x.id === current)!.panel);
 
 	/** Arrow keys move between tabs (WAI-ARIA tabs pattern). */

@@ -11,7 +11,7 @@
 	import { haystack, matches } from '#lib/search-text.ts';
 	import { handOff } from '#lib/handoff.ts';
 	import { search } from '#lib/search.svelte.ts';
-	import { BUNDLED, homeTools, loadSiteConfig, type SiteConfig } from '#lib/site-config.ts';
+	import { BUNDLED, homeTools, safeLink, siteConfig, type SiteConfig } from '#lib/site-config.ts';
 	import { ext, kindOf, suggest } from '#lib/suggest.ts';
 	import type { PageProps } from './$types';
 
@@ -31,7 +31,7 @@
 	let cfg = $state<SiteConfig>(BUNDLED);
 
 	onMount(async () => {
-		const [s, live] = await Promise.all([serverInfo(), loadSiteConfig()]);
+		const [s, live] = await Promise.all([serverInfo(), siteConfig()]);
 		caps = s.tools;
 		deleteMin = s.deleteAfterMin;
 		cfg = live;
@@ -182,9 +182,29 @@
 	{:else}
 		<p class="none" role="status">{t(lang, 'search.none')}</p>
 	{/each}
+
+	<!-- The owner's business call to action, from the site config (roadmap Stage 3 B3). -->
+	{#if cfg.cta.enabled && cfg.cta[lang].trim() && safeLink(cfg.cta.link)}
+		<aside class="cta" aria-label={t(lang, 'site.cta')}>
+			<p>{cfg.cta[lang]}</p>
+			<a class="btn btn-primary" href={safeLink(cfg.cta.link)} rel={cfg.cta.link.startsWith('/') ? undefined : 'noopener'}>{t(lang, 'site.ctaGo')}</a>
+		</aside>
+	{/if}
 </div>
 
 <style>
+	.cta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding: var(--space-4);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		font-weight: 600;
+	}
 	/* The homepage may use up to ~1800px (other pages keep the usual width). */
 	.body {
 		max-width: 112.5rem;

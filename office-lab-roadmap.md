@@ -168,7 +168,7 @@ Tick each item when it is done and committed.
 - [x] A4. Wording and privacy page
 - [x] B1. Login
 - [x] B2. Tools manager
-- [ ] B3. Site settings
+- [x] B3. Site settings
 - [ ] B4. Statistics
 - [ ] B5. Server health
 - [ ] B6. Error log

@@ -8,7 +8,7 @@
 	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { minutes, t } from '#lib/i18n/index.ts';
 	import { toolById } from '#lib/registry/tools.ts';
-	import { loadSiteConfig } from '#lib/site-config.ts';
+	import { siteConfig } from '#lib/site-config.ts';
 	import { widgets } from '#lib/widgets/index.ts';
 	import type { PageProps } from './$types';
 
@@ -22,7 +22,7 @@
 	/** Switched off in the admin dashboard (server version). The page stays: links keep working. */
 	let off = $state(false);
 	onMount(async () => {
-		const [s, cfg] = await Promise.all([serverInfo(), loadSiteConfig()]);
+		const [s, cfg] = await Promise.all([serverInfo(), siteConfig()]);
 		serverOk = s.tools.has(tool.id);
 		deleteMin = s.deleteAfterMin;
 		off = cfg.tools.some((e) => e.id === tool.id && !e.enabled);
