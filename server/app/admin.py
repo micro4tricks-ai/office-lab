@@ -66,7 +66,9 @@ def _enabled() -> bool:
 
 
 def _digest(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
+    """What the store keeps for a session. It includes the current password hash, so setting a
+    new password ends every session started with the old one."""
+    return hashlib.sha256(f"{token}:{settings.admin_password_hash}".encode()).hexdigest()
 
 
 def new_session() -> str:

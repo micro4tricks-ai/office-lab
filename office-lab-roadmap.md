@@ -172,5 +172,5 @@ Tick each item when it is done and committed.
 - [x] B4. Statistics
 - [x] B5. Server health
 - [x] B6. Error log
-- [ ] B7. Dashboard UI
-- [ ] Acceptance criteria met and deployment guide provided
+- [x] B7. Dashboard UI
+- [x] Acceptance criteria met and deployment guide provided

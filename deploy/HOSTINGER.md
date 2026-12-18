@@ -1,5 +1,7 @@
 # تشغيل «المعمل» (نسخة الخادم) على VPS من Hostinger
 
+> لوحة الإدارة (/admin) ومتغيراتها وتشغيل الموقع بجانب تطبيق آخر وHTTPS: الملخص في [DEPLOY.md](DEPLOY.md).
+
 نسخة الخادم = الموقع + أدوات الخادم (Word/Excel/PowerPoint إلى PDF، ضغط PDF قوي، PDF إلى Word، OCR للملفات الكبيرة، الكتب الإلكترونية، pandoc، رابط إلى PDF).
 كل شيء يعمل داخل Docker: ثلاث حاويات (Caddy للموقع وHTTPS، وFastAPI للتحويل، وGotenberg فيه LibreOffice وChromium).
 

@@ -336,3 +336,10 @@ def test_error_log_keeps_tool_time_and_type_only(c, monkeypatch):
     dump = "\n".join(con.iterdump())
     con.close()
     assert "ahmad" not in dump and "أحمد" not in dump and "no-such-tool" not in dump
+
+
+def test_a_new_password_ends_old_sessions(c, monkeypatch):
+    c.cookies.set("olab_admin", login(c).cookies["olab_admin"])
+    assert c.get("/api/admin/check").status_code == 204
+    monkeypatch.setattr(settings, "admin_password_hash", admin.make_hash("another long password"))
+    assert c.get("/api/admin/check", follow_redirects=False).status_code == 302
