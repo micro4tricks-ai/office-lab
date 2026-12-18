@@ -91,6 +91,8 @@
 							{lang}
 							name={e[lang].name}
 							desc={e[lang].desc}
+							category={e.category}
+							runsOn={e.runsOn}
 							available={e.runsOn === 'device' || caps.has(e.id)}
 							{deleteMin}
 							idPrefix="featured-"
@@ -112,6 +114,8 @@
 							{lang}
 							name={e[lang].name}
 							desc={e[lang].desc}
+							category={e.category}
+							runsOn={e.runsOn}
 							available={e.runsOn === 'device' || caps.has(e.id)}
 							{deleteMin}
 						/>
@@ -146,7 +150,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
-		min-height: 40px;
+		min-height: var(--tap);
 		padding: 0 var(--space-3);
 		border: 1px solid var(--border);
 		border-radius: 999px;

@@ -73,7 +73,8 @@ describe('site config (src/lib/site-config.json)', () => {
 				expect(e[lang].desc.trim(), `${e.id} ${lang}`).not.toBe('');
 			}
 		}
-		expect(cfg.tools.filter((e) => e.featured).map((e) => e.id).sort()).toEqual([...FEATURED].sort());
+		// The "Most used" row: 8 tools (which ones is the owner's choice, in the file or the dashboard).
+		expect(cfg.tools.filter((e) => e.featured)).toHaveLength(8);
 	});
 
 	it('the homepage shows enabled tools in order', () => {

@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { minutes, t } from '../i18n';
 	import { formatList } from '../registry/tools';
-	import type { Lang, Tool } from '../registry/types';
+	import type { Category, Lang, Tool } from '../registry/types';
 	import Icon from './Icon.svelte';
 
 	let {
@@ -13,6 +13,8 @@
 		desc,
 		deleteMin = 10,
 		idPrefix = '',
+		category,
+		runsOn,
 		onpick
 	}: {
 		tool: Tool;
@@ -25,11 +27,14 @@
 		deleteMin?: number;
 		/** Keeps the tooltip's id unique when a tool is shown twice (the "Most used" row). */
 		idPrefix?: string;
+		/** From the site config (the admin can move a tool); defaults: the registry's. */
+		category?: Category;
+		runsOn?: 'device' | 'server';
 		/** Runs before the link is followed. */
 		onpick?: () => void;
 	} = $props();
 
-	const server = $derived(tool.runtime === 'server');
+	const server = $derived((runsOn ?? (tool.runtime === 'server' ? 'server' : 'device')) === 'server');
 	const tipId = $derived(`tip-${idPrefix}${tool.id}`);
 	const fmt = (list: string[]) => formatList(list, 4).join(' · ');
 	const serverNote = $derived(
@@ -45,7 +50,7 @@
 	onclick={onpick}
 	aria-describedby={tipId}
 >
-	<span class="icon"><Icon name={tool.category} size={18} /></span>
+	<span class="icon"><Icon name={category ?? tool.category} size={18} /></span>
 	<h3>{name ?? tool.i18n[lang].title}</h3>
 	{#if server}
 		<span class="server" title={serverNote}><Icon name="server" size={14} /></span>
