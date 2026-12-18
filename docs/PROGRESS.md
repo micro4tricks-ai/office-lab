@@ -1,8 +1,9 @@
 # Progress
 Current phase: done through 6; now the owner's roadmap (`office-lab-roadmap.md`, the source of truth for this work).
-Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1, Stage 2, then Stage 3 Part B (admin dashboard).
+Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done, awaiting the owner's OK), Stage 2, then Stage 3 Part B (admin dashboard).
 
 ## Done
+- [x] Roadmap Stage 1 (2026-12-18) — compact homepage from `web/src/lib/site-config.json`: sticky header bar with search, one-row filters with counts, 56px cards with tooltips, 2/4/6/7/8-column grid up to 1800px, "Most used" row, bilingual search with Arabic spelling variants and "/". 1920x1080: 70 unique tools on the first screen (was 5); 375x812: 15 (was 1). Screenshots in docs/screenshots/stage-1 (`node web/scripts/home-shots.mjs`)
 - [x] Roadmap Stage 3 Part A (2026-12-18) — server rules: auto-delete (≤ DELETE_AFTER_MIN after the job, timers + sweeper + start-up), job files in a tmpfs (never on disk/backups), run-time limits (size, files/job, jobs/IP/day, concurrency, heavy slots, timeout), job queue, wording + privacy page. 81 server pytest, 156 vitest, server e2e 14/14 against the Docker stack
 - [x] Phase 6 (2026-10-12, owner asked) — audio/video, WhatsApp → PDF, background removal + upscaling, API keys; 114 tools (93 browser + 21 server); 156 vitest, 205 playwright on the Pages build, 114 against the Docker stack, 100 server pytest in the container
 - [x] Phase 5 (2026-10-12) — SEO, PWA, tool chains, privacy/about, README screenshots; Lighthouse (local, mobile) home 94/100/100/100, tool page 94/100/100/100; 144 vitest + 179 playwright green
@@ -104,6 +105,7 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1, Stag
 - Pro: `server/app/translate.py` in its own `translate` container (internal + egress), key only there, daily character budget, text never logged.
 
 ## Decisions / defaults used
+- Stage 1 (2026-12-18): tools.ts stays the source for what a tool does and its page; site-config.json is how the homepage presents them (names/descs copied from the registry, then edited there). `site-config.test.ts` keeps them in step (UPDATE_SITE_CONFIG=1 adds new tools, keeps edits). Search haystack also includes registry keywords + formats (not shown). The hero's tool-chains link lives in the footer only. Header search on every page sends you to the homepage as you type (`goto(home, { reset: false })` — Kit 3 has no keepFocus).
 - Stage 3 A (2026-12-18): owner chose "delete at once after download, 10 minutes at the latest" (not a literal 10-minute hold). Limits = env defaults (config.py) overlaid by saved values (limits.py ← SQLite kv on /data); MAX_MB is also the ceiling (Caddy's BODY_MAX). Daily IP count = HMAC(secret, ip), today+yesterday only; API keys exempt. Queue: CONCURRENCY 2 / HEAVY_CONCURRENCY 1 (was CPU count) — e2e against the stack can time out when desktop+mobile send heavy jobs at once; rerun. uvicorn access log off (it held IPs). Translation (the 22nd server tool) is text-only in its own container: no files on disk, keeps its own rate + daily character budget.
 - Phase 6: video stays in the browser up to 500 MB (bytes in memory); WebCodecs codecs vary by browser → error `codec` points to Chrome/Edge or the server tool. MP4 prefers H.264 (plays everywhere).
 - ffmpeg.wasm not used: its core is GPL and 30 MB; Mediabunny uses the browser's own encoders.
@@ -160,7 +162,7 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1, Stag
 - CSP keeps 'unsafe-inline' for scripts (SvelteKit start-up script, Markdown preview iframe) — connect-src 'self' is what stops files leaving.
 
 ## Next step (exact)
-- Roadmap Stage 1 (compact homepage, `site-config.json`) — wait for the owner's go. Stage 3 Part B (admin) comes after Stages 1–2 and will edit that site-config.
+- Roadmap Stage 2 (drop a file → suggestions, camera, batch ZIP, remembered assets) — wait for the owner's OK on Stage 1. Stage 3 Part B (admin) comes after Stage 2 and will edit site-config.json through the API.
 - Planned work is done except accounts/payments (commercial phase, needs its own plan with the owner).
 - Pages has no custom domain: Search Console wants robots.txt at the domain root, so submit sitemap.xml by hand (or move to the VPS domain).
 - Hosting the server version is the owner's call (Hostinger KVM 2+, guide in deploy/HOSTINGER.md). Docker Desktop is installed on this PC.

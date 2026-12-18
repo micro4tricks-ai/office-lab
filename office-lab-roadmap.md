@@ -150,7 +150,7 @@ Tick each item when it is done and committed.
 - [x] 4. Grid
 - [x] 5. "Most used" row
 - [x] 6. Search
-- [ ] Acceptance criteria met and screenshots provided
+- [x] Acceptance criteria met and screenshots provided
 
 ### Stage 2
 - [ ] 1. Drop zone
