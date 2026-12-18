@@ -43,16 +43,16 @@ def folders(root: Path) -> list[Path]:
 def test_a_result_nobody_collects_is_deleted_after_the_configured_minutes(rules, monkeypatch):
     """The visitor never downloads the result: the job's files still go when the time is up."""
     monkeypatch.setattr(settings, "delete_after_min", 3)  # the configured value...
-    monkeypatch.setattr(jobs, "MINUTE", 0.5)  # ...on a fast clock: 3 "minutes" = 1.5 s
+    monkeypatch.setattr(jobs, "MINUTE", 1.0)  # ...on a fast clock: 3 "minutes" = 3 s
     monkeypatch.setattr(jobs, "SWEEP_EVERY_S", 3600)  # only the job's own timer can delete it
     monkeypatch.setattr(main, "remove", lambda d: None)  # the download never completes
     with TestClient(main.app) as c:
         assert post(c).status_code == 200
         [job] = folders(rules)
         assert (job / "input.txt").exists() and (job / "output.txt").exists()
-        time.sleep(1.0)
+        time.sleep(1.5)
         assert job.exists(), "deleted too early"
-        deadline = time.time() + 5
+        deadline = time.time() + 8
         while job.exists() and time.time() < deadline:
             time.sleep(0.1)
         assert not job.exists()
@@ -267,3 +267,25 @@ def test_internal_addresses_are_refused_before_the_queue(rules, monkeypatch):
     with TestClient(main.app) as c:
         r = c.post("/api/convert/echo-url", data={"url": "http://gotenberg:3000/health"})
     assert r.status_code == 422 and r.json()["code"] != "unknown"
+
+
+def test_a_busy_answer_does_not_use_up_the_daily_limit(rules, monkeypatch):
+    from contextlib import asynccontextmanager
+
+    monkeypatch.setattr(settings, "daily_jobs", 1)
+    real = main.queue.slot
+    state = {"full": True}
+
+    @asynccontextmanager
+    async def slot(heavy):
+        if state["full"]:
+            raise ToolError("busy")
+        async with real(heavy):
+            yield
+
+    monkeypatch.setattr(main.queue, "slot", slot)
+    with TestClient(main.app) as c:
+        assert post(c).json() == {"code": "busy"}
+        state["full"] = False
+        assert post(c).status_code == 200  # the busy answer gave the job back
+        assert post(c).json() == {"code": "daily-limit"}

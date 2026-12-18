@@ -24,6 +24,13 @@ export type ServerInfo = {
 };
 
 let info: Promise<ServerInfo> | null = null;
+let known: ServerInfo | null = null;
+
+/** Numbers for server error messages ({mb}, {files}, {jobs}): the server's, once it has answered. */
+export function errorVars(): Record<string, number> {
+	const s = known ?? { maxMB: 100, maxFiles: 40, dailyJobs: 100 };
+	return { mb: s.maxMB, files: s.maxFiles, jobs: s.dailyJobs };
+}
 
 /** What the server can do and its limits (from /api/capabilities); defaults when there is none. */
 export function serverInfo(): Promise<ServerInfo> {
@@ -42,6 +49,7 @@ export function serverInfo(): Promise<ServerInfo> {
 				deleteAfterMin: num(j.deleteAfterMin, d.deleteAfterMin) || d.deleteAfterMin
 			};
 		})
+		.then((s) => (known = s))
 		.catch(none);
 	return info;
 }

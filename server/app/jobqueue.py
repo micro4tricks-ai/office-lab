@@ -15,6 +15,10 @@ from .errors import ToolError
 
 class JobQueue:
     def __init__(self) -> None:
+        self.reset()
+
+    def reset(self) -> None:
+        """Empty queue, new lock: call when the app (and its event loop) starts."""
         self.running = 0
         self.heavy_running = 0
         self._waiting: list[tuple[int, bool]] = []  # (ticket, heavy), in arrival order

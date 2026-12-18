@@ -6,7 +6,7 @@
 	import ProgressBar from '#lib/components/ProgressBar.svelte';
 	import ResultList, { type Item } from '#lib/components/ResultList.svelte';
 	import Seo from '#lib/components/Seo.svelte';
-	import { serverCapabilities } from '#lib/config.ts';
+	import { errorVars, serverCapabilities } from '#lib/config.ts';
 	import { takeHandoff } from '#lib/handoff.ts';
 	import { formatSize, t } from '#lib/i18n/index.ts';
 	import {
@@ -281,7 +281,7 @@
 					<p role="status">{t(lang, 'pipe.running', { n: stepNow + 1, total: steps.length, name: steps[stepNow]?.tool.i18n[lang].title ?? '' })}</p>
 					<ProgressBar value={ratio} label={t(lang, 'pipe.run')} />
 				{/if}
-				<ResultList {lang} {items} maxMB={first.maxMB} />
+				<ResultList {lang} {items} maxMB={first.maxMB} vars={errorVars()} />
 				{#if !busy}<div class="bar"><button class="btn" type="button" onclick={again}>{t(lang, 'tool.again')}</button></div>{/if}
 			{/if}
 		</section>

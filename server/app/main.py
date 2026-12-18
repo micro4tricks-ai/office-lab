@@ -48,6 +48,7 @@ TIMEOUT_GRACE_S = 30
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     limits.reset()
+    queue.reset()
     sweep(everything=True)  # files from before a restart can't be downloaded any more
     task = asyncio.create_task(sweeper())
     yield
@@ -174,11 +175,17 @@ async def convert(
     if (1 if file is not None else 0) + len(assets or []) > lim.max_files:
         raise ToolError("too-many-files")
     # Programs with an API key have their own limits; visitors get a number of jobs per day.
-    if not keyed and not store.count_job(get_remote_address(request), lim.daily_jobs):
+    counted = not keyed
+    if counted and not store.count_job(get_remote_address(request), lim.daily_jobs):
         raise ToolError("daily-limit")
 
-    async with queue.slot(tool.heavy):
-        out, job = await _run(tool, file if tool.accepts else None, ext if tool.accepts else "", assets, url, opts, lim)
+    try:
+        async with queue.slot(tool.heavy):
+            counted = False  # it runs: it counts, whatever the result
+            out, job = await _run(tool, file if tool.accepts else None, ext if tool.accepts else "", assets, url, opts, lim)
+    finally:
+        if counted:  # turned away before running ("busy"): give the job back
+            store.uncount_job(get_remote_address(request))
 
     headers = {"X-Office-Lab-Note": job.note} if job.note else {}
     return FileResponse(

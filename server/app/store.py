@@ -84,6 +84,13 @@ def prune() -> None:
         con.execute("DELETE FROM ip_day WHERE day < ?", (day(time.time() - 86400),))
 
 
+def uncount_job(ip: str) -> None:
+    """Gives a job back (it was turned away before running, e.g. the server was busy)."""
+    today, key = day(), ip_key(ip)  # before connect(): ip_key reads the store itself (one lock)
+    with connect() as con:
+        con.execute("UPDATE ip_day SET jobs = jobs - 1 WHERE day = ? AND ip = ? AND jobs > 0", (today, key))
+
+
 def count_job(ip: str, limit: int) -> bool:
     """Counts one job for this IP today; False (and not counted) when it would pass `limit` (0 = none)."""
     today, key = day(), ip_key(ip)

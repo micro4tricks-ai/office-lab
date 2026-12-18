@@ -2,7 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { asset } from '$app/paths';
 	import Icon from '../components/Icon.svelte';
-	import { serverCapabilities } from '../config';
+	import { errorVars, serverCapabilities } from '../config';
 	import { downloadFile } from '../download';
 	import { t } from '../i18n';
 	import { buildDocument, drawDiagrams, type Mode } from '../markdown/document';
@@ -111,7 +111,7 @@
 			const [pdf] = await sendToServer('html-to-pdf', { file: index, assets }, { background: true });
 			downloadFile({ ...pdf, name: `${name()}.pdf` });
 		} catch (e) {
-			directError = t(lang, `err.${e instanceof ConvertError ? e.code : 'unknown'}`, { mb: 100 });
+			directError = t(lang, `err.${e instanceof ConvertError ? e.code : 'unknown'}`, errorVars());
 			if (!(e instanceof ConvertError)) console.error('[office-lab] markdown direct pdf:', e);
 		} finally {
 			directBusy = false;

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
+	import { errorVars } from '../config';
 	import { downloadFile } from '../download';
 	import { t } from '../i18n';
 	import { sendToServer } from '../remote';
@@ -34,7 +35,7 @@
 			if (out.type.startsWith('image/')) preview = URL.createObjectURL(new Blob([out.bytes as BlobPart], { type: out.type }));
 		} catch (err) {
 			const code = err instanceof ConvertError ? err.code : 'unknown';
-			error = code === 'options' ? t(lang, 'w.web.badUrl') : t(lang, `err.${code}`, { mb: tool.maxMB });
+			error = code === 'options' ? t(lang, 'w.web.badUrl') : t(lang, `err.${code}`, errorVars());
 		} finally {
 			busy = false;
 		}

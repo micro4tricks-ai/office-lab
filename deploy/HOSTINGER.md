@@ -87,7 +87,7 @@ cd /opt/office-lab && git pull && cd deploy && docker compose up -d --build && d
 | `RATE_LIMIT` | `30/minute` | عدد الطلبات لكل عنوان IP |
 | `CONCURRENCY` | `2` | عدد التحويلات في نفس الوقت |
 | `HEAVY_CONCURRENCY` | `1` | منها كم تحويل «ثقيل» (OCR، FFmpeg، LibreOffice، calibre، Ghostscript) |
-| `JOBS_TMPFS` | `1g` | مساحة الملفات المؤقتة — في الذاكرة فقط، لا تُكتب على القرص ولا تدخل أي نسخة احتياطية |
+| `JOBS_TMPFS` | `1g` | مساحة الملفات المؤقتة — في الذاكرة فقط، لا تُحفظ على قرص الخادم ولا تدخل أي نسخة احتياطية |
 | `CORS_ORIGINS` | فارغ | مواقع أخرى مسموح لها تستخدم الـAPI (مثل نسخة GitHub Pages) |
 | `API_KEYS` | فارغ | مفاتيح البرامج الأخرى (بصمات فقط، مفصولة بفاصلة) — انظر أسفل |
 | `KEY_RATE_LIMIT` | `120/minute` | عدد الطلبات لكل مفتاح |
