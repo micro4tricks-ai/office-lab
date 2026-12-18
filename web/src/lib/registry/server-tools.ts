@@ -183,8 +183,8 @@ export const serverTools: Tool[] = [
 		from: ['pdf'],
 		to: ['xlsx'],
 		i18n: {
-			ar: { title: 'PDF إلى Excel', desc: 'استخرج الجداول من ملف PDF إلى Excel: كل جدول في ورقة، والأرقام أرقام يمكن جمعها، والجداول العربية من اليمين لليسار.', keywords: ['pdf إلى excel', 'استخراج جدول', 'pdf اكسل', 'جداول pdf'] },
-			en: { title: 'PDF to Excel', desc: 'Pull the tables out of a PDF into Excel: one sheet per table, numbers as numbers, Arabic tables right to left.', keywords: ['pdf to excel', 'extract tables', 'pdf to xlsx', 'table'] }
+			ar: { title: 'PDF إلى Excel', desc: 'استخرج الجداول من ملف PDF إلى Excel: كل جدول في ورقة، والأرقام أرقام يمكن جمعها، والجداول العربية من اليمين لليسار. الجداول ذات الخطوط نتيجتها أدق؛ راجع الناتج إن كان الجدول بلا خطوط.', keywords: ['pdf إلى excel', 'استخراج جدول', 'pdf اكسل', 'جداول pdf'] },
+			en: { title: 'PDF to Excel', desc: 'Pull the tables out of a PDF into Excel: one sheet per table, numbers as numbers, Arabic tables right to left. Tables with ruled lines come out most accurately; check the result if yours has none.', keywords: ['pdf to excel', 'extract tables', 'pdf to xlsx', 'table'] }
 		}
 	}),
 	server({

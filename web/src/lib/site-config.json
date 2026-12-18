@@ -2706,11 +2706,11 @@
 			],
 			"ar": {
 				"name": "PDF إلى Excel",
-				"desc": "استخرج الجداول من ملف PDF إلى Excel: كل جدول في ورقة، والأرقام أرقام يمكن جمعها، والجداول العربية من اليمين لليسار."
+				"desc": "استخرج الجداول من ملف PDF إلى Excel: كل جدول في ورقة، والأرقام أرقام يمكن جمعها، والجداول العربية من اليمين لليسار. الجداول ذات الخطوط نتيجتها أدق؛ راجع الناتج إن كان الجدول بلا خطوط."
 			},
 			"en": {
 				"name": "PDF to Excel",
-				"desc": "Pull the tables out of a PDF into Excel: one sheet per table, numbers as numbers, Arabic tables right to left."
+				"desc": "Pull the tables out of a PDF into Excel: one sheet per table, numbers as numbers, Arabic tables right to left. Tables with ruled lines come out most accurately; check the result if yours has none."
 			}
 		},
 		{

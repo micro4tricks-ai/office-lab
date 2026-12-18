@@ -48,7 +48,7 @@
 | `html-to-pdf` HTML to PDF | HTML / HTM → PDF | server | Print a saved HTML page to PDF with Chromium, with full Arabic support. |
 | `url-to-pdf` Web page to PDF | own page → PDF | server | Enter the address of any web page and save it as PDF. |
 | `pdf-to-word` PDF to Word | PDF → DOCX | server | Turn a PDF into an editable Word document, with tables and images. Works on text PDFs; scans need OCR first. |
-| `pdf-to-excel` PDF to Excel | PDF → XLSX | server | Pull the tables out of a PDF into Excel: one sheet per table, numbers as numbers, Arabic tables right to left. |
+| `pdf-to-excel` PDF to Excel | PDF → XLSX | server | Pull the tables out of a PDF into Excel: one sheet per table, numbers as numbers, Arabic tables right to left. Tables with ruled lines come out most accurately; check the result if yours has none. |
 | `pdf-to-pdfa` PDF to PDF/A | PDF → PDF | server | Convert a PDF to the PDF/A archiving format that courts and government offices ask for. |
 | `compress-pdf-strong` Strong PDF compression | PDF → PDF | server | Stronger compression with Ghostscript, or pick a target size (e.g. 2 MB for an upload portal). |
 | `repair-pdf` Repair PDF | PDF → PDF | server | Try to fix a damaged PDF that won’t open by recovering what can still be read. |
