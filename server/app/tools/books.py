@@ -77,6 +77,6 @@ register(ServerTool("pdf-to-epub", frozenset({"pdf"}), ebook, ("ebook-convert",)
 register(ServerTool("mobi-to-epub", frozenset({"mobi", "azw", "azw3"}), ebook, ("ebook-convert",), params={"to": "epub"}, timeout=300))
 
 register(ServerTool("document-convert", frozenset(READERS), pandoc, ("pandoc",),
-                    {"to": Opt("choice", "docx", tuple(WRITERS))}))
-register(ServerTool("latex-to-word", frozenset({"tex"}), pandoc, ("pandoc",), params={"to": "docx"}))
-register(ServerTool("word-to-latex", frozenset({"docx", "odt"}), pandoc, ("pandoc",), params={"to": "tex"}))
+                    {"to": Opt("choice", "docx", tuple(WRITERS))}, heavy=False))
+register(ServerTool("latex-to-word", frozenset({"tex"}), pandoc, ("pandoc",), params={"to": "docx"}, heavy=False))
+register(ServerTool("word-to-latex", frozenset({"docx", "odt"}), pandoc, ("pandoc",), params={"to": "tex"}, heavy=False))

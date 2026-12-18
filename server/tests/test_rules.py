@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from app import jobs, limits, main
 from app.config import settings
 from app.errors import ToolError
+from app.jobqueue import JobQueue
 from app.registry import TOOLS, Job, Opt, ServerTool
 
 
@@ -185,3 +186,71 @@ def test_the_job_timeout_caps_every_tool(rules, monkeypatch):
     assert (r.status_code, r.json()) == (504, {"code": "timeout"})
     assert seen["timeout"] == 10
     assert folders(rules) == []
+
+
+# --- A3. Job queue ---------------------------------------------------------------------------
+
+
+def test_heavy_jobs_take_turns_and_light_ones_pass(monkeypatch):
+    monkeypatch.setattr(settings, "concurrency", 2)
+    monkeypatch.setattr(settings, "heavy_concurrency", 1)
+    q = JobQueue()
+    order: list[str] = []
+
+    async def job(name: str, heavy: bool, hold: asyncio.Event):
+        async with q.slot(heavy):
+            order.append(f"{name}+")
+            await hold.wait()
+            order.append(f"{name}-")
+
+    async def scenario():
+        h1, h2, l1 = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        t1 = asyncio.create_task(job("ocr", True, h1))
+        await asyncio.sleep(0.01)
+        t2 = asyncio.create_task(job("ffmpeg", True, h2))
+        await asyncio.sleep(0.01)
+        assert (q.running, q.waiting) == (1, 1)  # the second heavy job waits...
+        t3 = asyncio.create_task(job("pandoc", False, l1))
+        await asyncio.sleep(0.01)
+        assert order == ["ocr+", "pandoc+"]  # ...while a light one goes past it
+        l1.set()
+        h1.set()
+        await asyncio.sleep(0.01)
+        assert order[-1] == "ffmpeg+"
+        h2.set()
+        await asyncio.gather(t1, t2, t3)
+        assert (q.running, q.heavy_running, q.waiting) == (0, 0, 0)
+
+    asyncio.run(scenario())
+
+
+def test_a_full_queue_answers_busy(monkeypatch):
+    monkeypatch.setattr(settings, "concurrency", 1)
+    monkeypatch.setattr(settings, "queue_wait_s", 5)
+    q = JobQueue()
+
+    async def scenario():
+        hold = asyncio.Event()
+
+        async def first():
+            async with q.slot(False):
+                await hold.wait()
+
+        t = asyncio.create_task(first())
+        await asyncio.sleep(0.01)
+        limits.reset()
+        monkeypatch.setattr(limits, "get", lambda: limits.Limits(**{**limits.defaults().__dict__, "queue_wait_s": 0}))
+        with pytest.raises(ToolError) as e:
+            async with q.slot(False):
+                pass
+        assert e.value.code == "busy" and q.waiting == 0
+        hold.set()
+        await t
+
+    asyncio.run(scenario())
+
+
+def test_heavy_tools_are_marked_heavy():
+    for tid in ("ocr-pdf-server", "media-convert", "word-to-pdf", "ebook-convert", "compress-pdf-strong"):
+        assert TOOLS[tid].heavy, tid
+    assert not TOOLS["document-convert"].heavy

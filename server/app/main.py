@@ -22,6 +22,7 @@ from starlette.background import BackgroundTask
 from . import gotenberg, limits, store, tools  # noqa: F401  (tools: registers every server tool)
 from .config import settings
 from .errors import ToolError
+from .jobqueue import queue
 from .keys import key_name
 from .jobs import check_zip, finished, new_job_dir, remove, save_upload, sweep, sweeper
 from .registry import TOOLS, Job
@@ -46,7 +47,6 @@ TIMEOUT_GRACE_S = 30
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     limits.reset()
-    app.state.slots = asyncio.Semaphore(limits.get().concurrency)
     sweep(everything=True)  # files from before a restart can't be downloaded any more
     task = asyncio.create_task(sweeper())
     yield
@@ -174,15 +174,8 @@ async def convert(
     if not keyed and not store.count_job(get_remote_address(request), lim.daily_jobs):
         raise ToolError("daily-limit")
 
-    slots: asyncio.Semaphore = request.app.state.slots
-    try:
-        await asyncio.wait_for(slots.acquire(), lim.queue_wait_s)
-    except TimeoutError:
-        raise ToolError("busy") from None
-    try:
+    async with queue.slot(tool.heavy):
         out, job = await _run(tool, file if tool.accepts else None, ext if tool.accepts else "", assets, url, opts, lim)
-    finally:
-        slots.release()
 
     headers = {"X-Office-Lab-Note": job.note} if job.note else {}
     return FileResponse(
