@@ -52,7 +52,9 @@ test.describe('admin dashboard', () => {
 		await expect(page.getByRole('tab', { name: 'Tools' })).toBeVisible();
 	});
 
-	test('disabling a tool removes it from the homepage without a rebuild', async ({ page }) => {
+	test('disabling a tool removes it from the homepage without a rebuild', async ({ page }, info) => {
+		// It changes the live settings: one project only, so desktop and phone runs can't collide.
+		test.skip(info.project.name !== 'desktop', 'changes shared server state');
 		await signIn(page);
 		await page.getByRole('button', { name: 'English' }).click();
 		await page.getByRole('tab', { name: 'Tools' }).click();
@@ -76,7 +78,9 @@ test.describe('admin dashboard', () => {
 		await expect(page.getByRole('link', { name: 'Merge PDF' }).first()).toBeVisible();
 	});
 
-	test('banner, statistics, health and the error log', async ({ page }) => {
+	test('banner, statistics, health and the error log', async ({ page }, info) => {
+		// It changes the live settings: one project only, so desktop and phone runs can't collide.
+		test.skip(info.project.name !== 'desktop', 'changes shared server state');
 		await signIn(page);
 		await page.getByRole('button', { name: 'English' }).click();
 		await page.getByRole('tab', { name: 'Settings' }).click();
