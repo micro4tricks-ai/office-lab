@@ -114,4 +114,11 @@ describe('site config (src/lib/site-config.json)', () => {
 		expect(back.order).toBeGreaterThan(Math.max(...saved.tools.map((e) => e.order)));
 		expect(homeTools(merged).map((e) => e.id)).not.toContain(first.id);
 	});
+
+	it('the server knows every tool id, to accept device statistics only for real tools', () => {
+		const file = fileURLToPath(new URL('../../../server/app/known_tools.json', import.meta.url));
+		const want = JSON.stringify(tools.map((t) => t.id).sort(), null, '\t') + '\n';
+		if (process.env.UPDATE_SITE_CONFIG) writeFileSync(file, want);
+		expect(readFileSync(file, 'utf-8'), 'run with UPDATE_SITE_CONFIG=1').toBe(want);
+	});
 });

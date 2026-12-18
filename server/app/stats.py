@@ -11,8 +11,10 @@
 Everything is kept 90 days (errors: the last 2000), then deleted by the sweeper.
 """
 
+import json
 import re
 import time
+from pathlib import Path
 
 from . import store
 
@@ -23,6 +25,9 @@ MAX_TOOLS_PER_DAY = 400
 MAX_SEARCHES_PER_DAY = 2000
 
 TOOL_ID = re.compile(r"^[a-z0-9-]{1,60}$")
+# Every tool id of the site (kept in step with the web registry by a unit test): the pages may
+# only report runs of real tools, so made-up ids can't fill the table.
+KNOWN = frozenset(json.loads((Path(__file__).parent / "known_tools.json").read_text(encoding="utf-8")))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (day TEXT NOT NULL, tool TEXT NOT NULL, source TEXT NOT NULL,
@@ -37,13 +42,18 @@ store.register_schema(SCHEMA)
 
 
 def record_run(tool: str, source: str, ok: bool, ms: float) -> None:
+    """Device runs (reported by pages) only for known tools; server runs always count."""
     if not TOOL_ID.match(tool) or source not in ("device", "server"):
+        return
+    if source == "device" and tool not in KNOWN:
         return
     ms = int(max(0, min(ms, 3_600_000)))
     today = store.day()
     with store.connect() as con:
         known = con.execute("SELECT 1 FROM runs WHERE day = ? AND tool = ? AND source = ?", (today, tool, source)).fetchone()
-        if not known and con.execute("SELECT COUNT(*) FROM runs WHERE day = ?", (today,)).fetchone()[0] >= MAX_TOOLS_PER_DAY:
+        if (source == "device" and not known
+                and con.execute("SELECT COUNT(*) FROM runs WHERE day = ? AND source = 'device'", (today,)).fetchone()[0]
+                >= MAX_TOOLS_PER_DAY):
             return
         con.execute(
             "INSERT INTO runs (day, tool, source, ok, fail, ms) VALUES (?, ?, ?, ?, ?, ?) "

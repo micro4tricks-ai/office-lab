@@ -145,6 +145,8 @@ class SearchEvent(BaseModel):
 @limiter.limit("120/minute")
 async def stat_run(request: Request, body: RunEvent):
     """A tool that ran in the visitor's browser: its id, worked or not, how long. Nothing else."""
+    if body.tool not in stats.KNOWN:
+        return JSONResponse({"code": "not-found"}, status_code=422)
     stats.record_run(body.tool, "device", body.ok, body.ms)
     return Response(status_code=204)
 
