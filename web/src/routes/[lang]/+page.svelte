@@ -7,6 +7,7 @@
 	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { CATEGORIES, type Category } from '#lib/registry/types.ts';
+	import { haystack, matches } from '#lib/search-text.ts';
 	import { search } from '#lib/search.svelte.ts';
 	import { BUNDLED, homeTools } from '#lib/site-config.ts';
 	import type { PageProps } from './$types';
@@ -30,19 +31,12 @@
 	const featured = shown.filter((e) => e.featured);
 	const counts = Object.fromEntries(used.map((c) => [c, shown.filter((e) => e.category === c).length]));
 
-	const norm = (s: string) => s.toLowerCase().replace(/[ً-ْ]/g, '').trim();
-
-	const visible = $derived.by(() => {
-		const q = norm(search.q);
-		return shown.filter((e) => {
-			if (active !== 'all' && e.category !== active) return false;
-			if (!q) return true;
-			const { tool } = e;
-			const { keywords } = tool.i18n[lang];
-			const hay = norm([tool.id, e[lang].name, e[lang].desc, ...keywords, ...tool.from, ...tool.to].join(' '));
-			return q.split(/\s+/).every((w) => hay.includes(w));
-		});
-	});
+	// Search (roadmap Stage 1.6): as you type, Arabic and English names and descriptions,
+	// ignoring diacritics and alef / ya / ta-marbuta spellings (lib/search-text.ts).
+	const hays = new Map(shown.map((e) => [e.id, haystack(e)]));
+	const visible = $derived(
+		shown.filter((e) => (active === 'all' || e.category === active) && matches(hays.get(e.id)!, search.q))
+	);
 
 	const groups = $derived(
 		used

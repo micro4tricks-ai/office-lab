@@ -40,12 +40,25 @@
 		} catch {}
 	}
 
+	/** "/" jumps to the search box (unless you are typing somewhere already). */
+	function slash(e: KeyboardEvent) {
+		if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+		const el = e.target as HTMLElement | null;
+		if (el?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+		e.preventDefault();
+		const box = document.getElementById('q') as HTMLInputElement | null;
+		box?.focus();
+		box?.select();
+	}
+
 	function rememberLang() {
 		try {
 			localStorage.setItem('lang', other);
 		} catch {}
 	}
 </script>
+
+<svelte:window onkeydown={slash} />
 
 <a class="skip" href="#main">{t(lang, 'nav.skip')}</a>
 <header>
@@ -65,6 +78,7 @@
 				placeholder={t(lang, 'search.placeholder')}
 				autocomplete="off"
 				enterkeyhint="search"
+				aria-keyshortcuts="/"
 			/>
 		</div>
 		<nav class="actions" aria-label={t(lang, 'nav.settings')}>

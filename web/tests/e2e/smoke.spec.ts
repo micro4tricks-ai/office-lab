@@ -27,6 +27,28 @@ test('search filters the tool grid', async ({ page }) => {
 	await expect(page.getByRole('status')).toBeVisible();
 });
 
+test('search: "/" focuses it, Arabic spellings and the other language match', async ({ page }) => {
+	await page.goto('ar/');
+	await page.locator('main').click({ position: { x: 5, y: 5 } });
+	await page.keyboard.press('/');
+	await expect(page.getByRole('searchbox')).toBeFocused();
+	await page.keyboard.type('اضافه صوره'); // «إضافة … صورة» written without hamza and with ه
+	await expect(page.getByRole('link', { name: 'إضافة نص أو صورة إلى PDF' })).toBeVisible();
+	await page.getByRole('searchbox').fill('merge');
+	await expect(page.getByRole('link', { name: 'دمج ملفات PDF' })).toBeVisible();
+});
+
+test('homepage: compact grid and the "Most used" row', async ({ page }) => {
+	await page.goto('en/');
+	const most = page.getByRole('region', { name: 'Most used' });
+	await expect(most.getByRole('link')).toHaveCount(8);
+	const card = page.getByRole('link', { name: 'Unlock PDF' });
+	const box = (await card.boundingBox())!;
+	expect(box.height).toBeLessThanOrEqual(64);
+	await card.focus();
+	await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText('password');
+});
+
 test('theme toggle switches and persists', async ({ page }) => {
 	await page.goto('en/');
 	await page.getByRole('button', { name: 'Dark mode' }).click();

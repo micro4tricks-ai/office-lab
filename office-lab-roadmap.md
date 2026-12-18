@@ -149,7 +149,7 @@ Tick each item when it is done and committed.
 - [x] 3. Compact cards
 - [x] 4. Grid
 - [x] 5. "Most used" row
-- [ ] 6. Search
+- [x] 6. Search
 - [ ] Acceptance criteria met and screenshots provided
 
 ### Stage 2
