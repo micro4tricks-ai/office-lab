@@ -19,7 +19,7 @@ test.describe('tool chains', () => {
 	test.describe.configure({ timeout: 120_000 });
 
 	test('ready-made: iPhone photos → one compact PDF', async ({ page }) => {
-		await page.goto('en/pipelines/');
+		await page.goto('en/pipelines/', { waitUntil: 'networkidle' }); // buttons work once the scripts run
 		await page.getByRole('button', { name: 'iPhone photos → one compact PDF' }).click();
 		await expect(page.getByRole('heading', { level: 3 })).toHaveCount(3);
 		await expect(page.getByRole('heading', { level: 3 }).first()).toContainText('HEIC');
@@ -32,7 +32,7 @@ test.describe('tool chains', () => {
 	});
 
 	test('build a chain, save it, and run it after a reload', async ({ page }) => {
-		await page.goto('en/pipelines/');
+		await page.goto('en/pipelines/', { waitUntil: 'networkidle' }); // buttons work once the scripts run
 		await page.getByTestId('add-step').selectOption('merge-pdf');
 		await page.getByTestId('add-step').selectOption('pdf-page-numbers');
 		await page.getByLabel('Chain name').fill('Merge and number');

@@ -159,7 +159,7 @@ Tick each item when it is done and committed.
 - [x] 4. Mobile camera
 - [x] 5. Batch
 - [x] 6. Remembered assets
-- [ ] Acceptance criteria met
+- [x] Acceptance criteria met
 
 ### Stage 3
 - [x] A1. Auto-delete
