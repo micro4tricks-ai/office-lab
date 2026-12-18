@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { absolute, BASE as base } from '#lib/seo.ts';
 	import ToolCard from '#lib/components/ToolCard.svelte';
 	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.ts';
-	import { tools } from '#lib/registry/tools.ts';
 	import { CATEGORIES, type Category } from '#lib/registry/types.ts';
+	import { haystack, matches } from '#lib/search-text.ts';
+	import { search } from '#lib/search.svelte.ts';
+	import { BUNDLED, homeTools } from '#lib/site-config.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const lang = $derived(data.lang);
 
-	let query = $state('');
 	let active = $state<Category | 'all'>('all');
 	let caps = $state(new Set<string>());
 	let deleteMin = $state(DELETE_AFTER_MIN);
@@ -25,20 +25,18 @@
 		deleteMin = s.deleteAfterMin;
 	});
 
-	const used = CATEGORIES.filter((c) => tools.some((t) => t.category === c));
+	// Everything on this page comes from the site config (names, order, categories, featured).
+	const shown = homeTools(BUNDLED);
+	const used = CATEGORIES.filter((c) => shown.some((e) => e.category === c));
+	const featured = shown.filter((e) => e.featured);
+	const counts = Object.fromEntries(used.map((c) => [c, shown.filter((e) => e.category === c).length]));
 
-	const norm = (s: string) => s.toLowerCase().replace(/[ً-ْ]/g, '').trim();
-
-	const visible = $derived.by(() => {
-		const q = norm(query);
-		return tools.filter((tool) => {
-			if (active !== 'all' && tool.category !== active) return false;
-			if (!q) return true;
-			const { title, desc, keywords } = tool.i18n[lang];
-			const hay = norm([tool.id, title, desc, ...keywords, ...tool.from, ...tool.to].join(' '));
-			return q.split(/\s+/).every((w) => hay.includes(w));
-		});
-	});
+	// Search (roadmap Stage 1.6): as you type, Arabic and English names and descriptions,
+	// ignoring diacritics and alef / ya / ta-marbuta spellings (lib/search-text.ts).
+	const hays = new Map(shown.map((e) => [e.id, haystack(e)]));
+	const visible = $derived(
+		shown.filter((e) => (active === 'all' || e.category === active) && matches(hays.get(e.id)!, search.q))
+	);
 
 	const groups = $derived(
 		used
@@ -63,47 +61,64 @@
 	}}
 />
 
-<section class="hero">
-	<div class="container">
-		<h1>{t(lang, 'app.name')}</h1>
-		<p class="tagline">{t(lang, 'app.tagline')}</p>
-		<div class="search">
-			<label class="visually-hidden" for="q">{t(lang, 'search.label')}</label>
-			<span class="search-icon"><Icon name="search" /></span>
-			<input
-				id="q"
-				type="search"
-				bind:value={query}
-				placeholder={t(lang, 'search.placeholder')}
-				autocomplete="off"
-			/>
-		</div>
-		<a class="cta" href={resolve('/[lang]/pipelines', { lang }) + '/'}><Icon name="chain" size={18} />{t(lang, 'pipe.cta')}</a>
-	</div>
-</section>
+<!-- The search box is in the sticky header bar (Header.svelte); no hero (roadmap Stage 1.2). -->
+<h1 class="visually-hidden">{t(lang, 'app.name')}</h1>
 
 <div class="container body">
 	{#if used.length > 1}
-		<div class="chips" role="group" aria-label={t(lang, 'search.label')}>
+		<div class="chips" role="group" aria-label={t(lang, 'cat.filter')}>
 			<button type="button" aria-pressed={active === 'all'} onclick={() => (active = 'all')}>
-				{t(lang, 'cat.all')}
+				{t(lang, 'cat.all')}<span class="count">{shown.length}</span>
 			</button>
 			{#each used as c (c)}
 				<button type="button" aria-pressed={active === c} onclick={() => (active = c)}>
-					<Icon name={c} size={18} />
-					{t(lang, `cat.${c}`)}
+					<Icon name={c} size={16} />
+					{t(lang, `cat.${c}`)}<span class="count">{counts[c]}</span>
 				</button>
 			{/each}
 		</div>
+	{/if}
+
+	<!-- Roadmap Stage 1.5: the tools marked "featured" in the site config, while not searching. -->
+	{#if featured.length && active === 'all' && !search.q.trim()}
+		<section class="group featured" aria-labelledby="featured-h">
+			<h2 id="featured-h"><Icon name="star" />{t(lang, 'home.featured')}</h2>
+			<ul class="grid">
+				{#each featured as e (e.id)}
+					<li>
+						<ToolCard
+							tool={e.tool}
+							{lang}
+							name={e[lang].name}
+							desc={e[lang].desc}
+							category={e.category}
+							runsOn={e.runsOn}
+							available={e.runsOn === 'device' || caps.has(e.id)}
+							{deleteMin}
+							idPrefix="featured-"
+						/>
+					</li>
+				{/each}
+			</ul>
+		</section>
 	{/if}
 
 	{#each groups as g (g.c)}
 		<section class="group" aria-labelledby="cat-{g.c}">
 			<h2 id="cat-{g.c}"><Icon name={g.c} />{t(lang, `cat.${g.c}`)}</h2>
 			<ul class="grid">
-				{#each g.list as tool (tool.id)}
+				{#each g.list as e (e.id)}
 					<li>
-						<ToolCard {tool} {lang} available={tool.runtime === 'browser' || caps.has(tool.id)} {deleteMin} />
+						<ToolCard
+							tool={e.tool}
+							{lang}
+							name={e[lang].name}
+							desc={e[lang].desc}
+							category={e.category}
+							runsOn={e.runsOn}
+							available={e.runsOn === 'device' || caps.has(e.id)}
+							{deleteMin}
+						/>
 					</li>
 				{/each}
 			</ul>
@@ -114,114 +129,97 @@
 </div>
 
 <style>
-	.hero {
-		background: var(--surface);
-		border-bottom: 1px solid var(--border);
-		padding: var(--space-12) 0 var(--space-8);
-		text-align: center;
-	}
-	h1 {
-		font-size: clamp(2rem, 6vw, 3rem);
-		font-weight: 800;
-		color: var(--accent-strong);
-	}
-	.tagline {
-		margin-top: var(--space-2);
-		color: var(--muted);
-		font-size: clamp(1rem, 2.5vw, 1.2rem);
-	}
-	.search {
-		position: relative;
-		max-width: 36rem;
-		margin: var(--space-6) auto 0;
-	}
-	.search-icon {
-		position: absolute;
-		inset-inline-start: var(--space-4);
-		top: 50%;
-		transform: translateY(-50%);
-		color: var(--muted);
-		display: flex;
-		pointer-events: none;
-	}
-	.search input {
-		width: 100%;
-		min-height: 52px;
-		padding-inline: calc(var(--space-4) * 2 + 20px) var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		background: var(--bg);
-		font-size: 1.05rem;
-	}
-	.search input:focus-visible {
-		border-color: var(--accent);
-	}
+	/* The homepage may use up to ~1800px (other pages keep the usual width). */
 	.body {
-		padding-block: var(--space-8) var(--space-12);
+		max-width: 112.5rem;
+		padding-block: 0 var(--space-12);
 		display: grid;
-		gap: var(--space-8);
+		gap: var(--space-4);
 	}
+	/* One row right under the header bar; it scrolls sideways when it doesn't fit (roadmap Stage 1.2). */
 	.chips {
 		display: flex;
-		flex-wrap: wrap;
 		gap: var(--space-2);
+		overflow-x: auto;
+		margin-inline: calc(-1 * clamp(var(--space-4), 3vw, 3.5rem));
+		padding: var(--space-2) clamp(var(--space-4), 3vw, 3.5rem);
+		scrollbar-width: thin;
 	}
 	.chips button {
+		flex: none;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
 		min-height: var(--tap);
-		padding: 0 var(--space-4);
+		padding: 0 var(--space-3);
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		background: var(--surface);
 		cursor: pointer;
 		font-weight: 600;
+		font-size: 0.92rem;
+		white-space: nowrap;
 	}
-	/* Phones: one swipeable row instead of four rows of chips before the first tool. */
-	@media (max-width: 600px) {
-		.chips {
-			flex-wrap: nowrap;
-			overflow-x: auto;
-			margin-inline: calc(-1 * var(--space-4));
-			padding: 2px var(--space-4) var(--space-2);
-			scrollbar-width: none;
-		}
-		.chips button {
-			flex: none;
-		}
+	.chips button:hover {
+		border-color: var(--accent);
 	}
 	.chips button[aria-pressed='true'] {
 		background: var(--accent);
 		border-color: var(--accent);
 		color: var(--on-accent);
 	}
+	.count {
+		min-width: 1.6em;
+		padding: 0 0.4em;
+		border-radius: 999px;
+		background: var(--bg);
+		color: var(--muted);
+		font-size: 0.8rem;
+		text-align: center;
+	}
+	[aria-pressed='true'] .count {
+		background: rgb(255 255 255 / 0.2);
+		color: inherit;
+	}
 	.group h2 {
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		font-size: 1.2rem;
-		margin-bottom: var(--space-4);
+		font-size: 1rem;
+		margin-bottom: var(--space-2);
 	}
+	/* Roadmap Stage 1.4: 2 columns on phones, 4 on tablets, 6 at 1280px, 7–8 at 1920px. */
 	.grid {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-		gap: var(--space-4);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-2);
+	}
+	@media (min-width: 640px) {
+		.grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1280px) {
+		.grid {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1600px) {
+		.grid {
+			grid-template-columns: repeat(7, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1880px) {
+		.grid {
+			grid-template-columns: repeat(8, minmax(0, 1fr));
+		}
 	}
 	.none {
 		text-align: center;
 		color: var(--muted);
 		padding: var(--space-8) 0;
-	}
-	.cta {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		margin-top: var(--space-4);
-		padding-block: var(--space-2);
-		font-weight: 600;
 	}
 </style>

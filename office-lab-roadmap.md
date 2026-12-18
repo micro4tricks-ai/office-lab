@@ -144,13 +144,13 @@ Read it fully at the start of every session, then continue from the first unchec
 Tick each item when it is done and committed.
 
 ### Stage 1
-- [ ] 1. Central config
-- [ ] 2. Compact header
-- [ ] 3. Compact cards
-- [ ] 4. Grid
-- [ ] 5. "Most used" row
-- [ ] 6. Search
-- [ ] Acceptance criteria met and screenshots provided
+- [x] 1. Central config
+- [x] 2. Compact header
+- [x] 3. Compact cards
+- [x] 4. Grid
+- [x] 5. "Most used" row
+- [x] 6. Search
+- [x] Acceptance criteria met and screenshots provided
 
 ### Stage 2
 - [ ] 1. Drop zone
