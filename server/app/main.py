@@ -19,7 +19,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.background import BackgroundTask
 
-from . import gotenberg, limits, tools  # noqa: F401  (tools: registers every server tool)
+from . import gotenberg, limits, store, tools  # noqa: F401  (tools: registers every server tool)
 from .config import settings
 from .errors import ToolError
 from .keys import key_name
@@ -120,7 +120,8 @@ async def available() -> list[str]:
 @app.get("/api/capabilities")
 async def capabilities():
     lim = limits.get()
-    return {"tools": await available(), "maxMB": lim.max_mb, "deleteAfterMin": lim.delete_after_min}
+    return {"tools": await available(), "maxMB": lim.max_mb, "maxFiles": lim.max_files,
+            "dailyJobs": lim.daily_jobs, "deleteAfterMin": lim.delete_after_min}
 
 
 def ext_of(name: str) -> str:
@@ -144,7 +145,7 @@ async def convert(
     url: Annotated[str | None, Form()] = None,
     options: Annotated[str, Form()] = "{}",
 ):
-    key_name(request)  # a wrong key is refused, not quietly treated as anonymous
+    keyed = key_name(request) is not None  # a wrong key is refused, not quietly treated as anonymous
     tool = TOOLS.get(tool_id)
     if tool is None:
         raise ToolError("not-found")
@@ -167,8 +168,11 @@ async def convert(
         raise ToolError("nothing")
     if assets and not tool.assets:
         raise ToolError("bad-options")
-    if assets and len(assets) > 40:
-        raise ToolError("too-big")
+    if (1 if file is not None else 0) + len(assets or []) > lim.max_files:
+        raise ToolError("too-many-files")
+    # Programs with an API key have their own limits; visitors get a number of jobs per day.
+    if not keyed and not store.count_job(get_remote_address(request), lim.daily_jobs):
+        raise ToolError("daily-limit")
 
     slots: asyncio.Semaphore = request.app.state.slots
     try:
@@ -195,7 +199,7 @@ async def _run(tool, file: UploadFile | None, ext: str, assets, url, opts, lim) 
     started = time.monotonic()
     job_dir = new_job_dir()
     status, size = "error", 0
-    timeout = tool.timeout
+    timeout = min(tool.timeout, lim.job_timeout_s)
     try:
         job = Job(dir=job_dir, src=None, ext="", options=opts, url=url, timeout=timeout)
         if file is not None:

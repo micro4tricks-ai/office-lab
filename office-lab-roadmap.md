@@ -163,7 +163,7 @@ Tick each item when it is done and committed.
 
 ### Stage 3
 - [x] A1. Auto-delete
-- [ ] A2. Limits
+- [x] A2. Limits
 - [ ] A3. Job queue
 - [ ] A4. Wording and privacy page
 - [ ] B1. Login

@@ -1,5 +1,6 @@
 """Server rules (roadmap Stage 3, Part A): auto-delete, limits per IP, the job queue."""
 
+import asyncio
 import os
 import time
 from pathlib import Path
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app import jobs, limits, main
 from app.config import settings
+from app.errors import ToolError
 from app.registry import TOOLS, Job, Opt, ServerTool
 
 
@@ -105,3 +107,81 @@ def test_failed_and_crashed_jobs_leave_nothing(rules, monkeypatch, caplog):
     assert (r.status_code, r.json()) == (500, {"code": "unknown"})
     assert folders(rules) == []
     assert "secret" not in caplog.text and "عقد" not in caplog.text and "RuntimeError" in caplog.text
+
+
+# --- A2. Limits ------------------------------------------------------------------------------
+
+
+def test_the_daily_limit_is_per_ip_address(rules, monkeypatch):
+    monkeypatch.setattr(settings, "daily_jobs", 2)
+    with TestClient(main.app, client=("203.0.113.1", 5000)) as a:
+        assert [post(a).status_code for _ in range(2)] == [200, 200]
+        r = post(a)
+        assert (r.status_code, r.json()) == (429, {"code": "daily-limit"})
+    with TestClient(main.app, client=("203.0.113.2", 5000)) as b:
+        assert post(b).status_code == 200  # another visitor has their own count
+    limits.save({"daily_jobs": 3})  # raised from the dashboard: one more for the first visitor
+    with TestClient(main.app, client=("203.0.113.1", 5000)) as a:
+        assert [post(a).status_code for _ in range(2)] == [200, 429]
+
+
+def test_the_daily_count_keeps_no_ip_address(rules, monkeypatch):
+    import sqlite3
+
+    from app import store
+
+    with TestClient(main.app, client=("203.0.113.9", 5000)) as c:
+        post(c)
+    con = sqlite3.connect(store.db_path())
+    dump = "\n".join(con.iterdump())
+    con.close()
+    assert "203.0.113.9" not in dump and "a.txt" not in dump and "hello" not in dump
+
+
+def test_api_keys_are_not_counted_against_the_daily_limit(rules, monkeypatch):
+    from app import keys
+
+    key, line = keys.new("office")
+    monkeypatch.setattr(settings, "api_keys", [line])
+    monkeypatch.setattr(settings, "daily_jobs", 1)
+    with TestClient(main.app) as c:
+        assert [c.post("/api/convert/echo", files={"file": ("a.txt", b"x")}, headers={"x-api-key": key}).status_code
+                for _ in range(3)] == [200, 200, 200]
+
+
+def test_files_per_job(rules, monkeypatch):
+    monkeypatch.setattr(settings, "max_files", 2)
+    with TestClient(main.app) as c:
+        two = [("file", ("i.txt", b"x")), ("assets", ("a.css", b"a"))]
+        assert post(c, two).status_code == 200
+        r = post(c, [*two, ("assets", ("b.css", b"b"))])
+        assert (r.status_code, r.json()) == (413, {"code": "too-many-files"})
+
+
+def test_file_size_limit_follows_the_setting(rules, monkeypatch):
+    monkeypatch.setattr(settings, "max_mb", 2)
+    limits.save({"max_mb": 1})
+    with TestClient(main.app) as c:
+        assert post(c, {"file": ("a.txt", b"x" * (1024 * 1024 + 1))}).json() == {"code": "too-big"}
+        caps = c.get("/api/capabilities").json()
+    assert caps["maxMB"] == 1 and caps["deleteAfterMin"] == settings.delete_after_min
+    with pytest.raises(ValueError):
+        limits.save({"max_mb": 3})  # never above MAX_MB (the proxy's limit is set from it)
+
+
+def test_the_job_timeout_caps_every_tool(rules, monkeypatch):
+    seen = {}
+
+    async def slow(job: Job) -> Path:
+        seen["timeout"] = job.timeout
+        await asyncio.sleep(10)
+        return job.out("txt")
+
+    monkeypatch.setitem(TOOLS, "slow", ServerTool("slow", frozenset({"txt"}), slow, timeout=600))
+    monkeypatch.setattr(settings, "job_timeout_s", 10)
+    monkeypatch.setattr(main, "TIMEOUT_GRACE_S", -9.5)  # stop after 0.5 s instead of 10 + 30
+    with TestClient(main.app) as c:
+        r = c.post("/api/convert/slow", files={"file": ("a.txt", b"x")})
+    assert (r.status_code, r.json()) == (504, {"code": "timeout"})
+    assert seen["timeout"] == 10
+    assert folders(rules) == []

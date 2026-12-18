@@ -11,7 +11,9 @@ const KNOWN: Record<string, ErrorCode> = {
 	nothing: 'nothing',
 	'bad-options': 'options',
 	busy: 'busy',
-	timeout: 'timeout'
+	timeout: 'timeout',
+	'too-many-files': 'too-many-files',
+	'daily-limit': 'daily-limit'
 };
 const NOTES: NoteKey[] = ['kept-original', 'target-missed'];
 

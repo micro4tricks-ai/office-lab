@@ -5,11 +5,11 @@ import { prepare } from './prepare';
 const ext = (name: string) => name.split('.').pop()?.toLowerCase() ?? '';
 
 /** Checks done on the main thread before a file is sent to a worker. */
-export function validate(tool: Tool, file: File): ConvertError | null {
+export function validate(tool: Tool, file: File, maxMB = tool.maxMB): ConvertError | null {
 	if (!tool.from.includes('*') && !tool.from.includes(ext(file.name)) && !tool.from.includes(file.type)) {
 		return new ConvertError('wrong-type');
 	}
-	if (file.size > tool.maxMB * 1024 * 1024) return new ConvertError('too-big');
+	if (file.size > maxMB * 1024 * 1024) return new ConvertError('too-big');
 	return null;
 }
 
