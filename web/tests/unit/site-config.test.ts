@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { tools } from '../../src/lib/registry/tools';
 import { CATEGORIES } from '../../src/lib/registry/types';
-import { homeTools, safeLink, type SiteConfig, type ToolEntry } from '../../src/lib/site-config';
+import { BUNDLED, homeTools, mergeConfig, safeLink, type SiteConfig, type ToolEntry } from '../../src/lib/site-config';
 
 const FILE = fileURLToPath(new URL('../../src/lib/site-config.json', import.meta.url));
 
@@ -99,5 +99,19 @@ describe('site config (src/lib/site-config.json)', () => {
 		expect(safeLink('javascript:alert(1)')).toBeNull();
 		expect(safeLink('//evil.example')).toBeNull();
 		expect(safeLink('')).toBeNull();
+	});
+
+	it('a saved config wins; tools added to the site later still appear (roadmap Stage 3 B2)', () => {
+		expect(mergeConfig(BUNDLED, null)).toBe(BUNDLED);
+		const [first, ...rest] = BUNDLED.tools;
+		const saved: SiteConfig = { ...BUNDLED, banner: { ...BUNDLED.banner, enabled: true, ar: 'خبر', en: 'News' }, tools: [{ ...first, enabled: false }, ...rest.slice(0, -1)] };
+		const merged = mergeConfig(BUNDLED, saved);
+		expect(merged.banner.enabled).toBe(true);
+		expect(merged.tools.find((e) => e.id === first.id)!.enabled).toBe(false); // the dashboard's choice
+		const newest = BUNDLED.tools.at(-1)!;
+		const back = merged.tools.find((e) => e.id === newest.id)!; // missing from the save: comes back
+		expect(back.enabled).toBe(true);
+		expect(back.order).toBeGreaterThan(Math.max(...saved.tools.map((e) => e.order)));
+		expect(homeTools(merged).map((e) => e.id)).not.toContain(first.id);
 	});
 });

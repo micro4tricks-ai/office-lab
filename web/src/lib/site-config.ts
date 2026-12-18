@@ -1,4 +1,5 @@
 import bundled from './site-config.json';
+import { API_URL, HAS_SERVER } from './config';
 import { tools as registry } from './registry/tools';
 import { CATEGORIES, type Category, type Lang, type Tool } from './registry/types';
 
@@ -48,6 +49,31 @@ export function homeTools(cfg: SiteConfig = BUNDLED, all: Tool[] = registry): Ho
 		.filter((e) => e.enabled && byId.has(e.id) && CATEGORIES.includes(e.category))
 		.sort((a, b) => a.order - b.order)
 		.map((e) => ({ ...e, tool: byId.get(e.id)! }));
+}
+
+/**
+ * The config the dashboard saved, completed from the bundled copy: tools added to the site after
+ * the last save appear (at the end, as bundled), so a new release never hides a tool by accident.
+ */
+export function mergeConfig(base: SiteConfig, saved: SiteConfig | null): SiteConfig {
+	if (!saved || saved.version !== 1 || !Array.isArray(saved.tools)) return base;
+	const known = new Set(saved.tools.map((e) => e.id));
+	let last = Math.max(0, ...saved.tools.map((e) => e.order));
+	const added = base.tools.filter((e) => !known.has(e.id)).map((e) => ({ ...e, order: (last += 10) }));
+	return { ...base, ...saved, tools: [...saved.tools, ...added] };
+}
+
+/** The live config: the dashboard's (server version), else the bundled copy (also when offline). */
+export async function loadSiteConfig(): Promise<SiteConfig> {
+	if (!HAS_SERVER) return BUNDLED;
+	try {
+		const r = await fetch(`${API_URL}/api/site-config`, { cache: 'no-cache' });
+		if (!r.ok) return BUNDLED;
+		const { config } = (await r.json()) as { config: SiteConfig | null };
+		return mergeConfig(BUNDLED, config);
+	} catch {
+		return BUNDLED;
+	}
 }
 
 /** Only http(s) links or same-site paths are followed (never javascript: and the like). */

@@ -167,7 +167,7 @@ Tick each item when it is done and committed.
 - [x] A3. Job queue
 - [x] A4. Wording and privacy page
 - [x] B1. Login
-- [ ] B2. Tools manager
+- [x] B2. Tools manager
 - [ ] B3. Site settings
 - [ ] B4. Statistics
 - [ ] B5. Server health

@@ -71,6 +71,23 @@ def test_wrong_password_and_rate_limit(c, monkeypatch):
     assert login(c).status_code == 429  # even the right password waits for the window to pass
 
 
+def test_many_failures_from_elsewhere_slow_down_but_never_lock_the_owner_out(c, monkeypatch):
+    from app import admin as adm
+
+    monkeypatch.setattr(settings, "admin_login_tries", 2)
+    monkeypatch.setattr(adm, "GLOBAL_DELAY_S", 0.01)
+    for i in range(30):  # an attacker spread over many addresses
+        adm._record_failure(adm._login_key(f"198.51.100.{i}"))
+    assert login(c).status_code == 200  # the right password still works
+
+
+def test_ipv6_addresses_count_per_64(c):
+    from app import admin as adm
+
+    assert adm._login_key("2001:db8::1") == adm._login_key("2001:db8::ffff:2")
+    assert adm._login_key("2001:db8::1") != adm._login_key("2001:db8:0:1::1")
+
+
 def test_login_needs_a_same_site_origin(c):
     assert login(c, headers={}).status_code == 403
     assert login(c, headers={"origin": "https://evil.example"}).status_code == 403
@@ -94,3 +111,72 @@ def test_a_forged_or_expired_cookie_is_refused(c, monkeypatch):
     with store.connect() as con:  # the session's time is up
         con.execute("UPDATE sessions SET expires = 0")
     assert c.get("/api/admin/check", follow_redirects=False).status_code == 302
+
+
+# --- B2: tools manager (the site config) -----------------------------------------------------
+
+import copy  # noqa: E402
+import json  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+BUNDLED = json.loads((Path(__file__).parents[2] / "web/src/lib/site-config.json").read_text(encoding="utf-8"))
+
+
+def signed_in(c):
+    c.cookies.set("olab_admin", login(c).cookies["olab_admin"])
+    return c
+
+
+def test_the_bundled_site_config_passes_the_server_checks(c):
+    signed_in(c)
+    assert c.put("/api/admin/site-config", json=BUNDLED, headers=SITE).status_code == 200
+    assert c.get("/api/site-config").json()["config"] == BUNDLED
+
+
+def test_site_config_needs_login_and_origin(c):
+    assert c.put("/api/admin/site-config", json=BUNDLED, headers=SITE).status_code == 401
+    signed_in(c)
+    assert c.put("/api/admin/site-config", json=BUNDLED).status_code == 403  # no Origin
+    assert c.get("/api/site-config").json() == {"config": None}  # nothing saved: the site uses its own copy
+
+
+def test_a_disabled_tool_is_gone_from_the_api_too(c, monkeypatch):
+    from app import tools as _  # noqa: F401
+    from app.registry import TOOLS, ServerTool
+
+    async def echo(job):
+        out = job.out("txt")
+        out.write_text("ok")
+        return out
+
+    monkeypatch.setitem(TOOLS, "repair-pdf", ServerTool("repair-pdf", frozenset({"pdf"}), echo))
+    cfg = copy.deepcopy(BUNDLED)
+    next(t for t in cfg["tools"] if t["id"] == "repair-pdf")["enabled"] = False
+    signed_in(c)
+    assert c.put("/api/admin/site-config", json=cfg, headers=SITE).status_code == 200
+    r = c.post("/api/convert/repair-pdf", files={"file": ("a.pdf", b"%PDF-1.4")})
+    assert (r.status_code, r.json()) == (403, {"code": "disabled"})
+    assert "repair-pdf" not in c.get("/api/capabilities").json()["tools"]
+    assert c.delete("/api/admin/site-config", headers=SITE).status_code == 200  # back to the bundled copy
+    assert c.post("/api/convert/repair-pdf", files={"file": ("a.pdf", b"%PDF-1.4")}).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda cfg: cfg["tools"].append(copy.deepcopy(cfg["tools"][0])),  # duplicate id
+        lambda cfg: cfg["tools"][0].update(category="weapons"),
+        lambda cfg: cfg["tools"][0].update(id="../etc"),
+        lambda cfg: cfg["tools"][0]["ar"].update(name=""),
+        lambda cfg: cfg["tools"][0]["en"].update(desc="x" * 601),
+        lambda cfg: cfg["banner"].update(link="javascript:alert(1)"),
+        lambda cfg: cfg["cta"].update(link="//evil.example"),
+        lambda cfg: cfg.update(version=2),
+    ],
+)
+def test_bad_site_configs_are_refused(c, change):
+    cfg = copy.deepcopy(BUNDLED)
+    change(cfg)
+    signed_in(c)
+    assert c.put("/api/admin/site-config", json=cfg, headers=SITE).status_code == 422
+    assert c.get("/api/site-config").json() == {"config": None}

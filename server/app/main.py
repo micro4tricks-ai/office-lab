@@ -19,7 +19,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.background import BackgroundTask
 
-from . import admin, gotenberg, limits, store, tools  # noqa: F401  (tools: registers every server tool)
+from . import admin, gotenberg, limits, siteconfig, store, tools  # noqa: F401  (tools: registers every server tool)
 from .config import settings
 from .errors import ToolError
 from .jobqueue import queue
@@ -113,11 +113,18 @@ async def health():
 
 async def available() -> list[str]:
     gotenberg_ok = await gotenberg.available()
+    off = siteconfig.disabled_ids()
     return [
         t.id
         for t in TOOLS.values()
-        if all(gotenberg_ok if n == "gotenberg" else shutil.which(n) for n in t.needs)
+        if t.id not in off and all(gotenberg_ok if n == "gotenberg" else shutil.which(n) for n in t.needs)
     ]
+
+
+@app.get("/api/site-config")
+async def site_config():
+    """The config saved in the dashboard; null = use the site's bundled copy."""
+    return JSONResponse({"config": siteconfig.saved()}, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/capabilities")
@@ -152,6 +159,8 @@ async def convert(
     tool = TOOLS.get(tool_id)
     if tool is None:
         raise ToolError("not-found")
+    if tool_id in siteconfig.disabled_ids():  # switched off in the dashboard
+        raise ToolError("disabled")
     lim = limits.get()
     try:
         raw = json.loads(options)

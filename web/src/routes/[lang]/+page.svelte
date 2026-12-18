@@ -11,7 +11,7 @@
 	import { haystack, matches } from '#lib/search-text.ts';
 	import { handOff } from '#lib/handoff.ts';
 	import { search } from '#lib/search.svelte.ts';
-	import { BUNDLED, homeTools } from '#lib/site-config.ts';
+	import { BUNDLED, homeTools, loadSiteConfig, type SiteConfig } from '#lib/site-config.ts';
 	import { ext, kindOf, suggest } from '#lib/suggest.ts';
 	import type { PageProps } from './$types';
 
@@ -25,27 +25,32 @@
 	let fromCamera = $state(false);
 	let deleteMin = $state(DELETE_AFTER_MIN);
 
+	// Everything on this page comes from the site config (names, order, categories, featured):
+	// the bundled copy at first, then the one saved in the admin dashboard (server version), so a
+	// change there shows here without a rebuild (roadmap Stage 3 B2).
+	let cfg = $state<SiteConfig>(BUNDLED);
+
 	onMount(async () => {
-		const s = await serverInfo();
+		const [s, live] = await Promise.all([serverInfo(), loadSiteConfig()]);
 		caps = s.tools;
 		deleteMin = s.deleteAfterMin;
+		cfg = live;
 	});
 
-	// Everything on this page comes from the site config (names, order, categories, featured).
-	const shown = homeTools(BUNDLED);
-	const used = CATEGORIES.filter((c) => shown.some((e) => e.category === c));
-	const featured = shown.filter((e) => e.featured);
+	const shown = $derived(homeTools(cfg));
+	const used = $derived(CATEGORIES.filter((c) => shown.some((e) => e.category === c)));
+	const featured = $derived(shown.filter((e) => e.featured));
 
 	// Roadmap Stage 2.2: tools that take the given files, most relevant first.
 	const suggestions = $derived(suggest(dropped, shown, { serverTools: caps, camera: fromCamera }));
 	const types = $derived([...new Set(dropped.map((f) => (ext(f.name) || f.type || '?').toUpperCase()))].join(lang === 'ar' ? '، ' : ', '));
 	// Only files no tool knows (e.g. .xyz): say so, even if "any file" tools (ZIP, rename) still fit.
 	const unknown = $derived(dropped.length > 0 && dropped.every((f) => kindOf(f) === 'other'));
-	const counts = Object.fromEntries(used.map((c) => [c, shown.filter((e) => e.category === c).length]));
+	const counts = $derived(Object.fromEntries(used.map((c) => [c, shown.filter((e) => e.category === c).length])));
 
 	// Search (roadmap Stage 1.6): as you type, Arabic and English names and descriptions,
 	// ignoring diacritics and alef / ya / ta-marbuta spellings (lib/search-text.ts).
-	const hays = new Map(shown.map((e) => [e.id, haystack(e)]));
+	const hays = $derived(new Map(shown.map((e) => [e.id, haystack(e)])));
 	const visible = $derived(
 		shown.filter((e) => (active === 'all' || e.category === active) && matches(hays.get(e.id)!, search.q))
 	);

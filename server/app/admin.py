@@ -9,8 +9,10 @@ Caddy asks GET /api/admin/check before serving any /admin page (forward_auth), s
 own files are not reachable without a session either.
 """
 
+import asyncio
 import getpass
 import hashlib
+import ipaddress
 import secrets
 import sys
 import time
@@ -22,11 +24,14 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from slowapi.util import get_remote_address
 
-from . import store
+from . import siteconfig, store
 from .config import settings
 
 COOKIE = "olab_admin"
 WINDOW_S = 15 * 60
+# Many wrong passwords from everywhere together only slow every attempt down: a hard refusal
+# would let anyone lock the owner out of their own dashboard.
+GLOBAL_DELAY_S = 2.0
 _hasher = PasswordHasher()  # Argon2id, the library's (OWASP-level) defaults
 
 router = APIRouter(prefix="/api/admin")
@@ -83,6 +88,17 @@ def _failed_recently(ip_key: str) -> tuple[int, int]:
     return mine, everyone
 
 
+def _login_key(ip: str) -> str:
+    """IPv6 visitors get a whole /64 each (one home or server), so they can't rotate addresses."""
+    try:
+        addr = ipaddress.ip_address(ip)
+        if addr.version == 6:
+            ip = str(ipaddress.ip_network(f"{addr}/64", strict=False))
+    except ValueError:
+        pass
+    return store.ip_key(ip)
+
+
 def _record_failure(ip_key: str) -> None:
     with store.connect() as con:
         con.execute("INSERT INTO logins (ip, at) VALUES (?, ?)", (ip_key, time.time()))
@@ -109,10 +125,12 @@ async def login(request: Request, body: Login):
         return JSONResponse({"code": "not-found"}, status_code=404)
     if not same_site(request):
         return JSONResponse({"code": "origin"}, status_code=403)
-    ip_key = store.ip_key(get_remote_address(request))
+    ip_key = _login_key(get_remote_address(request))
     mine, everyone = _failed_recently(ip_key)
-    if mine >= settings.admin_login_tries or everyone >= settings.admin_login_tries * 10:
+    if mine >= settings.admin_login_tries:
         return JSONResponse({"code": "too-many"}, status_code=429)
+    if everyone >= settings.admin_login_tries * 10:
+        await asyncio.sleep(GLOBAL_DELAY_S)
     try:
         _hasher.verify(settings.admin_password_hash, body.password)
     except (VerificationError, InvalidHashError):
@@ -146,6 +164,33 @@ async def check(request: Request):
 async def session(request: Request):
     """Whether the dashboard is on, and whether this browser is logged in."""
     return {"enabled": _enabled(), "loggedIn": valid_session(request)}
+
+
+# --- B2/B3: the site config (tools manager, banner, CTA) ---
+
+
+@router.get("/site-config")
+async def get_site_config(request: Request):
+    if (no := guard(request)) is not None:
+        return no
+    return {"config": siteconfig.saved()}
+
+
+@router.put("/site-config")
+async def put_site_config(request: Request, body: siteconfig.SiteConfig):
+    if (no := guard(request)) is not None:
+        return no
+    siteconfig.save(body)
+    return {"ok": True}
+
+
+@router.delete("/site-config")
+async def delete_site_config(request: Request):
+    """Back to the site's bundled config."""
+    if (no := guard(request)) is not None:
+        return no
+    siteconfig.reset()
+    return {"ok": True}
 
 
 def make_hash(password: str) -> str:

@@ -8,6 +8,7 @@
 	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { minutes, t } from '#lib/i18n/index.ts';
 	import { toolById } from '#lib/registry/tools.ts';
+	import { loadSiteConfig } from '#lib/site-config.ts';
 	import { widgets } from '#lib/widgets/index.ts';
 	import type { PageProps } from './$types';
 
@@ -18,10 +19,13 @@
 
 	let serverOk = $state(false);
 	let deleteMin = $state(DELETE_AFTER_MIN);
+	/** Switched off in the admin dashboard (server version). The page stays: links keep working. */
+	let off = $state(false);
 	onMount(async () => {
-		const s = await serverInfo();
+		const [s, cfg] = await Promise.all([serverInfo(), loadSiteConfig()]);
 		serverOk = s.tools.has(tool.id);
 		deleteMin = s.deleteAfterMin;
+		off = cfg.tools.some((e) => e.id === tool.id && !e.enabled);
 	});
 	const usable = $derived(tool.runtime === 'browser' || serverOk);
 </script>
@@ -76,7 +80,9 @@
 		{/if}
 	</header>
 
-	{#if !usable}
+	{#if off}
+		<p class="server-note" role="note">{t(lang, 'tool.disabled')}</p>
+	{:else if !usable}
 		<p class="server-note" role="note">
 			<Icon name="server" />{t(lang, 'tool.serverOnly')}
 		</p>
