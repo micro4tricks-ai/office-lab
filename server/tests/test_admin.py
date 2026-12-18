@@ -97,6 +97,19 @@ def test_a_right_password_does_not_use_up_an_attempt(c, monkeypatch):
     assert [login(c, "nope").status_code for _ in range(3)] == [401, 401, 429]
 
 
+def test_password_checks_run_two_at_a_time_and_overflow_is_told_to_retry(c, monkeypatch):
+    import asyncio
+
+    from app import admin as adm
+
+    monkeypatch.setattr(adm, "_checks", asyncio.Semaphore(0))  # every turn taken
+    monkeypatch.setattr(adm, "CHECK_WAIT_S", 0.05)
+    r = login(c)
+    assert (r.status_code, r.json()) == (429, {"code": "busy"})
+    monkeypatch.setattr(adm, "_checks", None)
+    assert login(c).status_code == 200  # a turn is free again: the owner gets in
+
+
 def test_ipv6_addresses_count_per_64(c):
     from app import admin as adm
 

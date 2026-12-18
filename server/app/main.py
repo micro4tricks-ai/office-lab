@@ -49,6 +49,7 @@ TIMEOUT_GRACE_S = 30
 async def lifespan(app: FastAPI):
     limits.reset()
     queue.reset()
+    admin.reset_checks()
     sweep(everything=True)  # files from before a restart can't be downloaded any more
     task = asyncio.create_task(sweeper())
     yield

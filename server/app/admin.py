@@ -31,10 +31,38 @@ from .jobqueue import queue
 
 COOKIE = "olab_admin"
 WINDOW_S = 15 * 60
-# Many wrong passwords from everywhere together: every attempt then waits this long (each on its
-# own — no shared queue an attacker could fill). A hard refusal would let anyone lock the owner
-# out; total guessing stays bounded by the per-IP limit, and the password must be 12+ characters.
+# Password checks (Argon2 is slow and memory-hard on purpose) run at most CHECKS at a time; a
+# request that can't get a turn within CHECK_WAIT_S is told to try again (429 'busy') instead of
+# piling up. With many wrong passwords from everywhere, each check also holds its turn for
+# GLOBAL_DELAY_S, so guessing tops out at about CHECKS per second in all. Never a hard lockout:
+# the owner may only need a second try while an attack is going on.
+CHECKS = 2
+CHECK_WAIT_S = 5.0
 GLOBAL_DELAY_S = 1.0
+_checks: asyncio.Semaphore | None = None
+
+
+def reset_checks() -> None:
+    """A fresh counter of turns when the app (and its event loop) starts."""
+    global _checks
+    _checks = None
+
+
+async def _checked(password: str, slow: bool) -> bool | None:
+    """True/False for the password, None when no turn came in time."""
+    global _checks
+    if _checks is None:
+        _checks = asyncio.Semaphore(CHECKS)
+    try:
+        await asyncio.wait_for(_checks.acquire(), CHECK_WAIT_S)
+    except TimeoutError:
+        return None
+    try:
+        if slow:
+            await asyncio.sleep(GLOBAL_DELAY_S)
+        return await asyncio.to_thread(_verify, password)
+    finally:
+        _checks.release()
 _hasher = PasswordHasher()  # Argon2id, the library's (OWASP-level) defaults
 
 router = APIRouter(prefix="/api/admin")
@@ -153,9 +181,10 @@ async def login(request: Request, body: Login):
     attempt, everyone = _reserve(ip_key)
     if attempt is None:
         return JSONResponse({"code": "too-many"}, status_code=429)
-    if everyone >= settings.admin_login_tries * 10:
-        await asyncio.sleep(GLOBAL_DELAY_S)
-    ok = await asyncio.to_thread(_verify, body.password)  # Argon2 is slow on purpose: off the event loop
+    ok = await _checked(body.password, slow=everyone >= settings.admin_login_tries * 10)
+    if ok is None:
+        _forget(attempt)  # not checked: doesn't count
+        return JSONResponse({"code": "busy"}, status_code=429)
     if not ok:
         return JSONResponse({"code": "wrong"}, status_code=401)
     _forget(attempt)
