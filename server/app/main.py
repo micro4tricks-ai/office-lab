@@ -26,6 +26,7 @@ from .jobqueue import queue
 from .keys import key_name
 from .jobs import check_zip, finished, new_job_dir, remove, save_upload, sweep, sweeper
 from .registry import TOOLS, Job
+from .tools.office import check_url
 
 for _ext, _type in {".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     ".epub": "application/epub+zip", ".azw3": "application/vnd.amazon.ebook",
@@ -166,6 +167,8 @@ async def convert(
             raise ToolError("wrong-type")
     elif not url:
         raise ToolError("nothing")
+    else:
+        check_url(url)  # refuse internal addresses at once, not after waiting in the queue
     if assets and not tool.assets:
         raise ToolError("bad-options")
     if (1 if file is not None else 0) + len(assets or []) > lim.max_files:

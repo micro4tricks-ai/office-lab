@@ -254,3 +254,16 @@ def test_heavy_tools_are_marked_heavy():
     for tid in ("ocr-pdf-server", "media-convert", "word-to-pdf", "ebook-convert", "compress-pdf-strong"):
         assert TOOLS[tid].heavy, tid
     assert not TOOLS["document-convert"].heavy
+
+
+def test_internal_addresses_are_refused_before_the_queue(rules, monkeypatch):
+    """A refusal shouldn't wait behind other people's conversions."""
+    monkeypatch.setitem(TOOLS, "echo-url", ServerTool("echo-url", frozenset(), _write))
+
+    def no_queue(heavy):
+        raise AssertionError("queued")
+
+    monkeypatch.setattr(main.queue, "slot", no_queue)
+    with TestClient(main.app) as c:
+        r = c.post("/api/convert/echo-url", data={"url": "http://gotenberg:3000/health"})
+    assert r.status_code == 422 and r.json()["code"] != "unknown"
