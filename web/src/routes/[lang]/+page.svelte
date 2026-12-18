@@ -3,6 +3,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { absolute, BASE as base } from '#lib/seo.ts';
+	import HomeDrop from '#lib/components/HomeDrop.svelte';
 	import ToolCard from '#lib/components/ToolCard.svelte';
 	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.ts';
@@ -17,6 +18,8 @@
 
 	let active = $state<Category | 'all'>('all');
 	let caps = $state(new Set<string>());
+	/** Files given on the homepage (drop, choose, paste): kept in memory only. */
+	let dropped = $state<File[]>([]);
 	let deleteMin = $state(DELETE_AFTER_MIN);
 
 	onMount(async () => {
@@ -65,6 +68,8 @@
 <h1 class="visually-hidden">{t(lang, 'app.name')}</h1>
 
 <div class="container body">
+	<HomeDrop {lang} files={dropped} onfiles={(f) => (dropped = f)} onclear={() => (dropped = [])} />
+
 	{#if used.length > 1}
 		<div class="chips" role="group" aria-label={t(lang, 'cat.filter')}>
 			<button type="button" aria-pressed={active === 'all'} onclick={() => (active = 'all')}>
@@ -132,7 +137,7 @@
 	/* The homepage may use up to ~1800px (other pages keep the usual width). */
 	.body {
 		max-width: 112.5rem;
-		padding-block: 0 var(--space-12);
+		padding-block: var(--space-3) var(--space-12);
 		display: grid;
 		gap: var(--space-4);
 	}

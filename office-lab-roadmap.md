@@ -153,7 +153,7 @@ Tick each item when it is done and committed.
 - [x] Acceptance criteria met and screenshots provided
 
 ### Stage 2
-- [ ] 1. Drop zone
+- [x] 1. Drop zone
 - [ ] 2. Smart suggestions
 - [ ] 3. Hand-off
 - [ ] 4. Mobile camera
