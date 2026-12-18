@@ -7,8 +7,8 @@
 	import ToolCard from '#lib/components/ToolCard.svelte';
 	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.ts';
-	import { tools } from '#lib/registry/tools.ts';
 	import { CATEGORIES, type Category } from '#lib/registry/types.ts';
+	import { BUNDLED, homeTools } from '#lib/site-config.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -25,17 +25,20 @@
 		deleteMin = s.deleteAfterMin;
 	});
 
-	const used = CATEGORIES.filter((c) => tools.some((t) => t.category === c));
+	// Everything on this page comes from the site config (names, order, categories, featured).
+	const shown = homeTools(BUNDLED);
+	const used = CATEGORIES.filter((c) => shown.some((e) => e.category === c));
 
 	const norm = (s: string) => s.toLowerCase().replace(/[ً-ْ]/g, '').trim();
 
 	const visible = $derived.by(() => {
 		const q = norm(query);
-		return tools.filter((tool) => {
-			if (active !== 'all' && tool.category !== active) return false;
+		return shown.filter((e) => {
+			if (active !== 'all' && e.category !== active) return false;
 			if (!q) return true;
-			const { title, desc, keywords } = tool.i18n[lang];
-			const hay = norm([tool.id, title, desc, ...keywords, ...tool.from, ...tool.to].join(' '));
+			const { tool } = e;
+			const { keywords } = tool.i18n[lang];
+			const hay = norm([tool.id, e[lang].name, e[lang].desc, ...keywords, ...tool.from, ...tool.to].join(' '));
 			return q.split(/\s+/).every((w) => hay.includes(w));
 		});
 	});
@@ -101,9 +104,16 @@
 		<section class="group" aria-labelledby="cat-{g.c}">
 			<h2 id="cat-{g.c}"><Icon name={g.c} />{t(lang, `cat.${g.c}`)}</h2>
 			<ul class="grid">
-				{#each g.list as tool (tool.id)}
+				{#each g.list as e (e.id)}
 					<li>
-						<ToolCard {tool} {lang} available={tool.runtime === 'browser' || caps.has(tool.id)} {deleteMin} />
+						<ToolCard
+							tool={e.tool}
+							{lang}
+							name={e[lang].name}
+							desc={e[lang].desc}
+							available={e.runsOn === 'device' || caps.has(e.id)}
+							{deleteMin}
+						/>
 					</li>
 				{/each}
 			</ul>

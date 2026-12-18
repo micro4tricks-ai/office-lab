@@ -9,12 +9,17 @@
 		tool,
 		lang,
 		available,
+		name,
+		desc,
 		deleteMin = 10,
 		onpick
 	}: {
 		tool: Tool;
 		lang: Lang;
 		available: boolean;
+		/** Shown name and description (the homepage takes them from the site config). */
+		name?: string;
+		desc?: string;
 		/** Server tools: minutes after which the server deletes the file at the latest. */
 		deleteMin?: number;
 		/** Runs before the link is followed. */
@@ -26,8 +31,8 @@
 
 <a class="card" href={resolve('/[lang]/[tool]', { lang, tool: tool.id }) + '/'} onclick={onpick}>
 	<span class="icon"><Icon name={tool.category} size={22} /></span>
-	<h3>{tool.i18n[lang].title}</h3>
-	<p class="desc">{tool.i18n[lang].desc}</p>
+	<h3>{name ?? tool.i18n[lang].title}</h3>
+	<p class="desc">{desc ?? tool.i18n[lang].desc}</p>
 	<p class="formats" dir="ltr">
 		{fmt(tool.from)}{#if tool.to.length}<span class="arrow" aria-hidden="true">→</span>{fmt(tool.to)}{/if}
 	</p>

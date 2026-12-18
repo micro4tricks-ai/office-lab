@@ -1,0 +1,101 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { tools } from '../../src/lib/registry/tools';
+import { CATEGORIES } from '../../src/lib/registry/types';
+import { homeTools, safeLink, type SiteConfig, type ToolEntry } from '../../src/lib/site-config';
+
+const FILE = fileURLToPath(new URL('../../src/lib/site-config.json', import.meta.url));
+
+// The "Most used" row (roadmap Stage 1, step 5): tools that run on the device, so they work everywhere.
+const FEATURED = ['compress-pdf', 'merge-pdf', 'split-pdf', 'image-to-pdf', 'pdf-to-image', 'sign-pdf', 'compress-image', 'ocr-pdf'];
+
+const read = (): SiteConfig => JSON.parse(readFileSync(FILE, 'utf-8'));
+
+/** The config the registry implies, keeping every edit already made to the current file. */
+function synced(current: SiteConfig | null): SiteConfig {
+	const old = new Map((current?.tools ?? []).map((e) => [e.id, e]));
+	const first = !current?.tools.length;
+	let next = Math.max(0, ...(current?.tools ?? []).map((e) => e.order));
+	const entries: ToolEntry[] = tools.map((t, i) => {
+		const runsOn = t.runtime === 'server' ? 'server' : 'device';
+		const kept = old.get(t.id);
+		if (kept) return { ...kept, runsOn };
+		return {
+			id: t.id,
+			enabled: true,
+			order: first ? (i + 1) * 10 : (next += 10),
+			featured: first && FEATURED.includes(t.id),
+			category: t.category,
+			runsOn,
+			ar: { name: t.i18n.ar.title, desc: t.i18n.ar.desc },
+			en: { name: t.i18n.en.title, desc: t.i18n.en.desc }
+		};
+	});
+	return {
+		version: 1,
+		banner: current?.banner ?? { enabled: false, link: '', ar: '', en: '' },
+		cta: current?.cta ?? {
+			enabled: false,
+			link: '',
+			ar: 'هل تريد أتمتة هذا في شركتك؟',
+			en: 'Want this automated in your company?'
+		},
+		tools: entries
+	};
+}
+
+describe('site config (src/lib/site-config.json)', () => {
+	it('lists every registry tool once (UPDATE_SITE_CONFIG=1 to sync)', () => {
+		let current: SiteConfig | null = null;
+		try {
+			current = read();
+		} catch {
+			/* first run */
+		}
+		const want = synced(current);
+		if (process.env.UPDATE_SITE_CONFIG) {
+			writeFileSync(FILE, JSON.stringify(want, null, '\t') + '\n');
+			current = want;
+		}
+		expect(current, 'run with UPDATE_SITE_CONFIG=1').toEqual(want);
+	});
+
+	it('has valid entries', () => {
+		const cfg = read();
+		const ids = cfg.tools.map((e) => e.id);
+		expect(new Set(ids).size).toBe(ids.length);
+		expect(new Set(cfg.tools.map((e) => e.order)).size).toBe(ids.length);
+		for (const e of cfg.tools) {
+			expect(CATEGORIES, e.id).toContain(e.category);
+			for (const lang of ['ar', 'en'] as const) {
+				expect(e[lang].name.trim(), `${e.id} ${lang}`).not.toBe('');
+				expect(e[lang].desc.trim(), `${e.id} ${lang}`).not.toBe('');
+			}
+		}
+		expect(cfg.tools.filter((e) => e.featured).map((e) => e.id).sort()).toEqual([...FEATURED].sort());
+	});
+
+	it('the homepage shows enabled tools in order', () => {
+		const cfg = read();
+		const off = cfg.tools[0].id;
+		const edited: SiteConfig = {
+			...cfg,
+			tools: cfg.tools.map((e, i) => (i === 0 ? { ...e, enabled: false } : i === 1 ? { ...e, order: -1 } : e))
+		};
+		const shown = homeTools(edited);
+		expect(shown.map((h) => h.id)).not.toContain(off);
+		expect(shown[0].id).toBe(cfg.tools[1].id);
+		expect(shown).toHaveLength(cfg.tools.length - 1);
+		// Ids the registry doesn't know (a removed tool) are skipped, not crashed on.
+		expect(homeTools({ ...cfg, tools: [...cfg.tools, { ...cfg.tools[0], id: 'gone', enabled: true }] })).toHaveLength(cfg.tools.length);
+	});
+
+	it('only follows safe links', () => {
+		expect(safeLink('https://example.com/erp')).toBe('https://example.com/erp');
+		expect(safeLink('/ar/about/')).toBe('/ar/about/');
+		expect(safeLink('javascript:alert(1)')).toBeNull();
+		expect(safeLink('//evil.example')).toBeNull();
+		expect(safeLink('')).toBeNull();
+	});
+});

@@ -144,7 +144,7 @@ Read it fully at the start of every session, then continue from the first unchec
 Tick each item when it is done and committed.
 
 ### Stage 1
-- [ ] 1. Central config
+- [x] 1. Central config
 - [ ] 2. Compact header
 - [ ] 3. Compact cards
 - [ ] 4. Grid

@@ -1,0 +1,61 @@
+import bundled from './site-config.json';
+import { tools as registry } from './registry/tools';
+import { CATEGORIES, type Category, type Lang, type Tool } from './registry/types';
+
+/**
+ * How the homepage presents the tools: which are shown, in what order, which are featured, their
+ * category, names and descriptions — plus site-wide settings (announcement banner, business CTA).
+ *
+ * The tools themselves (what they accept, how they run, their own pages and SEO) stay in
+ * registry/tools.ts; a unit test keeps this file in step with it (UPDATE_SITE_CONFIG=1 to sync).
+ * The admin dashboard (roadmap Stage 3 B) will edit this same structure through the API; until
+ * then — and whenever the API can't be reached — the homepage uses the copy bundled here.
+ */
+export type ToolText = { name: string; desc: string };
+
+export type ToolEntry = {
+	id: string;
+	enabled: boolean;
+	order: number;
+	featured: boolean;
+	category: Category;
+	/** Where the tool runs: on the visitor's device, or on the server (server version only). */
+	runsOn: 'device' | 'server';
+} & Record<Lang, ToolText>;
+
+export type Notice = { enabled: boolean; link: string } & Record<Lang, string>;
+
+export type SiteConfig = {
+	version: 1;
+	/** A line above the page (news, maintenance). */
+	banner: Notice;
+	/** The owner's business call to action (e.g. the ERP page). */
+	cta: Notice;
+	tools: ToolEntry[];
+};
+
+export const BUNDLED = bundled as SiteConfig;
+
+/** A tool as the homepage shows it: the config's entry plus the registry tool (link, formats). */
+export type HomeTool = ToolEntry & { tool: Tool };
+
+/** Enabled tools the registry knows, in the configured order. */
+export function homeTools(cfg: SiteConfig = BUNDLED, all: Tool[] = registry): HomeTool[] {
+	const byId = new Map(all.map((t) => [t.id, t]));
+	return cfg.tools
+		.filter((e) => e.enabled && byId.has(e.id) && CATEGORIES.includes(e.category))
+		.sort((a, b) => a.order - b.order)
+		.map((e) => ({ ...e, tool: byId.get(e.id)! }));
+}
+
+/** Only http(s) links or same-site paths are followed (never javascript: and the like). */
+export function safeLink(link: string): string | null {
+	const l = link.trim();
+	if (/^\/(?!\/)/.test(l)) return l;
+	try {
+		const u = new URL(l);
+		return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+	} catch {
+		return null;
+	}
+}

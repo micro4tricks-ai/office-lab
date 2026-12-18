@@ -1,0 +1,1841 @@
+{
+	"version": 1,
+	"banner": {
+		"enabled": false,
+		"link": "",
+		"ar": "",
+		"en": ""
+	},
+	"cta": {
+		"enabled": false,
+		"link": "",
+		"ar": "هل تريد أتمتة هذا في شركتك؟",
+		"en": "Want this automated in your company?"
+	},
+	"tools": [
+		{
+			"id": "merge-pdf",
+			"enabled": true,
+			"order": 10,
+			"featured": true,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "دمج ملفات PDF",
+				"desc": "اجمع عدة ملفات PDF في ملف واحد بالترتيب الذي تريده."
+			},
+			"en": {
+				"name": "Merge PDF",
+				"desc": "Combine several PDFs into one, in the order you choose."
+			}
+		},
+		{
+			"id": "organize-pdf",
+			"enabled": true,
+			"order": 20,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "ترتيب صفحات PDF",
+				"desc": "شاهد كل الصفحات: اسحبها لترتيبها، ودوّر أو احذف ما تريد."
+			},
+			"en": {
+				"name": "Organize PDF",
+				"desc": "See every page: drag to reorder, rotate or delete what you want."
+			}
+		},
+		{
+			"id": "sign-pdf",
+			"enabled": true,
+			"order": 30,
+			"featured": true,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "توقيع PDF",
+				"desc": "وقّع المستند بالرسم أو بكتابة اسمك بخط الرقعة أو بصورة توقيعك أو ختمك، وضعه حيث تريد."
+			},
+			"en": {
+				"name": "Sign PDF",
+				"desc": "Sign by drawing, typing your name, or with an image of your signature or stamp — placed where you want."
+			}
+		},
+		{
+			"id": "edit-pdf",
+			"enabled": true,
+			"order": 40,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "إضافة نص أو صورة إلى PDF",
+				"desc": "اكتب نصًا عربيًا أو إنجليزيًا أو ضع صورة في أي مكان على الصفحات."
+			},
+			"en": {
+				"name": "Add text or images to PDF",
+				"desc": "Write Arabic or English text, or place an image, anywhere on the pages."
+			}
+		},
+		{
+			"id": "fill-pdf-form",
+			"enabled": true,
+			"order": 50,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تعبئة نماذج PDF",
+				"desc": "املأ خانات النموذج بالعربية أو الإنجليزية، وثبّتها في الملف إن أردت."
+			},
+			"en": {
+				"name": "Fill PDF forms",
+				"desc": "Fill the form fields in Arabic or English, and flatten them into the page if you like."
+			}
+		},
+		{
+			"id": "split-pdf",
+			"enabled": true,
+			"order": 60,
+			"featured": true,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تقسيم PDF",
+				"desc": "قسّم الملف إلى عدة ملفات: بنطاقات تحددها، أو كل عدد من الصفحات، أو كل صفحة وحدها."
+			},
+			"en": {
+				"name": "Split PDF",
+				"desc": "Split into several files: by your ranges, every N pages, or one page each."
+			}
+		},
+		{
+			"id": "extract-pdf-pages",
+			"enabled": true,
+			"order": 70,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "استخراج صفحات من PDF",
+				"desc": "خذ الصفحات التي تريدها فقط في ملف جديد، وبالترتيب الذي تكتبه."
+			},
+			"en": {
+				"name": "Extract PDF pages",
+				"desc": "Keep only the pages you want, in the order you write them."
+			}
+		},
+		{
+			"id": "delete-pdf-pages",
+			"enabled": true,
+			"order": 80,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "حذف صفحات من PDF",
+				"desc": "احذف صفحات بعينها واحتفظ بالباقي."
+			},
+			"en": {
+				"name": "Delete PDF pages",
+				"desc": "Remove specific pages and keep the rest."
+			}
+		},
+		{
+			"id": "rotate-pdf",
+			"enabled": true,
+			"order": 90,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تدوير PDF",
+				"desc": "دوّر كل الصفحات أو صفحات محددة بدون فقد في الجودة."
+			},
+			"en": {
+				"name": "Rotate PDF",
+				"desc": "Rotate all pages or chosen ones, with no quality loss."
+			}
+		},
+		{
+			"id": "crop-pdf",
+			"enabled": true,
+			"order": 100,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "قص هوامش PDF",
+				"desc": "اقطع الهوامش البيضاء الزائدة من كل الصفحات (بالمليمتر)."
+			},
+			"en": {
+				"name": "Crop PDF margins",
+				"desc": "Trim extra white margins from every page (in mm)."
+			}
+		},
+		{
+			"id": "pdf-page-numbers",
+			"enabled": true,
+			"order": 110,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "ترقيم صفحات PDF",
+				"desc": "أضف أرقام الصفحات بالشكل والمكان الذي تختاره، وبالأرقام العربية إن أردت."
+			},
+			"en": {
+				"name": "Add page numbers",
+				"desc": "Number your pages in the style and spot you choose, with Arabic-Indic digits if you like."
+			}
+		},
+		{
+			"id": "watermark-pdf",
+			"enabled": true,
+			"order": 120,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "علامة مائية على PDF",
+				"desc": "اكتب «سري» أو «مسودة» أو ضع شعارك على صفحات الملف."
+			},
+			"en": {
+				"name": "Watermark PDF",
+				"desc": "Stamp “Confidential”, “Draft” or your logo across the pages."
+			}
+		},
+		{
+			"id": "image-to-pdf",
+			"enabled": true,
+			"order": 130,
+			"featured": true,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل الصور إلى PDF",
+				"desc": "اجمع صورك في ملف PDF واحد بالترتيب الذي تريده، على A4 أو بمقاس الصورة."
+			},
+			"en": {
+				"name": "Images to PDF",
+				"desc": "Put your images into one PDF in your order, on A4 or at their own size."
+			}
+		},
+		{
+			"id": "pdf-to-image",
+			"enabled": true,
+			"order": 140,
+			"featured": true,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل PDF إلى صور",
+				"desc": "كل صفحة تصبح صورة JPG أو PNG أو WebP بالدقة التي تختارها."
+			},
+			"en": {
+				"name": "PDF to images",
+				"desc": "Each page becomes a JPG, PNG or WebP at the resolution you pick."
+			}
+		},
+		{
+			"id": "extract-pdf-images",
+			"enabled": true,
+			"order": 150,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "استخراج الصور من PDF",
+				"desc": "احفظ كل الصور الموجودة داخل الملف كصور منفصلة."
+			},
+			"en": {
+				"name": "Extract images from PDF",
+				"desc": "Save every picture inside the file as its own image."
+			}
+		},
+		{
+			"id": "pdf-to-text",
+			"enabled": true,
+			"order": 160,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "استخراج النص من PDF",
+				"desc": "انسخ نص الملف إلى ملف TXT. (الملفات الممسوحة ضوئيًا تحتاج أداة OCR.)"
+			},
+			"en": {
+				"name": "PDF to text",
+				"desc": "Get the file’s text as a TXT. (Scanned files need OCR.)"
+			}
+		},
+		{
+			"id": "compress-pdf",
+			"enabled": true,
+			"order": 170,
+			"featured": true,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "ضغط PDF",
+				"desc": "صغّر حجم الملف بضغط الصور داخله. للضغط الأقوى استخدم نسخة الخادم."
+			},
+			"en": {
+				"name": "Compress PDF",
+				"desc": "Shrink the file by recompressing the photos inside. For stronger results use the server version."
+			}
+		},
+		{
+			"id": "compare-pdf",
+			"enabled": true,
+			"order": 180,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "مقارنة ملفين PDF",
+				"desc": "اعرف ما تغيّر في النص بين نسختين من نفس المستند، صفحة بصفحة."
+			},
+			"en": {
+				"name": "Compare two PDFs",
+				"desc": "See what changed in the text between two versions, page by page."
+			}
+		},
+		{
+			"id": "protect-pdf",
+			"enabled": true,
+			"order": 190,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "حماية PDF بكلمة مرور",
+				"desc": "اقفل الملف بكلمة مرور (تشفير AES-256) ولن يفتحه أحد بدونها."
+			},
+			"en": {
+				"name": "Protect PDF",
+				"desc": "Lock the file with a password (AES-256); nobody opens it without one."
+			}
+		},
+		{
+			"id": "unlock-pdf",
+			"enabled": true,
+			"order": 200,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "فتح ملف PDF محمي",
+				"desc": "أزل كلمة المرور وقيود الطباعة والنسخ من ملف تعرف كلمة مروره."
+			},
+			"en": {
+				"name": "Unlock PDF",
+				"desc": "Remove the password and print/copy limits from a file whose password you know."
+			}
+		},
+		{
+			"id": "pdf-metadata",
+			"enabled": true,
+			"order": 210,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تعديل بيانات PDF",
+				"desc": "غيّر العنوان والمؤلف والموضوع، أو احذف كل البيانات المخفية قبل الإرسال."
+			},
+			"en": {
+				"name": "Edit PDF metadata",
+				"desc": "Change title, author and subject — or wipe all hidden metadata before sending."
+			}
+		},
+		{
+			"id": "pdf-grayscale",
+			"enabled": true,
+			"order": 220,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل PDF إلى أبيض وأسود",
+				"desc": "وفّر الحبر الملون عند الطباعة. (تصبح الصفحات صورًا، فلا يمكن نسخ النص بعدها.)"
+			},
+			"en": {
+				"name": "PDF to black & white",
+				"desc": "Save colour ink when printing. (Pages become images, so text can no longer be copied.)"
+			}
+		},
+		{
+			"id": "pdf-n-up",
+			"enabled": true,
+			"order": 230,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "صفحتان أو أربع في ورقة واحدة",
+				"desc": "اطبع أكثر من صفحة على الورقة لتوفير الورق — بترتيب عربي أو إنجليزي."
+			},
+			"en": {
+				"name": "Several pages per sheet (N-up)",
+				"desc": "Print 2 or 4 pages on each sheet to save paper — Arabic or English order."
+			}
+		},
+		{
+			"id": "pdf-booklet",
+			"enabled": true,
+			"order": 240,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل PDF إلى كتيّب للطباعة",
+				"desc": "رتّب الصفحات لتُطبع على الوجهين وتُطوى وتُدبّس ككتيّب — مع تجليد عربي من اليمين."
+			},
+			"en": {
+				"name": "Make a printable booklet",
+				"desc": "Reorder pages to print double-sided, fold and staple as a booklet — Arabic right-edge binding too."
+			}
+		},
+		{
+			"id": "pdf-add-blank-pages",
+			"enabled": true,
+			"order": 250,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "إضافة صفحات فارغة إلى PDF",
+				"desc": "أضف صفحة بيضاء في البداية أو النهاية أو بعد كل صفحة (مفيد للطباعة على الوجهين)."
+			},
+			"en": {
+				"name": "Add blank pages",
+				"desc": "Insert a blank page at the start, the end, or after every page (handy for duplex printing)."
+			}
+		},
+		{
+			"id": "pdf-header-footer",
+			"enabled": true,
+			"order": 260,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "إضافة رأس وتذييل للصفحات",
+				"desc": "اكتب اسم الجهة والتاريخ ورقم الصفحة أعلى وأسفل كل صفحة، بالعربية أو الإنجليزية."
+			},
+			"en": {
+				"name": "Add header & footer",
+				"desc": "Put your organisation, the date and the page number at the top and bottom of every page — Arabic or English."
+			}
+		},
+		{
+			"id": "redact-pdf",
+			"enabled": true,
+			"order": 270,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "إخفاء معلومات من PDF (تنقيح)",
+				"desc": "غطِّ الأسماء والأرقام والمبالغ بمربعات سوداء قبل إرسال الملف. تُحذف المعلومة فعلًا: الصفحات المغطّاة تصبح صورًا فلا يمكن نسخ ما تحتها."
+			},
+			"en": {
+				"name": "Redact PDF",
+				"desc": "Black out names, numbers and amounts before sending a file. The text is really removed: covered pages become images, so nothing underneath can be copied."
+			}
+		},
+		{
+			"id": "pdf-letterhead",
+			"enabled": true,
+			"order": 280,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "طباعة على ورق الشركة (Letterhead)",
+				"desc": "ضع ورق الشركة الرسمي (الشعار والعنوان والتذييل) خلف كل صفحات المستند، أو ضع ختمًا أو إطارًا فوقها."
+			},
+			"en": {
+				"name": "Add letterhead to PDF",
+				"desc": "Put your company letterhead (logo, address, footer) behind every page, or a stamp or frame on top."
+			}
+		},
+		{
+			"id": "pdf-page-size",
+			"enabled": true,
+			"order": 290,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تغيير مقاس صفحات PDF",
+				"desc": "اجعل كل الصفحات A4 (أو A3 أو A5 أو Letter) مع الحفاظ على النسب، مثلًا قبل الطباعة أو الرفع على بوابة حكومية."
+			},
+			"en": {
+				"name": "Change PDF page size",
+				"desc": "Make every page A4 (or A3, A5, Letter) keeping proportions — before printing or uploading to a portal."
+			}
+		},
+		{
+			"id": "pdf-split-halves",
+			"enabled": true,
+			"order": 300,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "قص صفحات PDF إلى نصفين",
+				"desc": "حوّل صفحتين ممسوحتين معًا (كتاب مفتوح) إلى صفحتين منفصلتين، بترتيب الكتب العربية أو الإنجليزية."
+			},
+			"en": {
+				"name": "Split PDF pages in half",
+				"desc": "Turn scanned two-page spreads into single pages, in Arabic (right first) or English order."
+			}
+		},
+		{
+			"id": "flatten-pdf",
+			"enabled": true,
+			"order": 310,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "تثبيت PDF (Flatten)",
+				"desc": "ثبّت قيم النماذج والتعليقات حتى لا يمكن تعديلها، أو حوّل الصفحات إلى صور تمامًا مثل نسخة مطبوعة ممسوحة."
+			},
+			"en": {
+				"name": "Flatten PDF",
+				"desc": "Lock form values and comments so they can’t be changed, or turn the pages into images like a printed scan."
+			}
+		},
+		{
+			"id": "convert-to-jpg",
+			"enabled": true,
+			"order": 320,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل الصور إلى JPG",
+				"desc": "حوّل صور PNG، WebP، HEIC، AVIF، TIFF وغيرها إلى JPG بالجودة التي تختارها."
+			},
+			"en": {
+				"name": "Convert images to JPG",
+				"desc": "Turn PNG, WebP, HEIC, AVIF, TIFF and more into JPG at the quality you choose."
+			}
+		},
+		{
+			"id": "convert-to-png",
+			"enabled": true,
+			"order": 330,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل الصور إلى PNG",
+				"desc": "حوّل أي صورة إلى PNG بدون فقد في الجودة، مع الحفاظ على الشفافية."
+			},
+			"en": {
+				"name": "Convert images to PNG",
+				"desc": "Turn any image into lossless PNG, keeping transparency."
+			}
+		},
+		{
+			"id": "convert-to-webp",
+			"enabled": true,
+			"order": 340,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل الصور إلى WebP",
+				"desc": "صيغة WebP أصغر حجمًا بكثير ومناسبة لمواقع الإنترنت."
+			},
+			"en": {
+				"name": "Convert images to WebP",
+				"desc": "WebP is much smaller and made for websites."
+			}
+		},
+		{
+			"id": "convert-to-avif",
+			"enabled": true,
+			"order": 350,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل الصور إلى AVIF",
+				"desc": "AVIF أحدث صيغة وأصغر حجمًا بنفس الجودة (التحويل أبطأ قليلًا)."
+			},
+			"en": {
+				"name": "Convert images to AVIF",
+				"desc": "AVIF is the newest, smallest format at the same quality (slower to make)."
+			}
+		},
+		{
+			"id": "convert-to-ico",
+			"enabled": true,
+			"order": 360,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل صورة إلى أيقونة ICO",
+				"desc": "أيقونة ‎.ico‎ بعدة مقاسات داخل ملف واحد (16 حتى 256 بكسل)."
+			},
+			"en": {
+				"name": "Convert an image to ICO",
+				"desc": "A .ico icon with several sizes in one file (16 to 256 px)."
+			}
+		},
+		{
+			"id": "heic-to-jpg",
+			"enabled": true,
+			"order": 370,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل صور الآيفون HEIC إلى JPG",
+				"desc": "افتح صور الآيفون على أي جهاز: حوّل HEIC إلى JPG، وتُحذف بيانات الموقع تلقائيًا."
+			},
+			"en": {
+				"name": "HEIC (iPhone) to JPG",
+				"desc": "Open iPhone photos anywhere: HEIC to JPG, with location data removed."
+			}
+		},
+		{
+			"id": "compress-image",
+			"enabled": true,
+			"order": 380,
+			"featured": true,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "ضغط الصور",
+				"desc": "قلّل حجم الصور مع الحفاظ على شكلها، وشاهد الحجم قبل وبعد."
+			},
+			"en": {
+				"name": "Compress images",
+				"desc": "Make images smaller while keeping them looking good; see the size before and after."
+			}
+		},
+		{
+			"id": "resize-image",
+			"enabled": true,
+			"order": 390,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "تغيير حجم الصور",
+				"desc": "غيّر الأبعاد بالبكسل أو بالنسبة، أو صغّر الصورة لحجم ملف محدد بالكيلوبايت (مثل 200 ك.ب للتقديم الإلكتروني)."
+			},
+			"en": {
+				"name": "Resize images",
+				"desc": "Change dimensions in pixels or percent, or shrink to an exact file size in KB (e.g. 200 KB for online forms)."
+			}
+		},
+		{
+			"id": "crop-rotate-image",
+			"enabled": true,
+			"order": 400,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "قص وتدوير الصور",
+				"desc": "دوّر الصور واقلبها، وقصّها بنسبة مربعة أو 16:9 وغيرها لعدة صور مرة واحدة."
+			},
+			"en": {
+				"name": "Crop & rotate images",
+				"desc": "Rotate, flip, and crop to square, 16:9 and more — for many images at once."
+			}
+		},
+		{
+			"id": "remove-image-metadata",
+			"enabled": true,
+			"order": 410,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "حذف بيانات الصورة (EXIF والموقع)",
+				"desc": "احذف موقع التصوير (GPS) ونوع الكاميرا والتاريخ قبل مشاركة الصور، بدون أي فقد في الجودة."
+			},
+			"en": {
+				"name": "Remove image metadata (EXIF & GPS)",
+				"desc": "Strip GPS location, camera and date before sharing photos, with no quality loss."
+			}
+		},
+		{
+			"id": "watermark-image",
+			"enabled": true,
+			"order": 420,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "إضافة علامة مائية للصور",
+				"desc": "أضف نصًا عربيًا أو إنجليزيًا أو شعارك على الصور، في مكان واحد أو متكررًا."
+			},
+			"en": {
+				"name": "Watermark images",
+				"desc": "Put Arabic or English text, or your logo, on images — once or tiled."
+			}
+		},
+		{
+			"id": "favicon-generator",
+			"enabled": true,
+			"order": 430,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "صانع أيقونات الموقع (Favicon)",
+				"desc": "من صورة واحدة: favicon.ico وكل المقاسات من 16 إلى 512 وملف manifest والكود الجاهز للصفحة."
+			},
+			"en": {
+				"name": "Favicon generator",
+				"desc": "From one image: favicon.ico, every size from 16 to 512, a web manifest and the ready-to-paste HTML."
+			}
+		},
+		{
+			"id": "image-to-svg",
+			"enabled": true,
+			"order": 440,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل صورة إلى SVG (متجهات)",
+				"desc": "حوّل الشعارات والرسومات إلى SVG يكبر بلا تشويش — مناسب للطباعة والقص بالليزر."
+			},
+			"en": {
+				"name": "Image to SVG (vectorize)",
+				"desc": "Turn logos and drawings into SVG that scales without blur — for print and cutting."
+			}
+		},
+		{
+			"id": "remove-background",
+			"enabled": true,
+			"order": 450,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "إزالة خلفية الصورة",
+				"desc": "احذف الخلفية من الصور الشخصية وصور المنتجات بالذكاء الاصطناعي على جهازك — خلفية شفافة أو بيضاء أو بلون تختاره."
+			},
+			"en": {
+				"name": "Remove image background",
+				"desc": "Take the background out of portraits and product photos with on-device AI — transparent, white or a colour you pick."
+			}
+		},
+		{
+			"id": "upscale-image",
+			"enabled": true,
+			"order": 460,
+			"featured": false,
+			"category": "image",
+			"runsOn": "device",
+			"ar": {
+				"name": "تكبير الصورة بالذكاء الاصطناعي",
+				"desc": "كبّر الصور الصغيرة أو القديمة ×2 أو ×4 (حتى 1000 بكسل) بتفاصيل أوضح بدل التشويش، بنموذج Real-ESRGAN على جهازك."
+			},
+			"en": {
+				"name": "Upscale image with AI",
+				"desc": "Enlarge small or old pictures ×2 or ×4 (up to 1000 px) with sharper detail instead of blur — Real-ESRGAN on your device."
+			}
+		},
+		{
+			"id": "excel-to-csv",
+			"enabled": true,
+			"order": 470,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل Excel إلى CSV",
+				"desc": "كل ورقة تصبح ملف CSV يفتحه Excel بالعربي سليمًا (UTF-8 مع BOM)."
+			},
+			"en": {
+				"name": "Excel to CSV",
+				"desc": "Each sheet becomes a CSV that Excel opens with Arabic intact (UTF-8 with BOM)."
+			}
+		},
+		{
+			"id": "excel-to-json",
+			"enabled": true,
+			"order": 480,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل Excel إلى JSON",
+				"desc": "كل صف يصبح كائن JSON بعناوين الأعمدة."
+			},
+			"en": {
+				"name": "Excel to JSON",
+				"desc": "Each row becomes a JSON object keyed by the column headers."
+			}
+		},
+		{
+			"id": "excel-to-html",
+			"enabled": true,
+			"order": 490,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل Excel إلى جدول HTML",
+				"desc": "صفحة HTML بجدول منسق، تُعرض من اليمين لليسار تلقائيًا للعربي."
+			},
+			"en": {
+				"name": "Excel to HTML table",
+				"desc": "A styled HTML table page, right-to-left automatically for Arabic."
+			}
+		},
+		{
+			"id": "excel-to-markdown",
+			"enabled": true,
+			"order": 500,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل Excel إلى جدول Markdown",
+				"desc": "جدول Markdown جاهز للصق في GitHub أو المستندات."
+			},
+			"en": {
+				"name": "Excel to Markdown table",
+				"desc": "A Markdown table ready to paste into GitHub or docs."
+			}
+		},
+		{
+			"id": "excel-to-sql",
+			"enabled": true,
+			"order": 510,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل Excel إلى SQL",
+				"desc": "أوامر INSERT (ومعها CREATE TABLE) لإدخال البيانات في أي قاعدة بيانات."
+			},
+			"en": {
+				"name": "Excel to SQL",
+				"desc": "INSERT statements (plus CREATE TABLE) to load the data into any database."
+			}
+		},
+		{
+			"id": "convert-to-excel",
+			"enabled": true,
+			"order": 520,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل إلى Excel",
+				"desc": "حوّل CSV أو JSON أو ODS أو XLS القديم إلى XLSX، مع اتجاه يمين-لليسار للعربي."
+			},
+			"en": {
+				"name": "Convert to Excel",
+				"desc": "Turn CSV, JSON, ODS or old XLS into XLSX — right-to-left sheets for Arabic."
+			}
+		},
+		{
+			"id": "convert-to-json",
+			"enabled": true,
+			"order": 530,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل إلى JSON",
+				"desc": "حوّل بين JSON وYAML وXML وTOML — الناتج JSON."
+			},
+			"en": {
+				"name": "Convert to JSON",
+				"desc": "Convert between JSON, YAML, XML and TOML — output JSON."
+			}
+		},
+		{
+			"id": "convert-to-yaml",
+			"enabled": true,
+			"order": 540,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل إلى YAML",
+				"desc": "حوّل بين JSON وYAML وXML وTOML — الناتج YAML."
+			},
+			"en": {
+				"name": "Convert to YAML",
+				"desc": "Convert between JSON, YAML, XML and TOML — output YAML."
+			}
+		},
+		{
+			"id": "convert-to-xml",
+			"enabled": true,
+			"order": 550,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل إلى XML",
+				"desc": "حوّل بين JSON وYAML وXML وTOML — الناتج XML."
+			},
+			"en": {
+				"name": "Convert to XML",
+				"desc": "Convert between JSON, YAML, XML and TOML — output XML."
+			}
+		},
+		{
+			"id": "convert-to-toml",
+			"enabled": true,
+			"order": 560,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل إلى TOML",
+				"desc": "حوّل بين JSON وYAML وXML وTOML — الناتج TOML."
+			},
+			"en": {
+				"name": "Convert to TOML",
+				"desc": "Convert between JSON, YAML, XML and TOML — output TOML."
+			}
+		},
+		{
+			"id": "merge-excel",
+			"enabled": true,
+			"order": 570,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "دمج ملفات Excel",
+				"desc": "اجمع عدة ملفات Excel أو CSV في ملف واحد — تحت بعض (تُطابق الأعمدة بأسمائها) أو كل ملف في ورقة."
+			},
+			"en": {
+				"name": "Merge Excel files",
+				"desc": "Combine several Excel or CSV files into one — stacked (columns matched by name) or one sheet each."
+			}
+		},
+		{
+			"id": "split-excel",
+			"enabled": true,
+			"order": 580,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تقسيم ملف Excel",
+				"desc": "ملف لكل قيمة في عمود (لكل فرع أو مدينة أو موظف)، أو كل عدد من الصفوف — مع عناوين الأعمدة في كل ملف."
+			},
+			"en": {
+				"name": "Split an Excel file",
+				"desc": "One file per value in a column (each branch, city or employee) or every N rows — headers kept in each."
+			}
+		},
+		{
+			"id": "remove-duplicates",
+			"enabled": true,
+			"order": 590,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "حذف الصفوف المكررة",
+				"desc": "احذف التكرار من الجداول وقوائم العملاء — بمقارنة الصف كله أو أعمدة تختارها مثل الهاتف."
+			},
+			"en": {
+				"name": "Remove duplicate rows",
+				"desc": "Remove repeats from tables and customer lists — compare whole rows or chosen columns like Phone."
+			}
+		},
+		{
+			"id": "clean-data",
+			"enabled": true,
+			"order": 600,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "تنظيف بيانات Excel",
+				"desc": "احذف المسافات الزائدة والصفوف والأعمدة الفارغة، ووحّد الأرقام العربية والإنجليزية."
+			},
+			"en": {
+				"name": "Clean spreadsheet data",
+				"desc": "Trim extra spaces, drop empty rows and columns, unify Arabic and Western digits."
+			}
+		},
+		{
+			"id": "excel-to-vcard",
+			"enabled": true,
+			"order": 610,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "جهات اتصال من Excel إلى الموبايل",
+				"desc": "حوّل قائمة الأسماء والأرقام إلى ملف vCard يُستورد في الموبايل أو Gmail مرة واحدة."
+			},
+			"en": {
+				"name": "Excel contacts to phone (vCard)",
+				"desc": "Turn a list of names and numbers into a vCard file your phone or Gmail imports in one go."
+			}
+		},
+		{
+			"id": "vcard-to-excel",
+			"enabled": true,
+			"order": 620,
+			"featured": false,
+			"category": "data",
+			"runsOn": "device",
+			"ar": {
+				"name": "جهات اتصال الموبايل إلى Excel",
+				"desc": "حوّل ملف vCard (من الموبايل أو Gmail) إلى جدول Excel بالأسماء والأرقام والبريد."
+			},
+			"en": {
+				"name": "Phone contacts (vCard) to Excel",
+				"desc": "Turn a vCard file (from a phone or Gmail) into an Excel table of names, numbers and emails."
+			}
+		},
+		{
+			"id": "markdown-to-pdf",
+			"enabled": true,
+			"order": 630,
+			"featured": false,
+			"category": "document",
+			"runsOn": "device",
+			"ar": {
+				"name": "Markdown إلى PDF بالعربية",
+				"desc": "محرر بمعاينة حية: اكتب بالعربية والإنجليزية، واختر قالب تقرير أو سيرة ذاتية أو خطاب، واحفظ PDF بتشكيل عربي سليم."
+			},
+			"en": {
+				"name": "Markdown to PDF (Arabic-ready)",
+				"desc": "A live editor: write in Arabic and English, pick a report, CV or letter template, and save a PDF with proper Arabic."
+			}
+		},
+		{
+			"id": "markdown-to-html",
+			"enabled": true,
+			"order": 640,
+			"featured": false,
+			"category": "document",
+			"runsOn": "device",
+			"ar": {
+				"name": "Markdown إلى HTML",
+				"desc": "صفحة HTML واحدة منسقة، مع الجداول والمعادلات وتلوين الأكواد."
+			},
+			"en": {
+				"name": "Markdown to HTML",
+				"desc": "One styled HTML page, with tables, math and highlighted code."
+			}
+		},
+		{
+			"id": "markdown-to-word",
+			"enabled": true,
+			"order": 650,
+			"featured": false,
+			"category": "document",
+			"runsOn": "device",
+			"ar": {
+				"name": "Markdown إلى Word",
+				"desc": "مستند Word بالعناوين والقوائم والجداول، والفقرات العربية من اليمين لليسار."
+			},
+			"en": {
+				"name": "Markdown to Word",
+				"desc": "A Word document with headings, lists and tables; Arabic paragraphs right-to-left."
+			}
+		},
+		{
+			"id": "word-to-html",
+			"enabled": true,
+			"order": 660,
+			"featured": false,
+			"category": "document",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل Word إلى HTML",
+				"desc": "صفحة ويب نظيفة من مستند Word، مع العناوين والقوائم والجداول والصور، والعربي من اليمين."
+			},
+			"en": {
+				"name": "Word to HTML",
+				"desc": "A clean web page from a Word document — headings, lists, tables, images; Arabic stays right-to-left."
+			}
+		},
+		{
+			"id": "word-to-markdown",
+			"enabled": true,
+			"order": 670,
+			"featured": false,
+			"category": "document",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل Word إلى Markdown",
+				"desc": "حوّل مستند Word إلى Markdown للمواقع والتوثيق وGitHub."
+			},
+			"en": {
+				"name": "Word to Markdown",
+				"desc": "Turn a Word document into Markdown for sites, docs and GitHub."
+			}
+		},
+		{
+			"id": "whatsapp-to-pdf",
+			"enabled": true,
+			"order": 680,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "device",
+			"ar": {
+				"name": "محادثة واتساب إلى PDF",
+				"desc": "حوّل محادثة واتساب المُصدَّرة (TXT أو ZIP بالصور) إلى PDF بفقاعات وأسماء وتواريخ وصور، قابل للبحث — للتوثيق أو تقديمها كمستند."
+			},
+			"en": {
+				"name": "WhatsApp chat to PDF",
+				"desc": "Turn an exported WhatsApp chat (TXT, or the ZIP with photos) into a searchable PDF with bubbles, names, dates and pictures — to keep or submit."
+			}
+		},
+		{
+			"id": "ocr-image",
+			"enabled": true,
+			"order": 690,
+			"featured": false,
+			"category": "ocr",
+			"runsOn": "device",
+			"ar": {
+				"name": "استخراج النص من الصور (OCR)",
+				"desc": "حوّل صورة مستند أو لقطة شاشة إلى نص عربي وإنجليزي قابل للنسخ، أو PDF يمكن البحث فيه."
+			},
+			"en": {
+				"name": "Image to text (OCR)",
+				"desc": "Turn a photo of a document or a screenshot into copyable Arabic and English text, or a searchable PDF."
+			}
+		},
+		{
+			"id": "ocr-pdf",
+			"enabled": true,
+			"order": 700,
+			"featured": true,
+			"category": "ocr",
+			"runsOn": "device",
+			"ar": {
+				"name": "OCR لملفات PDF الممسوحة",
+				"desc": "اجعل الملف الممسوح ضوئيًا قابلًا للبحث والنسخ، أو استخرج نصه (حتى ٢٠ صفحة في المتصفح)."
+			},
+			"en": {
+				"name": "OCR scanned PDFs",
+				"desc": "Make a scanned PDF searchable and copyable, or get its text (up to 20 pages in the browser)."
+			}
+		},
+		{
+			"id": "translate-document",
+			"enabled": true,
+			"order": 710,
+			"featured": false,
+			"category": "document",
+			"runsOn": "device",
+			"ar": {
+				"name": "ترجمة المستندات (إنجليزي ↔ عربي)",
+				"desc": "ترجم ملفات Word وPowerPoint وExcel والنصوص مع الحفاظ على التنسيق والجداول، ويصبح الاتجاه من اليمين لليسار تلقائيًا. الترجمة المجانية تتم على جهازك ولا يُرفع الملف."
+			},
+			"en": {
+				"name": "Translate documents (English ↔ Arabic)",
+				"desc": "Translate Word, PowerPoint, Excel and text files keeping layout and tables; Arabic output turns right-to-left by itself. The free translation runs on your device — the file is not uploaded."
+			}
+		},
+		{
+			"id": "invoice-maker",
+			"enabled": true,
+			"order": 720,
+			"featured": false,
+			"category": "office",
+			"runsOn": "device",
+			"ar": {
+				"name": "إنشاء فاتورة PDF",
+				"desc": "فاتورة عربية جاهزة للطباعة: الأصناف والخصم وضريبة القيمة المضافة والإجمالي بالحروف، وشعار شركتك، ورمز QR لهيئة الزكاة (السعودية)."
+			},
+			"en": {
+				"name": "Invoice maker (PDF)",
+				"desc": "A print-ready Arabic/English invoice: items, discount, VAT, total in words, your logo, and the Saudi ZATCA QR code."
+			}
+		},
+		{
+			"id": "tafqeet",
+			"enabled": true,
+			"order": 730,
+			"featured": false,
+			"category": "office",
+			"runsOn": "device",
+			"ar": {
+				"name": "تفقيط المبالغ (المبلغ بالحروف)",
+				"desc": "اكتب المبلغ واحصل عليه بالحروف للفواتير والشيكات: «فقط ألف وخمسمائة جنيه مصري لا غير» — بالجنيه والريال والدرهم والدينار والدولار."
+			},
+			"en": {
+				"name": "Amount in words (Arabic tafqeet)",
+				"desc": "Turn an amount into Arabic and English words for invoices and cheques — EGP, SAR, AED, KWD, USD, EUR."
+			}
+		},
+		{
+			"id": "hijri-date",
+			"enabled": true,
+			"order": 740,
+			"featured": false,
+			"category": "office",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل التاريخ هجري / ميلادي",
+				"desc": "حوّل أي تاريخ من الميلادي إلى الهجري والعكس، بتقويم أم القرى."
+			},
+			"en": {
+				"name": "Hijri ↔ Gregorian date",
+				"desc": "Convert any date between Hijri and Gregorian (Umm al-Qura calendar)."
+			}
+		},
+		{
+			"id": "arabic-text",
+			"enabled": true,
+			"order": 750,
+			"featured": false,
+			"category": "office",
+			"runsOn": "device",
+			"ar": {
+				"name": "أدوات النص العربي",
+				"desc": "أزل التشكيل والتطويل، وحوّل الأرقام بين ١٢٣ و123، ووحّد الحروف للبحث، وعُدّ الكلمات."
+			},
+			"en": {
+				"name": "Arabic text tools",
+				"desc": "Remove diacritics and tatweel, switch digits between ١٢٣ and 123, normalise letters, count words."
+			}
+		},
+		{
+			"id": "vat-calculator",
+			"enabled": true,
+			"order": 760,
+			"featured": false,
+			"category": "office",
+			"runsOn": "device",
+			"ar": {
+				"name": "حاسبة ضريبة القيمة المضافة",
+				"desc": "أضف الضريبة أو استخرجها من المبلغ (مصر ١٤٪، السعودية ١٥٪، الإمارات ٥٪) مع الإجمالي بالحروف."
+			},
+			"en": {
+				"name": "VAT calculator",
+				"desc": "Add VAT to an amount or take it out (Egypt 14%, Saudi 15%, UAE 5%), with the total in Arabic words."
+			}
+		},
+		{
+			"id": "qr-code",
+			"enabled": true,
+			"order": 770,
+			"featured": false,
+			"category": "office",
+			"runsOn": "device",
+			"ar": {
+				"name": "صانع كود QR",
+				"desc": "كود QR لرابط أو نص عربي أو شبكة Wi-Fi أو جهة اتصال، بالألوان التي تريدها — PNG أو SVG."
+			},
+			"en": {
+				"name": "QR code maker",
+				"desc": "A QR code for a link, Arabic text, a Wi-Fi network or a contact, in your colours — PNG or SVG."
+			}
+		},
+		{
+			"id": "read-qr",
+			"enabled": true,
+			"order": 780,
+			"featured": false,
+			"category": "office",
+			"runsOn": "device",
+			"ar": {
+				"name": "قراءة كود QR من صورة",
+				"desc": "ارفع صورة أو لقطة شاشة فيها كود QR واحصل على محتواه."
+			},
+			"en": {
+				"name": "Read a QR code from an image",
+				"desc": "Upload a photo or screenshot with a QR code and get what it says."
+			}
+		},
+		{
+			"id": "password-generator",
+			"enabled": true,
+			"order": 790,
+			"featured": false,
+			"category": "files",
+			"runsOn": "device",
+			"ar": {
+				"name": "مولّد كلمات المرور",
+				"desc": "أنشئ كلمات مرور قوية وعشوائية على جهازك، بدون حروف متشابهة، مع مؤشر القوة."
+			},
+			"en": {
+				"name": "Password generator",
+				"desc": "Make strong random passwords on your device, without look-alike characters, with a strength meter."
+			}
+		},
+		{
+			"id": "barcode",
+			"enabled": true,
+			"order": 800,
+			"featured": false,
+			"category": "office",
+			"runsOn": "device",
+			"ar": {
+				"name": "صانع الباركود",
+				"desc": "باركود EAN13 للمنتجات أو CODE128 وغيرها، جاهز للطباعة على الملصقات."
+			},
+			"en": {
+				"name": "Barcode maker",
+				"desc": "EAN13 for products, CODE128 and more — ready for label printing."
+			}
+		},
+		{
+			"id": "create-zip",
+			"enabled": true,
+			"order": 810,
+			"featured": false,
+			"category": "files",
+			"runsOn": "device",
+			"ar": {
+				"name": "ضغط ملفات في ZIP",
+				"desc": "اجمع أي ملفات في ملف ZIP واحد لإرسالها بسهولة."
+			},
+			"en": {
+				"name": "Create a ZIP",
+				"desc": "Put any files into one ZIP to send them easily."
+			}
+		},
+		{
+			"id": "extract-zip",
+			"enabled": true,
+			"order": 820,
+			"featured": false,
+			"category": "files",
+			"runsOn": "device",
+			"ar": {
+				"name": "فك ضغط ZIP",
+				"desc": "افتح ملف ZIP ونزّل ما بداخله ملفًا ملفًا أو كلها مرة واحدة."
+			},
+			"en": {
+				"name": "Extract a ZIP",
+				"desc": "Open a ZIP and download what is inside, one by one or all at once."
+			}
+		},
+		{
+			"id": "batch-rename",
+			"enabled": true,
+			"order": 830,
+			"featured": false,
+			"category": "files",
+			"runsOn": "device",
+			"ar": {
+				"name": "إعادة تسمية ملفات كثيرة",
+				"desc": "سمِّ عشرات الملفات دفعة واحدة بنمط وترقيم (مثل فاتورة-001)، ونزّلها في ZIP."
+			},
+			"en": {
+				"name": "Batch rename files",
+				"desc": "Rename dozens of files at once with a pattern and numbering (like invoice-001), then download as a ZIP."
+			}
+		},
+		{
+			"id": "video-to-mp4",
+			"enabled": true,
+			"order": 840,
+			"featured": false,
+			"category": "media",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل الفيديو إلى MP4",
+				"desc": "حوّل فيديو MOV من الآيفون أو WebM أو MKV إلى MP4 يعمل على أي جهاز وفي واتساب — على جهازك بدون رفع."
+			},
+			"en": {
+				"name": "Convert video to MP4",
+				"desc": "Turn iPhone MOV, WebM or MKV into MP4 that plays on any device and in WhatsApp — on your device, no upload."
+			}
+		},
+		{
+			"id": "video-to-webm",
+			"enabled": true,
+			"order": 850,
+			"featured": false,
+			"category": "media",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل الفيديو إلى WebM",
+				"desc": "WebM صيغة مفتوحة وخفيفة لمواقع الإنترنت (VP9 أو AV1 مع Opus)."
+			},
+			"en": {
+				"name": "Convert video to WebM",
+				"desc": "WebM is an open, light format for websites (VP9 or AV1 with Opus)."
+			}
+		},
+		{
+			"id": "compress-video",
+			"enabled": true,
+			"order": 860,
+			"featured": false,
+			"category": "media",
+			"runsOn": "device",
+			"ar": {
+				"name": "ضغط الفيديو",
+				"desc": "صغّر حجم الفيديو لإرساله على واتساب أو البريد، بتقليل الدقة ومعدل البت. الأصل يبقى إن لم يصغر."
+			},
+			"en": {
+				"name": "Compress video",
+				"desc": "Shrink a video for WhatsApp or email by lowering resolution and bitrate. The original is kept if it would not get smaller."
+			}
+		},
+		{
+			"id": "video-to-mp3",
+			"enabled": true,
+			"order": 870,
+			"featured": false,
+			"category": "media",
+			"runsOn": "device",
+			"ar": {
+				"name": "استخراج الصوت من الفيديو",
+				"desc": "احفظ صوت أي فيديو كملف MP3 أو M4A أو WAV — محاضرة، اجتماع، أو مقطع."
+			},
+			"en": {
+				"name": "Extract audio from video",
+				"desc": "Save the sound of any video as MP3, M4A or WAV — a lecture, a meeting or a clip."
+			}
+		},
+		{
+			"id": "convert-audio",
+			"enabled": true,
+			"order": 880,
+			"featured": false,
+			"category": "media",
+			"runsOn": "device",
+			"ar": {
+				"name": "تحويل الصوت (MP3، WAV، M4A...)",
+				"desc": "حوّل الملفات الصوتية بين MP3 وWAV وM4A وOGG وFLAC، ومنها رسائل واتساب الصوتية (OPUS)."
+			},
+			"en": {
+				"name": "Convert audio (MP3, WAV, M4A...)",
+				"desc": "Convert between MP3, WAV, M4A, OGG and FLAC — WhatsApp voice notes (OPUS) included."
+			}
+		},
+		{
+			"id": "trim-media",
+			"enabled": true,
+			"order": 890,
+			"featured": false,
+			"category": "media",
+			"runsOn": "device",
+			"ar": {
+				"name": "قص الفيديو أو الصوت",
+				"desc": "احتفظ بجزء من فيديو أو ملف صوتي بتحديد البداية والنهاية، غالبًا بدون إعادة ترميز."
+			},
+			"en": {
+				"name": "Trim video or audio",
+				"desc": "Keep part of a video or audio file by setting a start and an end, usually without re-encoding."
+			}
+		},
+		{
+			"id": "mute-video",
+			"enabled": true,
+			"order": 900,
+			"featured": false,
+			"category": "media",
+			"runsOn": "device",
+			"ar": {
+				"name": "إزالة الصوت من الفيديو",
+				"desc": "احذف الصوت من الفيديو دون المساس بالصورة، في ثوانٍ."
+			},
+			"en": {
+				"name": "Remove sound from video",
+				"desc": "Take the audio out of a video without touching the picture, in seconds."
+			}
+		},
+		{
+			"id": "rotate-video",
+			"enabled": true,
+			"order": 910,
+			"featured": false,
+			"category": "media",
+			"runsOn": "device",
+			"ar": {
+				"name": "تدوير الفيديو",
+				"desc": "صحّح فيديو مصوّرًا بالعرض أو مقلوبًا."
+			},
+			"en": {
+				"name": "Rotate video",
+				"desc": "Fix a video filmed sideways or upside down."
+			}
+		},
+		{
+			"id": "video-to-gif",
+			"enabled": true,
+			"order": 920,
+			"featured": false,
+			"category": "media",
+			"runsOn": "device",
+			"ar": {
+				"name": "فيديو إلى GIF",
+				"desc": "اصنع صورة GIF متحركة من مقطع فيديو قصير لتستخدمها في العروض والرسائل."
+			},
+			"en": {
+				"name": "Video to GIF",
+				"desc": "Make an animated GIF from a short part of a video, for slides and chats."
+			}
+		},
+		{
+			"id": "word-to-pdf",
+			"enabled": true,
+			"order": 930,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "Word إلى PDF",
+				"desc": "حوّل مستندات Word وODT وRTF إلى PDF بنفس التنسيق والخطوط العربية، عبر LibreOffice."
+			},
+			"en": {
+				"name": "Word to PDF",
+				"desc": "Turn Word, ODT and RTF documents into PDF with their layout and Arabic fonts, using LibreOffice."
+			}
+		},
+		{
+			"id": "excel-to-pdf",
+			"enabled": true,
+			"order": 940,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "Excel إلى PDF",
+				"desc": "حوّل جداول Excel وODS إلى PDF، مع خيار وضع كل ورقة في صفحة واحدة. المعادلات تُحسب قبل التحويل."
+			},
+			"en": {
+				"name": "Excel to PDF",
+				"desc": "Turn Excel and ODS spreadsheets into PDF, optionally one page per sheet. Formulas are calculated first."
+			}
+		},
+		{
+			"id": "powerpoint-to-pdf",
+			"enabled": true,
+			"order": 950,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "PowerPoint إلى PDF",
+				"desc": "حوّل العروض التقديمية إلى PDF، كل شريحة في صفحة."
+			},
+			"en": {
+				"name": "PowerPoint to PDF",
+				"desc": "Turn presentations into PDF, one slide per page."
+			}
+		},
+		{
+			"id": "convert-to-pdf",
+			"enabled": true,
+			"order": 960,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "تحويل أي ملف إلى PDF",
+				"desc": "حوّل ملفات Publisher وVisio والرسومات (ODG) والنصوص وملفات Apple (Pages وNumbers وKeynote) وغيرها إلى PDF، عبر LibreOffice."
+			},
+			"en": {
+				"name": "Convert anything to PDF",
+				"desc": "Turn Publisher, Visio, drawings (ODG), plain text, Apple Pages/Numbers/Keynote and more into PDF, using LibreOffice."
+			}
+		},
+		{
+			"id": "html-to-pdf",
+			"enabled": true,
+			"order": 970,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "HTML إلى PDF",
+				"desc": "اطبع صفحة HTML محفوظة إلى PDF بمتصفح Chromium، مع دعم كامل للعربية."
+			},
+			"en": {
+				"name": "HTML to PDF",
+				"desc": "Print a saved HTML page to PDF with Chromium, with full Arabic support."
+			}
+		},
+		{
+			"id": "url-to-pdf",
+			"enabled": true,
+			"order": 980,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "رابط صفحة إلى PDF",
+				"desc": "اكتب رابط أي صفحة على الإنترنت واحفظها PDF."
+			},
+			"en": {
+				"name": "Web page to PDF",
+				"desc": "Enter the address of any web page and save it as PDF."
+			}
+		},
+		{
+			"id": "url-to-image",
+			"enabled": true,
+			"order": 990,
+			"featured": false,
+			"category": "image",
+			"runsOn": "server",
+			"ar": {
+				"name": "لقطة شاشة لموقع",
+				"desc": "صوّر أي صفحة على الإنترنت كصورة، كما تظهر على الكمبيوتر أو الموبايل."
+			},
+			"en": {
+				"name": "Website screenshot",
+				"desc": "Capture any web page as an image, as it looks on a desktop or a phone."
+			}
+		},
+		{
+			"id": "pdf-to-word",
+			"enabled": true,
+			"order": 1000,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "PDF إلى Word",
+				"desc": "حوّل PDF إلى مستند Word قابل للتعديل مع الجداول والصور. يعمل مع ملفات PDF النصية؛ الممسوحة ضوئيًا تحتاج OCR أولًا."
+			},
+			"en": {
+				"name": "PDF to Word",
+				"desc": "Turn a PDF into an editable Word document, with tables and images. Works on text PDFs; scans need OCR first."
+			}
+		},
+		{
+			"id": "pdf-to-excel",
+			"enabled": true,
+			"order": 1010,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "PDF إلى Excel",
+				"desc": "استخرج الجداول من ملف PDF إلى Excel: كل جدول في ورقة، والأرقام أرقام يمكن جمعها، والجداول العربية من اليمين لليسار."
+			},
+			"en": {
+				"name": "PDF to Excel",
+				"desc": "Pull the tables out of a PDF into Excel: one sheet per table, numbers as numbers, Arabic tables right to left."
+			}
+		},
+		{
+			"id": "pdf-to-pdfa",
+			"enabled": true,
+			"order": 1020,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "PDF إلى PDF/A",
+				"desc": "حوّل PDF إلى صيغة الأرشفة PDF/A التي تطلبها الجهات الحكومية والمحاكم."
+			},
+			"en": {
+				"name": "PDF to PDF/A",
+				"desc": "Convert a PDF to the PDF/A archiving format that courts and government offices ask for."
+			}
+		},
+		{
+			"id": "compress-pdf-strong",
+			"enabled": true,
+			"order": 1030,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "ضغط PDF قوي",
+				"desc": "ضغط أقوى بـGhostscript، أو اختر الحجم المطلوب (مثلًا ٢ ميجا لرفع الملف على بوابة حكومية)."
+			},
+			"en": {
+				"name": "Strong PDF compression",
+				"desc": "Stronger compression with Ghostscript, or pick a target size (e.g. 2 MB for an upload portal)."
+			}
+		},
+		{
+			"id": "repair-pdf",
+			"enabled": true,
+			"order": 1040,
+			"featured": false,
+			"category": "pdf",
+			"runsOn": "server",
+			"ar": {
+				"name": "إصلاح PDF",
+				"desc": "حاول إصلاح ملف PDF تالف لا يفتح، باستعادة ما يمكن قراءته منه."
+			},
+			"en": {
+				"name": "Repair PDF",
+				"desc": "Try to fix a damaged PDF that won’t open by recovering what can still be read."
+			}
+		},
+		{
+			"id": "ocr-pdf-server",
+			"enabled": true,
+			"order": 1050,
+			"featured": false,
+			"category": "ocr",
+			"runsOn": "server",
+			"ar": {
+				"name": "OCR لملفات PDF الكبيرة",
+				"desc": "اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته (OCRmyPDF)، مع تعديل الصفحات المائلة."
+			},
+			"en": {
+				"name": "OCR for large PDFs",
+				"desc": "Make a scanned PDF searchable and copyable, any number of pages (OCRmyPDF), and straighten tilted pages."
+			}
+		},
+		{
+			"id": "ebook-convert",
+			"enabled": true,
+			"order": 1060,
+			"featured": false,
+			"category": "ebook",
+			"runsOn": "server",
+			"ar": {
+				"name": "محوّل الكتب الإلكترونية",
+				"desc": "حوّل الكتب بين EPUB وKindle (AZW3/MOBI) وFB2 وPDF وWord عبر calibre."
+			},
+			"en": {
+				"name": "Ebook converter",
+				"desc": "Convert books between EPUB, Kindle (AZW3/MOBI), FB2, PDF and Word with calibre."
+			}
+		},
+		{
+			"id": "epub-to-pdf",
+			"enabled": true,
+			"order": 1070,
+			"featured": false,
+			"category": "ebook",
+			"runsOn": "server",
+			"ar": {
+				"name": "EPUB إلى PDF",
+				"desc": "حوّل كتاب EPUB إلى PDF مقاس A4 بأرقام صفحات، للطباعة أو القراءة على أي جهاز."
+			},
+			"en": {
+				"name": "EPUB to PDF",
+				"desc": "Turn an EPUB book into an A4 PDF with page numbers, to print or read anywhere."
+			}
+		},
+		{
+			"id": "pdf-to-epub",
+			"enabled": true,
+			"order": 1080,
+			"featured": false,
+			"category": "ebook",
+			"runsOn": "server",
+			"ar": {
+				"name": "PDF إلى EPUB",
+				"desc": "حوّل PDF نصي إلى كتاب EPUB يتكيف مع شاشة الموبايل والقارئ الإلكتروني."
+			},
+			"en": {
+				"name": "PDF to EPUB",
+				"desc": "Turn a text PDF into a reflowable EPUB for phones and e-readers."
+			}
+		},
+		{
+			"id": "mobi-to-epub",
+			"enabled": true,
+			"order": 1090,
+			"featured": false,
+			"category": "ebook",
+			"runsOn": "server",
+			"ar": {
+				"name": "Kindle (MOBI/AZW3) إلى EPUB",
+				"desc": "حوّل كتب Kindle غير المحمية إلى EPUB لتقرأها على أي تطبيق."
+			},
+			"en": {
+				"name": "Kindle (MOBI/AZW3) to EPUB",
+				"desc": "Turn DRM-free Kindle books into EPUB to read in any app."
+			}
+		},
+		{
+			"id": "document-convert",
+			"enabled": true,
+			"order": 1100,
+			"featured": false,
+			"category": "document",
+			"runsOn": "server",
+			"ar": {
+				"name": "محوّل المستندات (pandoc)",
+				"desc": "حوّل بين Word وODT وMarkdown وHTML وEPUB وLaTeX، مع اتجاه عربي تلقائي."
+			},
+			"en": {
+				"name": "Document converter (pandoc)",
+				"desc": "Convert between Word, ODT, Markdown, HTML, EPUB and LaTeX, with automatic Arabic direction."
+			}
+		},
+		{
+			"id": "latex-to-word",
+			"enabled": true,
+			"order": 1110,
+			"featured": false,
+			"category": "document",
+			"runsOn": "server",
+			"ar": {
+				"name": "LaTeX إلى Word",
+				"desc": "حوّل ملف LaTeX إلى مستند Word مع العناوين والقوائم والمعادلات."
+			},
+			"en": {
+				"name": "LaTeX to Word",
+				"desc": "Turn a LaTeX file into a Word document with headings, lists and equations."
+			}
+		},
+		{
+			"id": "word-to-latex",
+			"enabled": true,
+			"order": 1120,
+			"featured": false,
+			"category": "document",
+			"runsOn": "server",
+			"ar": {
+				"name": "Word إلى LaTeX",
+				"desc": "حوّل مستند Word أو ODT إلى ملف LaTeX جاهز للتعديل."
+			},
+			"en": {
+				"name": "Word to LaTeX",
+				"desc": "Turn a Word or ODT document into an editable LaTeX file."
+			}
+		},
+		{
+			"id": "media-convert",
+			"enabled": true,
+			"order": 1130,
+			"featured": false,
+			"category": "media",
+			"runsOn": "server",
+			"ar": {
+				"name": "محوّل الصوت والفيديو (FFmpeg)",
+				"desc": "للملفات الكبيرة والصيغ القديمة: AVI وWMV وFLV و3GP وAMR وWMA إلى MP4 أو MP3 وغيرها، مع الضغط وتغيير الدقة."
+			},
+			"en": {
+				"name": "Audio & video converter (FFmpeg)",
+				"desc": "For big files and old formats: AVI, WMV, FLV, 3GP, AMR, WMA to MP4, MP3 and more, with compression and resizing."
+			}
+		},
+		{
+			"id": "txt-to-html",
+			"enabled": true,
+			"order": 1140,
+			"featured": false,
+			"category": "document",
+			"runsOn": "device",
+			"ar": {
+				"name": "نص إلى HTML",
+				"desc": "حوّل ملفات النص العادي (TXT) إلى صفحات HTML جاهزة للعرض، مع دعم كامل للعربية."
+			},
+			"en": {
+				"name": "Text to HTML",
+				"desc": "Turn plain .txt files into ready-to-view HTML pages, with full Arabic support."
+			}
+		}
+	]
+}
