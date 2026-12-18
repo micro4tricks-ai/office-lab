@@ -11,6 +11,7 @@
 	import { haystack, matches } from '#lib/search-text.ts';
 	import { handOff } from '#lib/handoff.ts';
 	import { search } from '#lib/search.svelte.ts';
+	import { reportNoResult } from '#lib/stats.ts';
 	import { BUNDLED, homeTools, safeLink, siteConfig, type SiteConfig } from '#lib/site-config.ts';
 	import { ext, kindOf, suggest } from '#lib/suggest.ts';
 	import type { PageProps } from './$types';
@@ -54,6 +55,14 @@
 	const visible = $derived(
 		shown.filter((e) => (active === 'all' || e.category === active) && matches(hays.get(e.id)!, search.q))
 	);
+
+	// A search that finds nothing is reported (server version only), once it has settled.
+	$effect(() => {
+		const q = search.q;
+		if (visible.length || q.trim().length < 2) return;
+		const timer = setTimeout(() => reportNoResult(q), 1500);
+		return () => clearTimeout(timer);
+	});
 
 	const groups = $derived(
 		used

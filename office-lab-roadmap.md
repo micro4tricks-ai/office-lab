@@ -169,7 +169,7 @@ Tick each item when it is done and committed.
 - [x] B1. Login
 - [x] B2. Tools manager
 - [x] B3. Site settings
-- [ ] B4. Statistics
+- [x] B4. Statistics
 - [ ] B5. Server health
 - [ ] B6. Error log
 - [ ] B7. Dashboard UI

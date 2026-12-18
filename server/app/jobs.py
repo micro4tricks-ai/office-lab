@@ -13,7 +13,7 @@ from pathlib import Path
 
 from fastapi import UploadFile
 
-from . import limits, store
+from . import limits, stats, store
 from .config import settings
 from .errors import ToolError
 
@@ -121,6 +121,7 @@ async def sweeper() -> None:
         try:
             sweep()
             store.prune()
+            stats.prune()
         except (OSError, sqlite3.Error) as e:  # never let the sweeper die
             log.warning("sweep failed: %s", type(e).__name__)
         await asyncio.sleep(SWEEP_EVERY_S)

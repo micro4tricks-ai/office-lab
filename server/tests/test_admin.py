@@ -235,3 +235,46 @@ def test_bad_settings_are_refused(c, body):
     signed_in(c)
     assert c.put("/api/admin/settings", json=body, headers=SITE).status_code == 422
     assert c.get("/api/admin/settings").json()["limits"] == c.get("/api/admin/settings").json()["defaults"]
+
+
+# --- B4: statistics ----------------------------------------------------------------------------
+
+
+def test_statistics_count_runs_without_personal_data(c, monkeypatch):
+    import sqlite3
+
+    from app import store
+    from app.registry import TOOLS, ServerTool
+
+    async def echo(job):
+        out = job.out("txt")
+        out.write_text("ok")
+        return out
+
+    monkeypatch.setitem(TOOLS, "echo", ServerTool("echo", frozenset({"txt"}), echo))
+    assert c.post("/api/convert/echo", files={"file": ("سري-جدا.txt", b"secret")}).status_code == 200
+    for ok in (True, True, False):
+        assert c.post("/api/stats/run", json={"tool": "compress-pdf", "ok": ok, "ms": 300}).status_code == 204
+    assert c.post("/api/stats/search", json={"q": "  Stamp   Maker "}).status_code == 204
+    assert c.post("/api/stats/search", json={"q": "stamp maker"}).status_code == 204
+    assert c.post("/api/stats/run", json={"tool": "../x", "ok": True, "ms": 1}).status_code == 422
+    assert c.get("/api/admin/stats").status_code == 401
+
+    signed_in(c)
+    s = c.get("/api/admin/stats?days=7").json()
+    tools = {t["tool"]: t for t in s["perTool"]}
+    assert tools["compress-pdf"] | {} == {"tool": "compress-pdf", "runs": 3, "ok": 2, "fail": 1, "device": 3, "server": 0, "avgMs": 300}
+    assert tools["echo"]["server"] == 1 and tools["echo"]["ok"] == 1
+    assert s["perDay"][0]["device"] == 3 and s["perDay"][0]["server"] == 1
+    assert s["searches"] == [{"q": "stamp maker", "n": 2}]
+
+    con = sqlite3.connect(store.db_path())
+    dump = "\n".join(con.iterdump())
+    con.close()
+    assert "سري" not in dump and "secret" not in dump.replace("ip_secret", "") and "testclient" not in dump
+
+
+def test_statistics_endpoints_are_rate_limited(c):
+    main.limiter.reset()
+    codes = [c.post("/api/stats/search", json={"q": f"word {i}"}).status_code for i in range(32)]
+    assert codes.count(204) == 30 and codes[-1] == 429

@@ -13,13 +13,14 @@ from typing import Annotated
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import BaseModel, Field
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.background import BackgroundTask
 
-from . import admin, gotenberg, limits, siteconfig, store, tools  # noqa: F401  (tools: registers every server tool)
+from . import admin, gotenberg, limits, siteconfig, stats, store, tools  # noqa: F401  (tools: registers every server tool)
 from .config import settings
 from .errors import ToolError
 from .jobqueue import queue
@@ -125,6 +126,35 @@ async def available() -> list[str]:
 async def site_config():
     """The config saved in the dashboard; null = use the site's bundled copy."""
     return JSONResponse({"config": siteconfig.saved()}, headers={"Cache-Control": "no-cache"})
+
+
+# --- Anonymous statistics from the pages (roadmap Stage 3 B4; see app/stats.py) ---
+
+
+class RunEvent(BaseModel):
+    tool: str = Field(pattern=r"^[a-z0-9-]{1,60}$")
+    ok: bool
+    ms: float = Field(ge=0, le=3_600_000)
+
+
+class SearchEvent(BaseModel):
+    q: str = Field(min_length=2, max_length=200)
+
+
+@app.post("/api/stats/run", status_code=204)
+@limiter.limit("120/minute")
+async def stat_run(request: Request, body: RunEvent):
+    """A tool that ran in the visitor's browser: its id, worked or not, how long. Nothing else."""
+    stats.record_run(body.tool, "device", body.ok, body.ms)
+    return Response(status_code=204)
+
+
+@app.post("/api/stats/search", status_code=204)
+@limiter.limit("30/minute")
+async def stat_search(request: Request, body: SearchEvent):
+    """A search that found no tool (the words only)."""
+    stats.record_search(body.q)
+    return Response(status_code=204)
 
 
 @app.get("/api/capabilities")
@@ -250,6 +280,11 @@ async def _run(tool, file: UploadFile | None, ext: str, assets, url, opts, lim) 
         raise
     finally:
         # Never the file name or contents: only what's needed to watch the service.
-        log.info("convert %s %s %.1fs in=%d", tool.id, status, time.monotonic() - started, size if status == "ok" else -1)
+        elapsed = time.monotonic() - started
+        log.info("convert %s %s %.1fs in=%d", tool.id, status, elapsed, size if status == "ok" else -1)
+        try:
+            stats.record_run(tool.id, "server", status == "ok", elapsed * 1000)
+        except Exception as e:  # statistics must never break a conversion
+            log.warning("stats failed: %s", type(e).__name__)
     finished(job_dir)
     return out, job

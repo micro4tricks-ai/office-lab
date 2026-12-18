@@ -7,7 +7,7 @@
 
 	let { data }: PageProps = $props();
 	const lang = $derived(data.lang);
-	const sections = ['browser', 'server', 'logs', 'limits', 'translate', 'storage', 'offline'] as const;
+	const sections = ['browser', 'server', 'logs', 'limits', 'stats', 'translate', 'storage', 'offline'] as const;
 
 	// The minutes the server is set to (the dashboard can change them), 10 when there is no server.
 	let deleteMin = $state(DELETE_AFTER_MIN);
