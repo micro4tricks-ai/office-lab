@@ -31,10 +31,10 @@ from .jobqueue import queue
 
 COOKIE = "olab_admin"
 WINDOW_S = 15 * 60
-# Many wrong passwords from everywhere together: attempts are then checked one at a time with
-# this pause (about one guess a second in all). A hard refusal would let anyone lock the owner out.
+# Many wrong passwords from everywhere together: every attempt then waits this long (each on its
+# own — no shared queue an attacker could fill). A hard refusal would let anyone lock the owner
+# out; total guessing stays bounded by the per-IP limit, and the password must be 12+ characters.
 GLOBAL_DELAY_S = 1.0
-_one_at_a_time = asyncio.Lock()
 _hasher = PasswordHasher()  # Argon2id, the library's (OWASP-level) defaults
 
 router = APIRouter(prefix="/api/admin")
@@ -82,13 +82,20 @@ def same_site(request: Request) -> bool:
     return origin.split("://", 1)[-1] == host
 
 
-def _failed_recently(ip_key: str) -> tuple[int, int]:
-    since = time.time() - WINDOW_S
-    with store.connect() as con:
+def _reserve(ip_key: str) -> tuple[int | None, int]:
+    """Counts this attempt if the IP still has tries left, in one transaction (so requests sent
+    all at once can't pass the limit together). Returns (attempt row or None when refused,
+    failures from everyone in the window). Refused attempts are not counted."""
+    now = time.time()
+    since = now - WINDOW_S
+    with store.connect() as con:  # one lock + one transaction: check and insert can't interleave
         con.execute("DELETE FROM logins WHERE at < ?", (since,))
         mine = con.execute("SELECT COUNT(*) FROM logins WHERE ip = ? AND at >= ?", (ip_key, since)).fetchone()[0]
         everyone = con.execute("SELECT COUNT(*) FROM logins WHERE at >= ?", (since,)).fetchone()[0]
-    return mine, everyone
+        if mine >= settings.admin_login_tries:
+            return None, everyone
+        row = con.execute("INSERT INTO logins (ip, at) VALUES (?, ?)", (ip_key, now)).lastrowid
+    return row, everyone
 
 
 def _login_key(ip: str) -> str:
@@ -143,16 +150,12 @@ async def login(request: Request, body: Login):
     ip_key = _login_key(get_remote_address(request))
     # Counted before checking, so requests sent all at once can't slip past the limit together;
     # a right password takes its attempt back.
-    attempt = _record_failure(ip_key)
-    mine, everyone = _failed_recently(ip_key)
-    if mine > settings.admin_login_tries:
+    attempt, everyone = _reserve(ip_key)
+    if attempt is None:
         return JSONResponse({"code": "too-many"}, status_code=429)
-    if everyone > settings.admin_login_tries * 10:
-        async with _one_at_a_time:
-            await asyncio.sleep(GLOBAL_DELAY_S)
-            ok = _verify(body.password)
-    else:
-        ok = _verify(body.password)
+    if everyone >= settings.admin_login_tries * 10:
+        await asyncio.sleep(GLOBAL_DELAY_S)
+    ok = await asyncio.to_thread(_verify, body.password)  # Argon2 is slow on purpose: off the event loop
     if not ok:
         return JSONResponse({"code": "wrong"}, status_code=401)
     _forget(attempt)
