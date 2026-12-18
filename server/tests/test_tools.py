@@ -102,6 +102,51 @@ def test_pdf_to_excel_tables(client):
     assert convert(client, "pdf-to-excel", "text.pdf", expect=422).json() == {"code": "nothing"}
 
 
+def test_pdf_to_excel_keeps_long_edge_cells(client):
+    """No ruled lines: a cell longer than the rest of its edge column must keep all its words."""
+    from openpyxl import Workbook, load_workbook
+
+    tables = [
+        [["الصنف", "الكمية", "السعر", "الإجمالي"], ["مضخة", 2, 150, 300], ["محبس", 10, 25, 250],
+         ["خرطوم حريق مطاطي طويل", 4, 90, 360]],
+        [["Code", "Qty", "Price", "Note"], ["A1", 2, 150, "ok"], ["B2", 10, 25, "ok"],
+         ["C3", 4, 90, "check again next month"]],
+    ]  # fmt: skip
+    for rows in tables:
+        wb, src = Workbook(), io.BytesIO()
+        for row in rows:
+            wb.active.append(row)
+        for col, width in zip("ABCD", (26, 12, 12, 26)):
+            wb.active.column_dimensions[col].width = width
+        wb.save(src)
+        pdf = convert(client, "excel-to-pdf", ("t.xlsx", src.getvalue())).content
+        back = load_workbook(io.BytesIO(convert(client, "pdf-to-excel", ("t.pdf", pdf)).content))
+        cells = [c.value for ws in back for r in ws.iter_rows() for c in r]
+        assert next(v for v in rows[3] if isinstance(v, str) and " " in v) in cells, cells
+
+
+def test_pdf_to_excel_leaves_text_beside_the_table(tmp_path):
+    """Only words that continue an edge cell join it, not separate text further out on the same line."""
+    import subprocess
+    import sys
+
+    import pymupdf
+    from openpyxl import load_workbook
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    for i, row in enumerate([("Item", "Qty"), ("Pump", "2"), ("Valve", "10"), ("Hose", "4"), ("Tank", "7")]):
+        for x, text in zip((200, 300), row):
+            page.insert_text((x, 100 + 15 * i), text, fontsize=11)
+    page.insert_text((60, 130), "aside", fontsize=11)
+    doc.save(tmp_path / "t.pdf")
+    script = Path(main.__file__).parent / "scripts" / "pdf_to_xlsx.py"
+    subprocess.run([sys.executable, str(script), str(tmp_path / "t.pdf"), str(tmp_path / "t.xlsx")], check=True)
+    cells = [c.value for ws in load_workbook(tmp_path / "t.xlsx") for r in ws.iter_rows() for c in r]
+    assert "Valve" in cells and 10 in cells, cells
+    assert not any("aside" in str(v) and v != "aside" for v in cells), cells
+
+
 def test_pdf_to_excel_never_writes_formulas(tmp_path):
     """Text that looks like a formula in a PDF must land in Excel as plain text."""
     import importlib.util

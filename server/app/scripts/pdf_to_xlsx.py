@@ -47,6 +47,28 @@ def cell_text(words, bbox) -> str:
     return LIGATURE.sub(r"ال\1", " ".join(out)).strip()
 
 
+def widen(words, cells) -> list:
+    """The row's cells, with the first and last stretched over words that run on past the table's edge.
+
+    Without ruled lines the edge is guessed from where most rows end, so a longer cell sticks out
+    and its outer words would be lost. Only words a normal space away count as part of the cell."""
+    cells = list(cells)
+    for i, side in ((0, "left"), (-1, "right")):
+        if cells[i] is None:
+            continue
+        x0, y0, x1, y1 = cells[i]
+        line = [w for w in words if y0 <= (w[1] + w[3]) / 2 <= y1]
+        # From the edge outwards; each word that joins moves the edge for the next one.
+        for w in sorted(line, key=lambda w: -w[2] if side == "left" else w[0]):
+            space = (w[3] - w[1]) / 2
+            if side == "left" and w[0] < x0 <= w[2] + space:
+                x0 = w[0]
+            elif side == "right" and w[2] > x1 >= w[0] - space:
+                x1 = w[2]
+        cells[i] = (x0, y0, x1, y1)
+    return cells
+
+
 def put(ws, row: int, col: int, v) -> None:
     """Writes a value; text always stays text. openpyxl would turn "=..." into a live formula,
     so a PDF could plant formulas (=HYPERLINK, DDE) in the workbook."""
@@ -62,9 +84,11 @@ def main(src: str, dst: str) -> int:
         for pno, page in enumerate(doc, start=1):
             words = page.get_text("words")
             # Ruled tables first; tables without lines (e.g. printed from Excel) by text alignment.
-            tables = page.find_tables().tables or page.find_tables(strategy="text").tables
+            ruled = page.find_tables().tables
+            tables = ruled or page.find_tables(strategy="text").tables
             for tno, table in enumerate(tables, start=1):
-                rows = [[cell_text(words, bbox) for bbox in row.cells] for row in table.rows]
+                grid = [row.cells if ruled else widen(words, row.cells) for row in table.rows]
+                rows = [[cell_text(words, bbox) for bbox in cells] for cells in grid]
                 rows = [r for r in rows if any(r)]
                 if not rows or len(rows) < 2 and len(rows[0]) < 2:
                     continue
