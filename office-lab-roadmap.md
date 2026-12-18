@@ -157,7 +157,7 @@ Tick each item when it is done and committed.
 - [x] 2. Smart suggestions
 - [x] 3. Hand-off
 - [x] 4. Mobile camera
-- [ ] 5. Batch
+- [x] 5. Batch
 - [ ] 6. Remembered assets
 - [ ] Acceptance criteria met
 
