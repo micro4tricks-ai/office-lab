@@ -6,6 +6,7 @@
 
 import io
 import json
+import re
 import shutil
 import subprocess
 import zipfile
@@ -186,12 +187,28 @@ def test_pdf_to_excel_leaves_text_beside_the_table(tmp_path):
     assert not any("aside" in str(v) and v != "aside" for v in cells), cells
 
 
-def test_pdf_to_excel_never_writes_formulas(tmp_path):
+def test_pdf_to_word_lam_alef_is_not_swapped(client):
+    from openpyxl import Workbook
+
+    words = ["سلام", "سالم", "علاء", "ثلاجة", "الأسلاك", "الإجمالي", "الآلات", "خلال", "الاسم"]
+    wb, src = Workbook(), io.BytesIO()
+    for word in words:
+        wb.active.append([word])
+    wb.active.column_dimensions["A"].width = 20
+    wb.save(src)
+    pdf = convert(client, "excel-to-pdf", ("t.xlsx", src.getvalue())).content
+    xml = docx_xml(convert(client, "pdf-to-word", ("t.pdf", pdf)).content)
+    text = re.sub(r"<[^>]+>", "", re.sub(r"</w:p>|<w:br/>|<w:tab/>", " ", xml)).split()
+    assert [w for w in text if re.search("[؀-ۿ]", w)] == words
+
+
+def test_pdf_to_excel_never_writes_formulas(tmp_path, monkeypatch):
     """Text that looks like a formula in a PDF must land in Excel as plain text."""
     import importlib.util
 
     from openpyxl import Workbook, load_workbook
 
+    monkeypatch.syspath_prepend(Path(main.__file__).parent / "scripts")
     spec = importlib.util.spec_from_file_location("pdf_to_xlsx", Path(main.__file__).parent / "scripts" / "pdf_to_xlsx.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
