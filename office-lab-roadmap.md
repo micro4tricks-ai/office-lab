@@ -148,7 +148,7 @@ Tick each item when it is done and committed.
 - [x] 2. Compact header
 - [x] 3. Compact cards
 - [x] 4. Grid
-- [ ] 5. "Most used" row
+- [x] 5. "Most used" row
 - [ ] 6. Search
 - [ ] Acceptance criteria met and screenshots provided
 

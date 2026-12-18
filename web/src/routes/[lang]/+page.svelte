@@ -27,6 +27,7 @@
 	// Everything on this page comes from the site config (names, order, categories, featured).
 	const shown = homeTools(BUNDLED);
 	const used = CATEGORIES.filter((c) => shown.some((e) => e.category === c));
+	const featured = shown.filter((e) => e.featured);
 	const counts = Object.fromEntries(used.map((c) => [c, shown.filter((e) => e.category === c).length]));
 
 	const norm = (s: string) => s.toLowerCase().replace(/[ً-ْ]/g, '').trim();
@@ -82,6 +83,28 @@
 				</button>
 			{/each}
 		</div>
+	{/if}
+
+	<!-- Roadmap Stage 1.5: the tools marked "featured" in the site config, while not searching. -->
+	{#if featured.length && active === 'all' && !search.q.trim()}
+		<section class="group featured" aria-labelledby="featured-h">
+			<h2 id="featured-h"><Icon name="star" />{t(lang, 'home.featured')}</h2>
+			<ul class="grid">
+				{#each featured as e (e.id)}
+					<li>
+						<ToolCard
+							tool={e.tool}
+							{lang}
+							name={e[lang].name}
+							desc={e[lang].desc}
+							available={e.runsOn === 'device' || caps.has(e.id)}
+							{deleteMin}
+							idPrefix="featured-"
+						/>
+					</li>
+				{/each}
+			</ul>
+		</section>
 	{/if}
 
 	{#each groups as g (g.c)}

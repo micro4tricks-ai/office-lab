@@ -12,6 +12,7 @@
 		name,
 		desc,
 		deleteMin = 10,
+		idPrefix = '',
 		onpick
 	}: {
 		tool: Tool;
@@ -22,12 +23,14 @@
 		desc?: string;
 		/** Server tools: minutes after which the server deletes the file at the latest. */
 		deleteMin?: number;
+		/** Keeps the tooltip's id unique when a tool is shown twice (the "Most used" row). */
+		idPrefix?: string;
 		/** Runs before the link is followed. */
 		onpick?: () => void;
 	} = $props();
 
 	const server = $derived(tool.runtime === 'server');
-	const tipId = $derived(`tip-${tool.id}`);
+	const tipId = $derived(`tip-${idPrefix}${tool.id}`);
 	const fmt = (list: string[]) => formatList(list, 4).join(' · ');
 	const serverNote = $derived(
 		available ? t(lang, 'badge.serverAuto', { min: minutes(lang, deleteMin) }) : t(lang, 'badge.server')
