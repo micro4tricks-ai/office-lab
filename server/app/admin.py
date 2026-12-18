@@ -26,7 +26,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from slowapi.util import get_remote_address
 
-from . import limits, siteconfig, store
+from . import limits, siteconfig, stats, store
 from .config import settings
 from .jobqueue import queue
 
@@ -35,8 +35,9 @@ WINDOW_S = 15 * 60
 # Password checks (Argon2 is slow and memory-hard on purpose) run in their own pool of CHECKS
 # threads, so no number of requests — or cancelled ones — can run more hashes at once. Each IP
 # (IPv6: each /64) may have one check going at a time; a second one at the same moment is refused
-# and counted as a try. With many wrong passwords from everywhere, each attempt first waits
-# GLOBAL_DELAY_S (before joining the pool, holding nothing). No hard lockout for the owner.
+# and counted as a try. With many wrong passwords from everywhere, each check also waits
+# GLOBAL_DELAY_S inside the pool, so guessing tops out at about CHECKS per second in all. The owner
+# is never refused, only queued (each address has at most one attempt in the queue).
 CHECKS = 2
 GLOBAL_DELAY_S = 1.0
 _pool = ThreadPoolExecutor(max_workers=CHECKS, thread_name_prefix="admin-check")
@@ -49,9 +50,7 @@ async def _checked(ip_key: str, password: str, slow: bool) -> bool | None:
         return None
     _checking.add(ip_key)
     try:
-        if slow:
-            await asyncio.sleep(GLOBAL_DELAY_S)
-        return await asyncio.get_running_loop().run_in_executor(_pool, _verify, password)
+        return await asyncio.get_running_loop().run_in_executor(_pool, _verify, password, slow)
     finally:
         _checking.discard(ip_key)
 
@@ -151,7 +150,9 @@ def guard(request: Request) -> JSONResponse | None:
     return None
 
 
-def _verify(password: str) -> bool:
+def _verify(password: str, slow: bool = False) -> bool:
+    if slow:  # under a broad attack: inside the 2-thread pool, so ~2 guesses a second in all
+        time.sleep(GLOBAL_DELAY_S)
     try:
         return _hasher.verify(settings.admin_password_hash, password)
     except (VerificationError, InvalidHashError):
@@ -264,6 +265,16 @@ async def put_settings(request: Request):
         return JSONResponse({"code": "bad-value", "field": str(e)}, status_code=422)
     await queue.wake()  # waiting jobs see new concurrency limits at once
     return {"limits": asdict(new)}
+
+
+# --- B4: statistics ---
+
+
+@router.get("/stats")
+async def get_stats(request: Request, days: int = 14):
+    if (no := guard(request)) is not None:
+        return no
+    return stats.summary(days)
 
 
 def make_hash(password: str) -> str:
