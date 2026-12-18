@@ -16,7 +16,8 @@
 	}: {
 		lang: Lang;
 		files: File[];
-		onfiles: (files: File[]) => void;
+		/** `camera`: the files are photos just taken with the camera button. */
+		onfiles: (files: File[], camera?: boolean) => void;
 		onclear: () => void;
 	} = $props();
 

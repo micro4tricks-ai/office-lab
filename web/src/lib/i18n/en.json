@@ -18,6 +18,8 @@
 	"home.nFiles": "{n} files",
 	"home.other": "Other files",
 	"home.clear": "Clear",
+	"home.suggested": "Suggested tools for your file",
+	"home.noMatch": "No tool takes this kind of file ({types}). The tools work with PDF, images, Word, Excel, audio, video, ebooks and more.",
 	"cat.all": "All",
 	"cat.filter": "Filter by category",
 	"cat.image": "Images",

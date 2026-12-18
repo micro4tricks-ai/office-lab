@@ -20,6 +20,10 @@
 			"featured": true,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "دمج ملفات PDF",
 				"desc": "اجمع عدة ملفات PDF في ملف واحد بالترتيب الذي تريده."
@@ -36,6 +40,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "ترتيب صفحات PDF",
 				"desc": "شاهد كل الصفحات: اسحبها لترتيبها، ودوّر أو احذف ما تريد."
@@ -52,6 +60,10 @@
 			"featured": true,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "توقيع PDF",
 				"desc": "وقّع المستند بالرسم أو بكتابة اسمك بخط الرقعة أو بصورة توقيعك أو ختمك، وضعه حيث تريد."
@@ -68,6 +80,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "إضافة نص أو صورة إلى PDF",
 				"desc": "اكتب نصًا عربيًا أو إنجليزيًا أو ضع صورة في أي مكان على الصفحات."
@@ -84,6 +100,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "تعبئة نماذج PDF",
 				"desc": "املأ خانات النموذج بالعربية أو الإنجليزية، وثبّتها في الملف إن أردت."
@@ -100,6 +120,10 @@
 			"featured": true,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "تقسيم PDF",
 				"desc": "قسّم الملف إلى عدة ملفات: بنطاقات تحددها، أو كل عدد من الصفحات، أو كل صفحة وحدها."
@@ -116,6 +140,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "استخراج صفحات من PDF",
 				"desc": "خذ الصفحات التي تريدها فقط في ملف جديد، وبالترتيب الذي تكتبه."
@@ -132,6 +160,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "حذف صفحات من PDF",
 				"desc": "احذف صفحات بعينها واحتفظ بالباقي."
@@ -148,6 +180,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "تدوير PDF",
 				"desc": "دوّر كل الصفحات أو صفحات محددة بدون فقد في الجودة."
@@ -164,6 +200,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "قص هوامش PDF",
 				"desc": "اقطع الهوامش البيضاء الزائدة من كل الصفحات (بالمليمتر)."
@@ -180,6 +220,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "ترقيم صفحات PDF",
 				"desc": "أضف أرقام الصفحات بالشكل والمكان الذي تختاره، وبالأرقام العربية إن أردت."
@@ -196,6 +240,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "علامة مائية على PDF",
 				"desc": "اكتب «سري» أو «مسودة» أو ضع شعارك على صفحات الملف."
@@ -212,6 +260,36 @@
 			"featured": true,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "تحويل الصور إلى PDF",
 				"desc": "اجمع صورك في ملف PDF واحد بالترتيب الذي تريده، على A4 أو بمقاس الصورة."
@@ -228,6 +306,10 @@
 			"featured": true,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "تحويل PDF إلى صور",
 				"desc": "كل صفحة تصبح صورة JPG أو PNG أو WebP بالدقة التي تختارها."
@@ -244,6 +326,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "استخراج الصور من PDF",
 				"desc": "احفظ كل الصور الموجودة داخل الملف كصور منفصلة."
@@ -260,6 +346,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "استخراج النص من PDF",
 				"desc": "انسخ نص الملف إلى ملف TXT. (الملفات الممسوحة ضوئيًا تحتاج أداة OCR.)"
@@ -276,6 +366,10 @@
 			"featured": true,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "ضغط PDF",
 				"desc": "صغّر حجم الملف بضغط الصور داخله. للضغط الأقوى استخدم نسخة الخادم."
@@ -292,6 +386,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "مقارنة ملفين PDF",
 				"desc": "اعرف ما تغيّر في النص بين نسختين من نفس المستند، صفحة بصفحة."
@@ -308,6 +406,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "حماية PDF بكلمة مرور",
 				"desc": "اقفل الملف بكلمة مرور (تشفير AES-256) ولن يفتحه أحد بدونها."
@@ -324,6 +426,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "فتح ملف PDF محمي",
 				"desc": "أزل كلمة المرور وقيود الطباعة والنسخ من ملف تعرف كلمة مروره."
@@ -340,6 +446,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "تعديل بيانات PDF",
 				"desc": "غيّر العنوان والمؤلف والموضوع، أو احذف كل البيانات المخفية قبل الإرسال."
@@ -356,6 +466,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "تحويل PDF إلى أبيض وأسود",
 				"desc": "وفّر الحبر الملون عند الطباعة. (تصبح الصفحات صورًا، فلا يمكن نسخ النص بعدها.)"
@@ -372,6 +486,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "صفحتان أو أربع في ورقة واحدة",
 				"desc": "اطبع أكثر من صفحة على الورقة لتوفير الورق — بترتيب عربي أو إنجليزي."
@@ -388,6 +506,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "تحويل PDF إلى كتيّب للطباعة",
 				"desc": "رتّب الصفحات لتُطبع على الوجهين وتُطوى وتُدبّس ككتيّب — مع تجليد عربي من اليمين."
@@ -404,6 +526,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "إضافة صفحات فارغة إلى PDF",
 				"desc": "أضف صفحة بيضاء في البداية أو النهاية أو بعد كل صفحة (مفيد للطباعة على الوجهين)."
@@ -420,6 +546,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "إضافة رأس وتذييل للصفحات",
 				"desc": "اكتب اسم الجهة والتاريخ ورقم الصفحة أعلى وأسفل كل صفحة، بالعربية أو الإنجليزية."
@@ -436,6 +566,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "إخفاء معلومات من PDF (تنقيح)",
 				"desc": "غطِّ الأسماء والأرقام والمبالغ بمربعات سوداء قبل إرسال الملف. تُحذف المعلومة فعلًا: الصفحات المغطّاة تصبح صورًا فلا يمكن نسخ ما تحتها."
@@ -452,6 +586,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "طباعة على ورق الشركة (Letterhead)",
 				"desc": "ضع ورق الشركة الرسمي (الشعار والعنوان والتذييل) خلف كل صفحات المستند، أو ضع ختمًا أو إطارًا فوقها."
@@ -468,6 +606,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "تغيير مقاس صفحات PDF",
 				"desc": "اجعل كل الصفحات A4 (أو A3 أو A5 أو Letter) مع الحفاظ على النسب، مثلًا قبل الطباعة أو الرفع على بوابة حكومية."
@@ -484,6 +626,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "قص صفحات PDF إلى نصفين",
 				"desc": "حوّل صفحتين ممسوحتين معًا (كتاب مفتوح) إلى صفحتين منفصلتين، بترتيب الكتب العربية أو الإنجليزية."
@@ -500,6 +646,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "تثبيت PDF (Flatten)",
 				"desc": "ثبّت قيم النماذج والتعليقات حتى لا يمكن تعديلها، أو حوّل الصفحات إلى صور تمامًا مثل نسخة مطبوعة ممسوحة."
@@ -516,6 +666,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "تحويل الصور إلى JPG",
 				"desc": "حوّل صور PNG، WebP، HEIC، AVIF، TIFF وغيرها إلى JPG بالجودة التي تختارها."
@@ -532,6 +712,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "تحويل الصور إلى PNG",
 				"desc": "حوّل أي صورة إلى PNG بدون فقد في الجودة، مع الحفاظ على الشفافية."
@@ -548,6 +758,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "تحويل الصور إلى WebP",
 				"desc": "صيغة WebP أصغر حجمًا بكثير ومناسبة لمواقع الإنترنت."
@@ -564,6 +804,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "تحويل الصور إلى AVIF",
 				"desc": "AVIF أحدث صيغة وأصغر حجمًا بنفس الجودة (التحويل أبطأ قليلًا)."
@@ -580,6 +850,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "تحويل صورة إلى أيقونة ICO",
 				"desc": "أيقونة ‎.ico‎ بعدة مقاسات داخل ملف واحد (16 حتى 256 بكسل)."
@@ -596,6 +896,12 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"heic",
+				"heif",
+				"image/heic",
+				"image/heif"
+			],
 			"ar": {
 				"name": "تحويل صور الآيفون HEIC إلى JPG",
 				"desc": "افتح صور الآيفون على أي جهاز: حوّل HEIC إلى JPG، وتُحذف بيانات الموقع تلقائيًا."
@@ -612,6 +918,36 @@
 			"featured": true,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "ضغط الصور",
 				"desc": "قلّل حجم الصور مع الحفاظ على شكلها، وشاهد الحجم قبل وبعد."
@@ -628,6 +964,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "تغيير حجم الصور",
 				"desc": "غيّر الأبعاد بالبكسل أو بالنسبة، أو صغّر الصورة لحجم ملف محدد بالكيلوبايت (مثل 200 ك.ب للتقديم الإلكتروني)."
@@ -644,6 +1010,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "قص وتدوير الصور",
 				"desc": "دوّر الصور واقلبها، وقصّها بنسبة مربعة أو 16:9 وغيرها لعدة صور مرة واحدة."
@@ -660,6 +1056,16 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"image/jpeg",
+				"image/png",
+				"image/webp"
+			],
 			"ar": {
 				"name": "حذف بيانات الصورة (EXIF والموقع)",
 				"desc": "احذف موقع التصوير (GPS) ونوع الكاميرا والتاريخ قبل مشاركة الصور، بدون أي فقد في الجودة."
@@ -676,6 +1082,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "إضافة علامة مائية للصور",
 				"desc": "أضف نصًا عربيًا أو إنجليزيًا أو شعارك على الصور، في مكان واحد أو متكررًا."
@@ -692,6 +1128,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "صانع أيقونات الموقع (Favicon)",
 				"desc": "من صورة واحدة: favicon.ico وكل المقاسات من 16 إلى 512 وملف manifest والكود الجاهز للصفحة."
@@ -708,6 +1174,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "تحويل صورة إلى SVG (متجهات)",
 				"desc": "حوّل الشعارات والرسومات إلى SVG يكبر بلا تشويش — مناسب للطباعة والقص بالليزر."
@@ -724,6 +1220,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "إزالة خلفية الصورة",
 				"desc": "احذف الخلفية من الصور الشخصية وصور المنتجات بالذكاء الاصطناعي على جهازك — خلفية شفافة أو بيضاء أو بلون تختاره."
@@ -740,6 +1266,36 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "تكبير الصورة بالذكاء الاصطناعي",
 				"desc": "كبّر الصور الصغيرة أو القديمة ×2 أو ×4 (حتى 1000 بكسل) بتفاصيل أوضح بدل التشويش، بنموذج Real-ESRGAN على جهازك."
@@ -756,6 +1312,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "تحويل Excel إلى CSV",
 				"desc": "كل ورقة تصبح ملف CSV يفتحه Excel بالعربي سليمًا (UTF-8 مع BOM)."
@@ -772,6 +1343,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "تحويل Excel إلى JSON",
 				"desc": "كل صف يصبح كائن JSON بعناوين الأعمدة."
@@ -788,6 +1374,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "تحويل Excel إلى جدول HTML",
 				"desc": "صفحة HTML بجدول منسق، تُعرض من اليمين لليسار تلقائيًا للعربي."
@@ -804,6 +1405,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "تحويل Excel إلى جدول Markdown",
 				"desc": "جدول Markdown جاهز للصق في GitHub أو المستندات."
@@ -820,6 +1436,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "تحويل Excel إلى SQL",
 				"desc": "أوامر INSERT (ومعها CREATE TABLE) لإدخال البيانات في أي قاعدة بيانات."
@@ -836,6 +1467,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "تحويل إلى Excel",
 				"desc": "حوّل CSV أو JSON أو ODS أو XLS القديم إلى XLSX، مع اتجاه يمين-لليسار للعربي."
@@ -852,6 +1498,18 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"json",
+				"yaml",
+				"yml",
+				"xml",
+				"toml",
+				"application/json",
+				"application/yaml",
+				"application/xml",
+				"text/xml",
+				"application/toml"
+			],
 			"ar": {
 				"name": "تحويل إلى JSON",
 				"desc": "حوّل بين JSON وYAML وXML وTOML — الناتج JSON."
@@ -868,6 +1526,18 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"json",
+				"yaml",
+				"yml",
+				"xml",
+				"toml",
+				"application/json",
+				"application/yaml",
+				"application/xml",
+				"text/xml",
+				"application/toml"
+			],
 			"ar": {
 				"name": "تحويل إلى YAML",
 				"desc": "حوّل بين JSON وYAML وXML وTOML — الناتج YAML."
@@ -884,6 +1554,18 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"json",
+				"yaml",
+				"yml",
+				"xml",
+				"toml",
+				"application/json",
+				"application/yaml",
+				"application/xml",
+				"text/xml",
+				"application/toml"
+			],
 			"ar": {
 				"name": "تحويل إلى XML",
 				"desc": "حوّل بين JSON وYAML وXML وTOML — الناتج XML."
@@ -900,6 +1582,18 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"json",
+				"yaml",
+				"yml",
+				"xml",
+				"toml",
+				"application/json",
+				"application/yaml",
+				"application/xml",
+				"text/xml",
+				"application/toml"
+			],
 			"ar": {
 				"name": "تحويل إلى TOML",
 				"desc": "حوّل بين JSON وYAML وXML وTOML — الناتج TOML."
@@ -916,6 +1610,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "دمج ملفات Excel",
 				"desc": "اجمع عدة ملفات Excel أو CSV في ملف واحد — تحت بعض (تُطابق الأعمدة بأسمائها) أو كل ملف في ورقة."
@@ -932,6 +1641,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "تقسيم ملف Excel",
 				"desc": "ملف لكل قيمة في عمود (لكل فرع أو مدينة أو موظف)، أو كل عدد من الصفوف — مع عناوين الأعمدة في كل ملف."
@@ -948,6 +1672,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "حذف الصفوف المكررة",
 				"desc": "احذف التكرار من الجداول وقوائم العملاء — بمقارنة الصف كله أو أعمدة تختارها مثل الهاتف."
@@ -964,6 +1703,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "تنظيف بيانات Excel",
 				"desc": "احذف المسافات الزائدة والصفوف والأعمدة الفارغة، ووحّد الأرقام العربية والإنجليزية."
@@ -980,6 +1734,21 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"xlsx",
+				"xlsm",
+				"xls",
+				"ods",
+				"csv",
+				"tsv",
+				"json",
+				"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				"application/vnd.ms-excel",
+				"application/vnd.oasis.opendocument.spreadsheet",
+				"text/csv",
+				"text/tab-separated-values",
+				"application/json"
+			],
 			"ar": {
 				"name": "جهات اتصال من Excel إلى الموبايل",
 				"desc": "حوّل قائمة الأسماء والأرقام إلى ملف vCard يُستورد في الموبايل أو Gmail مرة واحدة."
@@ -996,6 +1765,12 @@
 			"featured": false,
 			"category": "data",
 			"runsOn": "device",
+			"accepts": [
+				"vcf",
+				"vcard",
+				"text/vcard",
+				"text/x-vcard"
+			],
 			"ar": {
 				"name": "جهات اتصال الموبايل إلى Excel",
 				"desc": "حوّل ملف vCard (من الموبايل أو Gmail) إلى جدول Excel بالأسماء والأرقام والبريد."
@@ -1012,6 +1787,13 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "device",
+			"accepts": [
+				"md",
+				"markdown",
+				"txt",
+				"text/markdown",
+				"text/plain"
+			],
 			"ar": {
 				"name": "Markdown إلى PDF بالعربية",
 				"desc": "محرر بمعاينة حية: اكتب بالعربية والإنجليزية، واختر قالب تقرير أو سيرة ذاتية أو خطاب، واحفظ PDF بتشكيل عربي سليم."
@@ -1028,6 +1810,13 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "device",
+			"accepts": [
+				"md",
+				"markdown",
+				"txt",
+				"text/markdown",
+				"text/plain"
+			],
 			"ar": {
 				"name": "Markdown إلى HTML",
 				"desc": "صفحة HTML واحدة منسقة، مع الجداول والمعادلات وتلوين الأكواد."
@@ -1044,6 +1833,13 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "device",
+			"accepts": [
+				"md",
+				"markdown",
+				"txt",
+				"text/markdown",
+				"text/plain"
+			],
 			"ar": {
 				"name": "Markdown إلى Word",
 				"desc": "مستند Word بالعناوين والقوائم والجداول، والفقرات العربية من اليمين لليسار."
@@ -1060,6 +1856,10 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "device",
+			"accepts": [
+				"docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+			],
 			"ar": {
 				"name": "تحويل Word إلى HTML",
 				"desc": "صفحة ويب نظيفة من مستند Word، مع العناوين والقوائم والجداول والصور، والعربي من اليمين."
@@ -1076,6 +1876,10 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "device",
+			"accepts": [
+				"docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+			],
 			"ar": {
 				"name": "تحويل Word إلى Markdown",
 				"desc": "حوّل مستند Word إلى Markdown للمواقع والتوثيق وGitHub."
@@ -1092,6 +1896,13 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "device",
+			"accepts": [
+				"txt",
+				"zip",
+				"text/plain",
+				"application/zip",
+				"application/x-zip-compressed"
+			],
 			"ar": {
 				"name": "محادثة واتساب إلى PDF",
 				"desc": "حوّل محادثة واتساب المُصدَّرة (TXT أو ZIP بالصور) إلى PDF بفقاعات وأسماء وتواريخ وصور، قابل للبحث — للتوثيق أو تقديمها كمستند."
@@ -1108,6 +1919,36 @@
 			"featured": false,
 			"category": "ocr",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "استخراج النص من الصور (OCR)",
 				"desc": "حوّل صورة مستند أو لقطة شاشة إلى نص عربي وإنجليزي قابل للنسخ، أو PDF يمكن البحث فيه."
@@ -1124,6 +1965,10 @@
 			"featured": true,
 			"category": "ocr",
 			"runsOn": "device",
+			"accepts": [
+				"pdf",
+				"application/pdf"
+			],
 			"ar": {
 				"name": "OCR لملفات PDF الممسوحة",
 				"desc": "اجعل الملف الممسوح ضوئيًا قابلًا للبحث والنسخ، أو استخرج نصه (حتى ٢٠ صفحة في المتصفح)."
@@ -1140,6 +1985,7 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "device",
+			"accepts": [],
 			"ar": {
 				"name": "ترجمة المستندات (إنجليزي ↔ عربي)",
 				"desc": "ترجم ملفات Word وPowerPoint وExcel والنصوص مع الحفاظ على التنسيق والجداول، ويصبح الاتجاه من اليمين لليسار تلقائيًا. الترجمة المجانية تتم على جهازك ولا يُرفع الملف."
@@ -1156,6 +2002,7 @@
 			"featured": false,
 			"category": "office",
 			"runsOn": "device",
+			"accepts": [],
 			"ar": {
 				"name": "إنشاء فاتورة PDF",
 				"desc": "فاتورة عربية جاهزة للطباعة: الأصناف والخصم وضريبة القيمة المضافة والإجمالي بالحروف، وشعار شركتك، ورمز QR لهيئة الزكاة (السعودية)."
@@ -1172,6 +2019,7 @@
 			"featured": false,
 			"category": "office",
 			"runsOn": "device",
+			"accepts": [],
 			"ar": {
 				"name": "تفقيط المبالغ (المبلغ بالحروف)",
 				"desc": "اكتب المبلغ واحصل عليه بالحروف للفواتير والشيكات: «فقط ألف وخمسمائة جنيه مصري لا غير» — بالجنيه والريال والدرهم والدينار والدولار."
@@ -1188,6 +2036,7 @@
 			"featured": false,
 			"category": "office",
 			"runsOn": "device",
+			"accepts": [],
 			"ar": {
 				"name": "تحويل التاريخ هجري / ميلادي",
 				"desc": "حوّل أي تاريخ من الميلادي إلى الهجري والعكس، بتقويم أم القرى."
@@ -1204,6 +2053,7 @@
 			"featured": false,
 			"category": "office",
 			"runsOn": "device",
+			"accepts": [],
 			"ar": {
 				"name": "أدوات النص العربي",
 				"desc": "أزل التشكيل والتطويل، وحوّل الأرقام بين ١٢٣ و123، ووحّد الحروف للبحث، وعُدّ الكلمات."
@@ -1220,6 +2070,7 @@
 			"featured": false,
 			"category": "office",
 			"runsOn": "device",
+			"accepts": [],
 			"ar": {
 				"name": "حاسبة ضريبة القيمة المضافة",
 				"desc": "أضف الضريبة أو استخرجها من المبلغ (مصر ١٤٪، السعودية ١٥٪، الإمارات ٥٪) مع الإجمالي بالحروف."
@@ -1236,6 +2087,7 @@
 			"featured": false,
 			"category": "office",
 			"runsOn": "device",
+			"accepts": [],
 			"ar": {
 				"name": "صانع كود QR",
 				"desc": "كود QR لرابط أو نص عربي أو شبكة Wi-Fi أو جهة اتصال، بالألوان التي تريدها — PNG أو SVG."
@@ -1252,6 +2104,36 @@
 			"featured": false,
 			"category": "office",
 			"runsOn": "device",
+			"accepts": [
+				"jpg",
+				"jpeg",
+				"jfif",
+				"png",
+				"webp",
+				"avif",
+				"gif",
+				"bmp",
+				"tif",
+				"tiff",
+				"svg",
+				"ico",
+				"heic",
+				"heif",
+				"jxl",
+				"image/jpeg",
+				"image/png",
+				"image/webp",
+				"image/avif",
+				"image/gif",
+				"image/bmp",
+				"image/tiff",
+				"image/svg+xml",
+				"image/x-icon",
+				"image/vnd.microsoft.icon",
+				"image/heic",
+				"image/heif",
+				"image/jxl"
+			],
 			"ar": {
 				"name": "قراءة كود QR من صورة",
 				"desc": "ارفع صورة أو لقطة شاشة فيها كود QR واحصل على محتواه."
@@ -1268,6 +2150,7 @@
 			"featured": false,
 			"category": "files",
 			"runsOn": "device",
+			"accepts": [],
 			"ar": {
 				"name": "مولّد كلمات المرور",
 				"desc": "أنشئ كلمات مرور قوية وعشوائية على جهازك، بدون حروف متشابهة، مع مؤشر القوة."
@@ -1284,6 +2167,7 @@
 			"featured": false,
 			"category": "office",
 			"runsOn": "device",
+			"accepts": [],
 			"ar": {
 				"name": "صانع الباركود",
 				"desc": "باركود EAN13 للمنتجات أو CODE128 وغيرها، جاهز للطباعة على الملصقات."
@@ -1300,6 +2184,9 @@
 			"featured": false,
 			"category": "files",
 			"runsOn": "device",
+			"accepts": [
+				"*"
+			],
 			"ar": {
 				"name": "ضغط ملفات في ZIP",
 				"desc": "اجمع أي ملفات في ملف ZIP واحد لإرسالها بسهولة."
@@ -1316,6 +2203,11 @@
 			"featured": false,
 			"category": "files",
 			"runsOn": "device",
+			"accepts": [
+				"zip",
+				"application/zip",
+				"application/x-zip-compressed"
+			],
 			"ar": {
 				"name": "فك ضغط ZIP",
 				"desc": "افتح ملف ZIP ونزّل ما بداخله ملفًا ملفًا أو كلها مرة واحدة."
@@ -1332,6 +2224,9 @@
 			"featured": false,
 			"category": "files",
 			"runsOn": "device",
+			"accepts": [
+				"*"
+			],
 			"ar": {
 				"name": "إعادة تسمية ملفات كثيرة",
 				"desc": "سمِّ عشرات الملفات دفعة واحدة بنمط وترقيم (مثل فاتورة-001)، ونزّلها في ZIP."
@@ -1348,6 +2243,17 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "device",
+			"accepts": [
+				"mp4",
+				"m4v",
+				"mov",
+				"webm",
+				"mkv",
+				"video/mp4",
+				"video/quicktime",
+				"video/webm",
+				"video/x-matroska"
+			],
 			"ar": {
 				"name": "تحويل الفيديو إلى MP4",
 				"desc": "حوّل فيديو MOV من الآيفون أو WebM أو MKV إلى MP4 يعمل على أي جهاز وفي واتساب — على جهازك بدون رفع."
@@ -1364,6 +2270,17 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "device",
+			"accepts": [
+				"mp4",
+				"m4v",
+				"mov",
+				"webm",
+				"mkv",
+				"video/mp4",
+				"video/quicktime",
+				"video/webm",
+				"video/x-matroska"
+			],
 			"ar": {
 				"name": "تحويل الفيديو إلى WebM",
 				"desc": "WebM صيغة مفتوحة وخفيفة لمواقع الإنترنت (VP9 أو AV1 مع Opus)."
@@ -1380,6 +2297,17 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "device",
+			"accepts": [
+				"mp4",
+				"m4v",
+				"mov",
+				"webm",
+				"mkv",
+				"video/mp4",
+				"video/quicktime",
+				"video/webm",
+				"video/x-matroska"
+			],
 			"ar": {
 				"name": "ضغط الفيديو",
 				"desc": "صغّر حجم الفيديو لإرساله على واتساب أو البريد، بتقليل الدقة ومعدل البت. الأصل يبقى إن لم يصغر."
@@ -1396,6 +2324,17 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "device",
+			"accepts": [
+				"mp4",
+				"m4v",
+				"mov",
+				"webm",
+				"mkv",
+				"video/mp4",
+				"video/quicktime",
+				"video/webm",
+				"video/x-matroska"
+			],
 			"ar": {
 				"name": "استخراج الصوت من الفيديو",
 				"desc": "احفظ صوت أي فيديو كملف MP3 أو M4A أو WAV — محاضرة، اجتماع، أو مقطع."
@@ -1412,6 +2351,25 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "device",
+			"accepts": [
+				"mp3",
+				"wav",
+				"ogg",
+				"oga",
+				"opus",
+				"m4a",
+				"aac",
+				"flac",
+				"audio/mpeg",
+				"audio/wav",
+				"audio/x-wav",
+				"audio/ogg",
+				"audio/opus",
+				"audio/mp4",
+				"audio/x-m4a",
+				"audio/aac",
+				"audio/flac"
+			],
 			"ar": {
 				"name": "تحويل الصوت (MP3، WAV، M4A...)",
 				"desc": "حوّل الملفات الصوتية بين MP3 وWAV وM4A وOGG وFLAC، ومنها رسائل واتساب الصوتية (OPUS)."
@@ -1428,6 +2386,34 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "device",
+			"accepts": [
+				"mp4",
+				"m4v",
+				"mov",
+				"webm",
+				"mkv",
+				"video/mp4",
+				"video/quicktime",
+				"video/webm",
+				"video/x-matroska",
+				"mp3",
+				"wav",
+				"ogg",
+				"oga",
+				"opus",
+				"m4a",
+				"aac",
+				"flac",
+				"audio/mpeg",
+				"audio/wav",
+				"audio/x-wav",
+				"audio/ogg",
+				"audio/opus",
+				"audio/mp4",
+				"audio/x-m4a",
+				"audio/aac",
+				"audio/flac"
+			],
 			"ar": {
 				"name": "قص الفيديو أو الصوت",
 				"desc": "احتفظ بجزء من فيديو أو ملف صوتي بتحديد البداية والنهاية، غالبًا بدون إعادة ترميز."
@@ -1444,6 +2430,17 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "device",
+			"accepts": [
+				"mp4",
+				"m4v",
+				"mov",
+				"webm",
+				"mkv",
+				"video/mp4",
+				"video/quicktime",
+				"video/webm",
+				"video/x-matroska"
+			],
 			"ar": {
 				"name": "إزالة الصوت من الفيديو",
 				"desc": "احذف الصوت من الفيديو دون المساس بالصورة، في ثوانٍ."
@@ -1460,6 +2457,17 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "device",
+			"accepts": [
+				"mp4",
+				"m4v",
+				"mov",
+				"webm",
+				"mkv",
+				"video/mp4",
+				"video/quicktime",
+				"video/webm",
+				"video/x-matroska"
+			],
 			"ar": {
 				"name": "تدوير الفيديو",
 				"desc": "صحّح فيديو مصوّرًا بالعرض أو مقلوبًا."
@@ -1476,6 +2484,17 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "device",
+			"accepts": [
+				"mp4",
+				"m4v",
+				"mov",
+				"webm",
+				"mkv",
+				"video/mp4",
+				"video/quicktime",
+				"video/webm",
+				"video/x-matroska"
+			],
 			"ar": {
 				"name": "فيديو إلى GIF",
 				"desc": "اصنع صورة GIF متحركة من مقطع فيديو قصير لتستخدمها في العروض والرسائل."
@@ -1492,6 +2511,12 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"docx",
+				"doc",
+				"odt",
+				"rtf"
+			],
 			"ar": {
 				"name": "Word إلى PDF",
 				"desc": "حوّل مستندات Word وODT وRTF إلى PDF بنفس التنسيق والخطوط العربية، عبر LibreOffice."
@@ -1508,6 +2533,11 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"xlsx",
+				"xls",
+				"ods"
+			],
 			"ar": {
 				"name": "Excel إلى PDF",
 				"desc": "حوّل جداول Excel وODS إلى PDF، مع خيار وضع كل ورقة في صفحة واحدة. المعادلات تُحسب قبل التحويل."
@@ -1524,6 +2554,13 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"pptx",
+				"ppt",
+				"ppsx",
+				"pps",
+				"odp"
+			],
 			"ar": {
 				"name": "PowerPoint إلى PDF",
 				"desc": "حوّل العروض التقديمية إلى PDF، كل شريحة في صفحة."
@@ -1540,6 +2577,41 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"doc",
+				"docx",
+				"docm",
+				"dot",
+				"dotx",
+				"odt",
+				"ott",
+				"rtf",
+				"txt",
+				"wpd",
+				"wps",
+				"hwp",
+				"pages",
+				"xls",
+				"xlsx",
+				"xlsm",
+				"xlsb",
+				"ods",
+				"numbers",
+				"ppt",
+				"pptx",
+				"pptm",
+				"pps",
+				"ppsx",
+				"odp",
+				"key",
+				"odg",
+				"pub",
+				"vsd",
+				"vsdx",
+				"svg",
+				"emf",
+				"wmf"
+			],
 			"ar": {
 				"name": "تحويل أي ملف إلى PDF",
 				"desc": "حوّل ملفات Publisher وVisio والرسومات (ODG) والنصوص وملفات Apple (Pages وNumbers وKeynote) وغيرها إلى PDF، عبر LibreOffice."
@@ -1556,6 +2628,10 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"html",
+				"htm"
+			],
 			"ar": {
 				"name": "HTML إلى PDF",
 				"desc": "اطبع صفحة HTML محفوظة إلى PDF بمتصفح Chromium، مع دعم كامل للعربية."
@@ -1572,6 +2648,7 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [],
 			"ar": {
 				"name": "رابط صفحة إلى PDF",
 				"desc": "اكتب رابط أي صفحة على الإنترنت واحفظها PDF."
@@ -1588,6 +2665,7 @@
 			"featured": false,
 			"category": "image",
 			"runsOn": "server",
+			"accepts": [],
 			"ar": {
 				"name": "لقطة شاشة لموقع",
 				"desc": "صوّر أي صفحة على الإنترنت كصورة، كما تظهر على الكمبيوتر أو الموبايل."
@@ -1604,6 +2682,9 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"pdf"
+			],
 			"ar": {
 				"name": "PDF إلى Word",
 				"desc": "حوّل PDF إلى مستند Word قابل للتعديل مع الجداول والصور. يعمل مع ملفات PDF النصية؛ الممسوحة ضوئيًا تحتاج OCR أولًا."
@@ -1620,6 +2701,9 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"pdf"
+			],
 			"ar": {
 				"name": "PDF إلى Excel",
 				"desc": "استخرج الجداول من ملف PDF إلى Excel: كل جدول في ورقة، والأرقام أرقام يمكن جمعها، والجداول العربية من اليمين لليسار."
@@ -1636,6 +2720,9 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"pdf"
+			],
 			"ar": {
 				"name": "PDF إلى PDF/A",
 				"desc": "حوّل PDF إلى صيغة الأرشفة PDF/A التي تطلبها الجهات الحكومية والمحاكم."
@@ -1652,6 +2739,9 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"pdf"
+			],
 			"ar": {
 				"name": "ضغط PDF قوي",
 				"desc": "ضغط أقوى بـGhostscript، أو اختر الحجم المطلوب (مثلًا ٢ ميجا لرفع الملف على بوابة حكومية)."
@@ -1668,6 +2758,9 @@
 			"featured": false,
 			"category": "pdf",
 			"runsOn": "server",
+			"accepts": [
+				"pdf"
+			],
 			"ar": {
 				"name": "إصلاح PDF",
 				"desc": "حاول إصلاح ملف PDF تالف لا يفتح، باستعادة ما يمكن قراءته منه."
@@ -1684,6 +2777,9 @@
 			"featured": false,
 			"category": "ocr",
 			"runsOn": "server",
+			"accepts": [
+				"pdf"
+			],
 			"ar": {
 				"name": "OCR لملفات PDF الكبيرة",
 				"desc": "اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته (OCRmyPDF)، مع تعديل الصفحات المائلة."
@@ -1700,6 +2796,18 @@
 			"featured": false,
 			"category": "ebook",
 			"runsOn": "server",
+			"accepts": [
+				"epub",
+				"mobi",
+				"azw3",
+				"azw",
+				"fb2",
+				"docx",
+				"odt",
+				"rtf",
+				"txt",
+				"pdf"
+			],
 			"ar": {
 				"name": "محوّل الكتب الإلكترونية",
 				"desc": "حوّل الكتب بين EPUB وKindle (AZW3/MOBI) وFB2 وPDF وWord عبر calibre."
@@ -1716,6 +2824,9 @@
 			"featured": false,
 			"category": "ebook",
 			"runsOn": "server",
+			"accepts": [
+				"epub"
+			],
 			"ar": {
 				"name": "EPUB إلى PDF",
 				"desc": "حوّل كتاب EPUB إلى PDF مقاس A4 بأرقام صفحات، للطباعة أو القراءة على أي جهاز."
@@ -1732,6 +2843,9 @@
 			"featured": false,
 			"category": "ebook",
 			"runsOn": "server",
+			"accepts": [
+				"pdf"
+			],
 			"ar": {
 				"name": "PDF إلى EPUB",
 				"desc": "حوّل PDF نصي إلى كتاب EPUB يتكيف مع شاشة الموبايل والقارئ الإلكتروني."
@@ -1748,6 +2862,11 @@
 			"featured": false,
 			"category": "ebook",
 			"runsOn": "server",
+			"accepts": [
+				"mobi",
+				"azw3",
+				"azw"
+			],
 			"ar": {
 				"name": "Kindle (MOBI/AZW3) إلى EPUB",
 				"desc": "حوّل كتب Kindle غير المحمية إلى EPUB لتقرأها على أي تطبيق."
@@ -1764,6 +2883,19 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "server",
+			"accepts": [
+				"md",
+				"markdown",
+				"txt",
+				"docx",
+				"odt",
+				"epub",
+				"html",
+				"htm",
+				"tex",
+				"rst",
+				"org"
+			],
 			"ar": {
 				"name": "محوّل المستندات (pandoc)",
 				"desc": "حوّل بين Word وODT وMarkdown وHTML وEPUB وLaTeX، مع اتجاه عربي تلقائي."
@@ -1780,6 +2912,9 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "server",
+			"accepts": [
+				"tex"
+			],
 			"ar": {
 				"name": "LaTeX إلى Word",
 				"desc": "حوّل ملف LaTeX إلى مستند Word مع العناوين والقوائم والمعادلات."
@@ -1796,6 +2931,10 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "server",
+			"accepts": [
+				"docx",
+				"odt"
+			],
 			"ar": {
 				"name": "Word إلى LaTeX",
 				"desc": "حوّل مستند Word أو ODT إلى ملف LaTeX جاهز للتعديل."
@@ -1812,6 +2951,41 @@
 			"featured": false,
 			"category": "media",
 			"runsOn": "server",
+			"accepts": [
+				"mp4",
+				"m4v",
+				"mov",
+				"webm",
+				"mkv",
+				"avi",
+				"wmv",
+				"asf",
+				"flv",
+				"3gp",
+				"3g2",
+				"mpg",
+				"mpeg",
+				"ts",
+				"mts",
+				"m2ts",
+				"vob",
+				"ogv",
+				"mp3",
+				"wav",
+				"ogg",
+				"oga",
+				"opus",
+				"m4a",
+				"aac",
+				"flac",
+				"amr",
+				"wma",
+				"aif",
+				"aiff",
+				"ac3",
+				"caf",
+				"mka"
+			],
 			"ar": {
 				"name": "محوّل الصوت والفيديو (FFmpeg)",
 				"desc": "للملفات الكبيرة والصيغ القديمة: AVI وWMV وFLV و3GP وAMR وWMA إلى MP4 أو MP3 وغيرها، مع الضغط وتغيير الدقة."
@@ -1828,6 +3002,10 @@
 			"featured": false,
 			"category": "document",
 			"runsOn": "device",
+			"accepts": [
+				"txt",
+				"text/plain"
+			],
 			"ar": {
 				"name": "نص إلى HTML",
 				"desc": "حوّل ملفات النص العادي (TXT) إلى صفحات HTML جاهزة للعرض، مع دعم كامل للعربية."

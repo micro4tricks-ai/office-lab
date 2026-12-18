@@ -154,7 +154,7 @@ Tick each item when it is done and committed.
 
 ### Stage 2
 - [x] 1. Drop zone
-- [ ] 2. Smart suggestions
+- [x] 2. Smart suggestions
 - [ ] 3. Hand-off
 - [ ] 4. Mobile camera
 - [ ] 5. Batch

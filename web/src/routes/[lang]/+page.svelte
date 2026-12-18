@@ -11,6 +11,7 @@
 	import { haystack, matches } from '#lib/search-text.ts';
 	import { search } from '#lib/search.svelte.ts';
 	import { BUNDLED, homeTools } from '#lib/site-config.ts';
+	import { ext, kindOf, suggest } from '#lib/suggest.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -20,6 +21,7 @@
 	let caps = $state(new Set<string>());
 	/** Files given on the homepage (drop, choose, paste): kept in memory only. */
 	let dropped = $state<File[]>([]);
+	let fromCamera = $state(false);
 	let deleteMin = $state(DELETE_AFTER_MIN);
 
 	onMount(async () => {
@@ -32,6 +34,12 @@
 	const shown = homeTools(BUNDLED);
 	const used = CATEGORIES.filter((c) => shown.some((e) => e.category === c));
 	const featured = shown.filter((e) => e.featured);
+
+	// Roadmap Stage 2.2: tools that take the given files, most relevant first.
+	const suggestions = $derived(suggest(dropped, shown, { serverTools: caps, camera: fromCamera }));
+	const types = $derived([...new Set(dropped.map((f) => (ext(f.name) || f.type || '?').toUpperCase()))].join(lang === 'ar' ? '، ' : ', '));
+	// Only files no tool knows (e.g. .xyz): say so, even if "any file" tools (ZIP, rename) still fit.
+	const unknown = $derived(dropped.length > 0 && dropped.every((f) => kindOf(f) === 'other'));
 	const counts = Object.fromEntries(used.map((c) => [c, shown.filter((e) => e.category === c).length]));
 
 	// Search (roadmap Stage 1.6): as you type, Arabic and English names and descriptions,
@@ -68,7 +76,43 @@
 <h1 class="visually-hidden">{t(lang, 'app.name')}</h1>
 
 <div class="container body">
-	<HomeDrop {lang} files={dropped} onfiles={(f) => (dropped = f)} onclear={() => (dropped = [])} />
+	<HomeDrop
+		{lang}
+		files={dropped}
+		onfiles={(f, camera = false) => {
+			dropped = f;
+			fromCamera = camera;
+		}}
+		onclear={() => (dropped = [])}
+	/>
+
+	{#if dropped.length}
+		<section class="group suggest" aria-labelledby="suggest-h" aria-live="polite">
+			<h2 id="suggest-h"><Icon name="star" />{t(lang, 'home.suggested')}</h2>
+			{#if unknown || !suggestions.length}
+				<p class="none" role="status">{t(lang, 'home.noMatch', { types })}</p>
+			{/if}
+			{#if suggestions.length}
+				<ul class="grid">
+					{#each suggestions as e (e.id)}
+						<li>
+							<ToolCard
+								tool={e.tool}
+								{lang}
+								name={e[lang].name}
+								desc={e[lang].desc}
+								category={e.category}
+								runsOn={e.runsOn}
+								available
+								{deleteMin}
+								idPrefix="suggest-"
+							/>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	{/if}
 
 	{#if used.length > 1}
 		<div class="chips" role="group" aria-label={t(lang, 'cat.filter')}>
@@ -85,7 +129,7 @@
 	{/if}
 
 	<!-- Roadmap Stage 1.5: the tools marked "featured" in the site config, while not searching. -->
-	{#if featured.length && active === 'all' && !search.q.trim()}
+	{#if featured.length && active === 'all' && !search.q.trim() && !dropped.length}
 		<section class="group featured" aria-labelledby="featured-h">
 			<h2 id="featured-h"><Icon name="star" />{t(lang, 'home.featured')}</h2>
 			<ul class="grid">
