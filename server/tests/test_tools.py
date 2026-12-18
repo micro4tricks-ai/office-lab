@@ -125,6 +125,38 @@ def test_pdf_to_excel_keeps_long_edge_cells(client):
         assert next(v for v in rows[3] if isinstance(v, str) and " " in v) in cells, cells
 
 
+def sheet_to_pdf_to_rows(client, rows, widths, rtl):
+    from openpyxl import Workbook, load_workbook
+
+    wb, src = Workbook(), io.BytesIO()
+    for row in rows:
+        wb.active.append(row)
+    for col, width in zip("ABCD", widths):
+        wb.active.column_dimensions[col].width = width
+    wb.active.sheet_view.rightToLeft = rtl
+    wb.save(src)
+    pdf = convert(client, "excel-to-pdf", ("t.xlsx", src.getvalue())).content
+    back = load_workbook(io.BytesIO(convert(client, "pdf-to-excel", ("t.pdf", pdf)).content))
+    return [[c.value for c in r] for ws in back for r in ws.iter_rows()]
+
+
+def test_pdf_to_excel_long_text_stays_out_of_the_next_column(client):
+    """The usual Arabic sheet, names on the right: a long name must not spill into the quantity."""
+    rows = [["الصنف", "الكمية", "السعر"], ["مضخة", 2, 150], ["خرطوم حريق مطاطي", 4, 90],
+            ["خرطوم حريق قماش طويل", 6, 80], ["محبس", 10, 25], ["طفاية بودرة 6 كجم", 3, 120]]  # fmt: skip
+    assert sheet_to_pdf_to_rows(client, rows, (26, 12, 12), True) == rows
+
+
+def test_pdf_to_excel_keeps_tight_columns_apart(client):
+    """Columns almost touching look like one text; they must not be joined."""
+    numbers = [["Year", "Sales", "Cost"], [2021, 123456, 987654], [2022, 223456, 887654], [2023, 1500, 2750]]
+    back = sheet_to_pdf_to_rows(client, numbers, (5.5, 7, 7), False)
+    assert [r for r in back if 2021 in r or 2022 in r or 2023 in r] == numbers[1:]
+    names = [["الفرع", "العائلة", "المدينة"], ["محمد", "عبدالله", "القاهرة"], ["علي", "حسن", "الرياض"],
+             ["محمود", "ابراهيم", "جدة"], ["عمر", "صالح", "الجيزة"]]  # fmt: skip
+    assert sheet_to_pdf_to_rows(client, names, (6, 7, 8), True) == names
+
+
 def test_pdf_to_excel_leaves_text_beside_the_table(tmp_path):
     """Only words that continue an edge cell join it, not separate text further out on the same line."""
     import subprocess
