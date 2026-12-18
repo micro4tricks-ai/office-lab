@@ -504,5 +504,22 @@
 	"admin.h.removed": "حُذف فيه: {n}",
 	"admin.h.help": "تُحذف الملفات تلقائيًا فور تنزيل النتيجة، وفي كل الأحوال بعد {min} دقيقة على الأكثر. «نظّف الآن» يحذف ملفات كل التحويلات المنتهية فورًا (ولا يمس ما يعمل الآن).",
 	"admin.h.clean": "نظّف الآن",
-	"admin.h.cleaned": "تم الحذف: {n}"
+	"admin.h.cleaned": "تم الحذف: {n}",
+	"admin.tab.errors": "سجل الأخطاء",
+	"admin.e.help": "الوقت والأداة ونوع الخطأ فقط — بلا ملفات ولا أسماء ملفات. يُحفظ آخر 2000 خطأ لمدة 90 يومًا.",
+	"admin.e.none": "لا أخطاء مسجّلة.",
+	"admin.e.time": "الوقت",
+	"admin.e.type": "نوع الخطأ",
+	"admin.e.wrong-type": "نوع ملف غير مقبول",
+	"admin.e.too-big": "ملف أكبر من الحد",
+	"admin.e.password": "ملف محمي بكلمة مرور",
+	"admin.e.corrupted": "ملف تالف",
+	"admin.e.pages": "أرقام صفحات خاطئة",
+	"admin.e.nothing": "لا شيء للتحويل",
+	"admin.e.busy": "الخادم مشغول",
+	"admin.e.timeout": "تجاوز المدة",
+	"admin.e.too-many-files": "ملفات كثيرة",
+	"admin.e.daily-limit": "بلغ الحد اليومي",
+	"admin.e.disabled": "أداة متوقفة",
+	"admin.e.unknown": "خطأ غير متوقع"
 }

@@ -314,6 +314,16 @@ async def cleanup(request: Request):
     return {"removed": removed, **_health()}
 
 
+# --- B6: error log ---
+
+
+@router.get("/errors")
+async def get_errors(request: Request, limit: int = 200):
+    if (no := guard(request)) is not None:
+        return no
+    return {"errors": stats.recent_errors(limit)}
+
+
 def make_hash(password: str) -> str:
     return _hasher.hash(password)
 

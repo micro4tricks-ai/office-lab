@@ -89,7 +89,14 @@ def error(code: str, status: int | None = None) -> JSONResponse:
 
 
 @app.exception_handler(ToolError)
-async def tool_error(_: Request, e: ToolError):
+async def tool_error(request: Request, e: ToolError):
+    # The error log (roadmap Stage 3 B6): tool, time and the error code — nothing else.
+    tool_id = request.path_params.get("tool_id")
+    if tool_id in TOOLS:
+        try:
+            stats.record_error(tool_id, e.code)
+        except Exception as err:  # the log must never break an answer
+            log.warning("error log failed: %s", type(err).__name__)
     return error(e.code)
 
 

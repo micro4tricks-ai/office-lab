@@ -303,3 +303,36 @@ def test_health_and_clean_now(c):
     assert r["removed"] == 1 and r["tempBytes"] == 1000  # the running job is left alone
     assert running.exists() and not left.exists()
     jobs.finished(running)
+
+
+# --- B6: error log ---------------------------------------------------------------------------
+
+
+def test_error_log_keeps_tool_time_and_type_only(c, monkeypatch):
+    import sqlite3
+
+    from app import store
+    from app.errors import ToolError
+    from app.registry import TOOLS, ServerTool
+
+    async def broken(job):
+        raise RuntimeError("could quote /work/contract-of-ahmad.pdf")
+
+    async def bad(job):
+        raise ToolError("corrupted", "pdf header says: ahmad")
+
+    monkeypatch.setitem(TOOLS, "broken", ServerTool("broken", frozenset({"pdf"}), broken))
+    monkeypatch.setitem(TOOLS, "bad", ServerTool("bad", frozenset({"pdf"}), bad))
+    c.post("/api/convert/broken", files={"file": ("عقد أحمد.pdf", b"%PDF")})
+    c.post("/api/convert/bad", files={"file": ("x.pdf", b"%PDF")})
+    c.post("/api/convert/bad", files={"file": ("x.exe", b"MZ")})
+    c.post("/api/convert/no-such-tool", files={"file": ("x.pdf", b"%PDF")})
+    assert c.get("/api/admin/errors").status_code == 401
+    signed_in(c)
+    errors = c.get("/api/admin/errors").json()["errors"]
+    assert [(e["tool"], e["code"]) for e in errors] == [("bad", "wrong-type"), ("bad", "corrupted"), ("broken", "unknown")]
+    assert all(set(e) == {"at", "tool", "code"} and e["at"] > 0 for e in errors)
+    con = sqlite3.connect(store.db_path())
+    dump = "\n".join(con.iterdump())
+    con.close()
+    assert "ahmad" not in dump and "أحمد" not in dump and "no-such-tool" not in dump

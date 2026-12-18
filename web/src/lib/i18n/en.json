@@ -504,5 +504,22 @@
 	"admin.h.removed": "Removed: {n}",
 	"admin.h.help": "Files are deleted as soon as the result is downloaded, and in any case after {min} minutes at most. “Clean now” deletes the files of every finished conversion at once (running ones are left alone).",
 	"admin.h.clean": "Clean now",
-	"admin.h.cleaned": "Deleted: {n}"
+	"admin.h.cleaned": "Deleted: {n}",
+	"admin.tab.errors": "Error log",
+	"admin.e.help": "Time, tool and error type only — no files, no file names. The last 2000 errors are kept for 90 days.",
+	"admin.e.none": "No errors recorded.",
+	"admin.e.time": "Time",
+	"admin.e.type": "Error type",
+	"admin.e.wrong-type": "File type not accepted",
+	"admin.e.too-big": "File over the limit",
+	"admin.e.password": "Password-protected file",
+	"admin.e.corrupted": "Damaged file",
+	"admin.e.pages": "Wrong page numbers",
+	"admin.e.nothing": "Nothing to convert",
+	"admin.e.busy": "Server busy",
+	"admin.e.timeout": "Took too long",
+	"admin.e.too-many-files": "Too many files",
+	"admin.e.daily-limit": "Daily limit reached",
+	"admin.e.disabled": "Tool switched off",
+	"admin.e.unknown": "Unexpected error"
 }
