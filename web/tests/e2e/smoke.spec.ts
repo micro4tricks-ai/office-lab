@@ -49,8 +49,53 @@ test('homepage: compact grid and the "Most used" row', async ({ page }) => {
 	await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText('password');
 });
 
-test('theme toggle switches and persists', async ({ page }) => {
+test('give a file first: suggestions, then the tool opens with it loaded', async ({ page }) => {
 	await page.goto('en/');
+	await page.getByTestId('home-file-input').setInputFiles([fixture('pdf/text3.pdf'), fixture('pdf/text3.pdf')]);
+	const suggested = page.getByRole('region', { name: 'Suggested tools for your file' });
+	await expect(suggested.getByRole('link').first()).toHaveAccessibleName('Merge PDF');
+	await page.getByTestId('home-file-input').setInputFiles(fixture('pdf/text3.pdf'));
+	await expect(suggested.getByRole('link').first()).toHaveAccessibleName('Compress PDF');
+	await suggested.getByRole('link', { name: 'Compress PDF' }).click();
+	await expect(page).toHaveURL(/\/en\/compress-pdf\/$/);
+	await expect(page.getByText('text3.pdf')).toBeVisible(); // no second file picker
+	await page.goto('en/');
+	await page.getByTestId('home-file-input').setInputFiles({ name: 'data.xyz', mimeType: '', buffer: Buffer.from('x') });
+	await expect(page.getByRole('status')).toContainText('XYZ');
+});
+
+test('suggestions for an image, an Excel file and a mixed set', async ({ page }) => {
+	await page.goto('en/');
+	const input = page.getByTestId('home-file-input');
+	const first = page.getByRole('region', { name: 'Suggested tools for your file' }).getByRole('link').first();
+	await input.setInputFiles(fixture('pdf/photo-src.jpg'));
+	await expect(first).toHaveAccessibleName('Compress images');
+	await input.setInputFiles(fixture('data/sales.xlsx'));
+	await expect(first).toHaveAccessibleName('Excel to CSV'); // Excel to PDF first when a server is there
+	await input.setInputFiles([fixture('pdf/text3.pdf'), fixture('pdf/photo-src.jpg')]);
+	const names = await page.getByRole('region', { name: 'Suggested tools for your file' }).getByRole('link').allInnerTexts();
+	expect(names.length).toBeGreaterThan(0);
+	expect(names).not.toContain('Merge PDF');
+	expect(names).toContain('Create a ZIP');
+});
+
+test('phones: "Take photo" opens the rear camera; scan to PDF and extract text come first', async ({ page, isMobile }) => {
+	await page.goto('en/');
+	const cam = page.getByRole('button', { name: 'Take photo' });
+	if (!isMobile) {
+		await expect(cam).toBeHidden(); // computers with a mouse have no camera button
+		return;
+	}
+	await expect(cam).toBeVisible();
+	await expect(page.getByTestId('home-camera-input')).toHaveAttribute('capture', 'environment');
+	await page.getByTestId('home-camera-input').setInputFiles(fixture('pdf/photo-src.jpg'));
+	const links = page.getByRole('region', { name: 'Suggested tools for your file' }).getByRole('link');
+	await expect(links.nth(0)).toHaveAccessibleName('Images to PDF');
+	await expect(links.nth(1)).toHaveAccessibleName('Image to text (OCR)');
+});
+
+test('theme toggle switches and persists', async ({ page }) => {
+	await page.goto('en/', { waitUntil: 'networkidle' }); // the button works once the page's scripts run
 	await page.getByRole('button', { name: 'Dark mode' }).click();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	await page.reload();

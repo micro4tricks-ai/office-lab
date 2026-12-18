@@ -309,3 +309,23 @@ test.describe('interactive pdf editors', () => {
 		expect(await imagesPerPage((await grab(page)).bytes)).toEqual([1, 1, 0]);
 	});
 });
+
+test('saved signature: save once, reuse after a reload, delete (roadmap Stage 2.6)', async ({ page }) => {
+	await page.goto('en/sign-pdf/');
+	await page.getByTestId('file-input').setInputFiles(pdf('text3.pdf'));
+	await expect(page.getByRole('img', { name: 'Page 1 of 3' })).toBeVisible({ timeout: 30_000 });
+	await page.getByTestId('save-signature').setInputFiles(fx('images/alpha.png'));
+	await page.getByRole('button', { name: 'Use saved signature' }).click();
+	await expect(page.getByTestId('placed-item')).toHaveCount(1);
+
+	// Still there after a reload: it lives in this browser (IndexedDB), not on a server.
+	await page.reload();
+	await page.getByTestId('file-input').setInputFiles(pdf('text3.pdf'));
+	await expect(page.getByRole('button', { name: 'Use saved signature' })).toBeVisible({ timeout: 30_000 });
+	await page.getByRole('button', { name: 'Delete saved assets' }).click();
+	await expect(page.getByRole('button', { name: 'Use saved signature' })).toHaveCount(0);
+	await expect(page.getByText('Save your signature')).toBeVisible();
+	await page.reload();
+	await page.getByTestId('file-input').setInputFiles(pdf('text3.pdf'));
+	await expect(page.getByText('Save your signature')).toBeVisible({ timeout: 30_000 });
+});

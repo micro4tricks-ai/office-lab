@@ -21,6 +21,8 @@ export type ToolEntry = {
 	category: Category;
 	/** Where the tool runs: on the visitor's device, or on the server (server version only). */
 	runsOn: 'device' | 'server';
+	/** File types the tool takes: extensions and MIME types, '*' = anything (for suggestions). */
+	accepts: string[];
 } & Record<Lang, ToolText>;
 
 export type Notice = { enabled: boolean; link: string } & Record<Lang, string>;

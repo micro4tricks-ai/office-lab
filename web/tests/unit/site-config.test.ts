@@ -20,7 +20,7 @@ function synced(current: SiteConfig | null): SiteConfig {
 	const entries: ToolEntry[] = tools.map((t, i) => {
 		const runsOn = t.runtime === 'server' ? 'server' : 'device';
 		const kept = old.get(t.id);
-		if (kept) return { ...kept, runsOn };
+		if (kept) return { ...kept, runsOn, accepts: kept.accepts ?? [...t.from] };
 		return {
 			id: t.id,
 			enabled: true,
@@ -28,6 +28,7 @@ function synced(current: SiteConfig | null): SiteConfig {
 			featured: first && FEATURED.includes(t.id),
 			category: t.category,
 			runsOn,
+			accepts: [...t.from],
 			ar: { name: t.i18n.ar.title, desc: t.i18n.ar.desc },
 			en: { name: t.i18n.en.title, desc: t.i18n.en.desc }
 		};

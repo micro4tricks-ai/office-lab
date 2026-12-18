@@ -153,13 +153,13 @@ Tick each item when it is done and committed.
 - [x] Acceptance criteria met and screenshots provided
 
 ### Stage 2
-- [ ] 1. Drop zone
-- [ ] 2. Smart suggestions
-- [ ] 3. Hand-off
-- [ ] 4. Mobile camera
-- [ ] 5. Batch
-- [ ] 6. Remembered assets
-- [ ] Acceptance criteria met
+- [x] 1. Drop zone
+- [x] 2. Smart suggestions
+- [x] 3. Hand-off
+- [x] 4. Mobile camera
+- [x] 5. Batch
+- [x] 6. Remembered assets
+- [x] Acceptance criteria met
 
 ### Stage 3
 - [x] A1. Auto-delete

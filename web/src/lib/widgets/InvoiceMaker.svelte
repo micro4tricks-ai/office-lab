@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SavedAssets from '../components/SavedAssets.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import Icon from '../components/Icon.svelte';
 	import { errorVars, serverCapabilities } from '../config';
@@ -82,7 +83,10 @@
 		const input = e.currentTarget as HTMLInputElement;
 		const f = input.files?.[0];
 		input.value = '';
-		if (!f) return;
+		if (f) await setLogo(f);
+	}
+
+	async function setLogo(f: File) {
 		// Shrink to 400 px wide at most and keep it as PNG inside the invoice.
 		const bmp = await createImageBitmap(f);
 		const s = Math.min(1, 400 / bmp.width);
@@ -141,6 +145,8 @@
 				<label class="w-field"><span>{t(lang, 'inv.color')}</span><input type="color" bind:value={inv.accent} /></label>
 			</div>
 			{#if inv.logo}<button class="btn small" type="button" onclick={() => (inv.logo = '')}>{t(lang, 'inv.noLogo')}</button>{/if}
+				<!-- Roadmap Stage 2.6: the logo saved in this browser. -->
+				<SavedAssets {lang} kinds={['logo']} onuse={(_, f) => setLogo(f)} />
 		</fieldset>
 
 		<fieldset class="w-panel">

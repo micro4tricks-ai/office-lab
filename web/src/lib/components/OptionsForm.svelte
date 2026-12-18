@@ -2,6 +2,8 @@
 	import { t } from '../i18n';
 	import type { FileData, Lang, OptionSpec, Options } from '../registry/types';
 	import { prepare } from '../workers/prepare';
+	import type { AssetKind } from '../assets.svelte';
+	import SavedAssets from './SavedAssets.svelte';
 
 	/**
 	 * The options of one tool (or one step of a chain). `specs` are the options to show (already
@@ -26,10 +28,19 @@
 		prefix?: string;
 	} = $props();
 
+	/** Image options filled from a saved logo / stamp: its name, shown next to the file field. */
+	let fromSaved = $state<Record<string, string>>({});
+
 	async function pickImage(id: string, e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
+		delete fromSaved[id];
 		options[id] = file ? ((await prepare(file)) as FileData) : null;
+	}
+
+	async function useSaved(id: string, kind: AssetKind, file: File) {
+		options[id] = (await prepare(file)) as FileData;
+		fromSaved[id] = t(lang, `assets.use.${kind}`);
 	}
 </script>
 
@@ -80,9 +91,14 @@
 						aria-describedby={missing === opt.id ? `${prefix}err-${opt.id}` : undefined}
 						onchange={(e) => pickImage(opt.id, e)}
 					/>
+					{#if fromSaved[opt.id] && options[opt.id]}
+						<span class="chosen" role="status">{t(lang, 'assets.using', { name: (options[opt.id] as FileData).name })}</span>
+					{/if}
 					{#if missing === opt.id}
 						<span id="{prefix}err-{opt.id}" class="err" role="alert">{t(lang, opt.accept ? 'tool.needFile' : 'tool.needImage')}</span>
 					{/if}
+					<!-- Roadmap Stage 2.6: the saved logo or stamp, instead of choosing the file again. -->
+					<SavedAssets {lang} kinds={['logo', 'stamp']} onuse={(kind, file) => useSaved(opt.id, kind, file)} />
 				{:else if opt.type === 'range'}
 					<input
 						id="{prefix}{opt.id}"
@@ -208,5 +224,9 @@
 	.err {
 		color: var(--danger);
 		font-size: 0.875rem;
+	}
+	.chosen {
+		font-size: 0.85rem;
+		color: var(--muted);
 	}
 </style>
