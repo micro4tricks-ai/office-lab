@@ -29,14 +29,25 @@ def value(text: str | None):
 LIGATURE = re.compile(r"ا([إأآ])ل")
 
 
-def cell_text(words, bbox) -> str:
-    """Words whose centre is in the cell, in reading order (right to left for Arabic lines)."""
+ALIGNED = 2  # points: cells of one column line up to within this
+
+
+def is_number(word) -> bool:
+    return not isinstance(value(word[4]), str)
+
+
+def inside(words, bbox) -> list:
+    """Words whose centre is in the cell."""
     if bbox is None:
-        return ""
+        return []
     x0, y0, x1, y1 = bbox
-    inside = [w for w in words if x0 <= (w[0] + w[2]) / 2 <= x1 and y0 <= (w[1] + w[3]) / 2 <= y1]
+    return [w for w in words if x0 <= (w[0] + w[2]) / 2 <= x1 and y0 <= (w[1] + w[3]) / 2 <= y1]
+
+
+def cell_text(words) -> str:
+    """A cell's words in reading order (right to left for Arabic lines)."""
     lines: dict[tuple[int, int], list] = {}
-    for w in inside:
+    for w in words:
         lines.setdefault((w[5], w[6]), []).append(w)
     out = []
     for key in sorted(lines, key=lambda k: min(w[1] for w in lines[k])):
@@ -69,6 +80,61 @@ def widen(words, cells) -> list:
     return cells
 
 
+def column_edge(cells) -> list[tuple[int, float]]:
+    """Where a column's cells line up: [(0, x)] on the left, [(2, x)] on the right, or both.
+
+    Takes the position most cells share (at least two); empty if they share none."""
+    found = []
+    for side, outer in ((0, min), (2, max)):
+        xs = [outer(w[side] for w in ws) for ws in cells if ws]
+        best = max(xs, key=lambda x: sum(abs(x - o) <= ALIGNED for o in xs), default=None)
+        count = sum(abs(best - o) <= ALIGNED for o in xs) if xs else 0
+        if count >= 2:
+            found.append((count, side, best))
+    most = max((count for count, _, _ in found), default=0)
+    return [(side, x) for count, side, x in found if count == most]
+
+
+def rejoin(grid) -> None:
+    """Puts back words of a long cell that ran over a guessed border into the next column.
+
+    Words a normal space apart are one text and stay in one cell, except that a word standing on
+    the edge its own column lines up on starts that column's cell. Text with no such word is left
+    where it was: without that evidence, joining could merge two real columns."""
+    if not grid:
+        return
+    edges = [column_edge([row[c] for row in grid]) for c in range(len(grid[0]))]
+    for row in grid:
+        placed = sorted(((w, c) for c, ws in enumerate(row) for w in ws), key=lambda p: p[0][0])
+        runs: list[list] = []
+        for w, c in placed:
+            last = runs[-1][-1][0] if runs else None
+            near = last is not None and w[0] - last[2] <= (w[3] - w[1]) / 2
+            same_line = last is not None and abs(w[1] + w[3] - last[1] - last[3]) <= w[3] - w[1]
+            numbers = last is not None and is_number(w) and is_number(last)
+            if near and same_line and not numbers:
+                runs[-1].append((w, c))
+            else:
+                runs.append([(w, c)])
+        for run in runs:
+            if len({c for _, c in run}) < 2:
+                continue
+            if any(ARABIC.search(w[4]) for w, _ in run):
+                run.reverse()
+            on_edge = [any(abs(w[side] - x) <= ALIGNED for side, x in edges[c]) for w, c in run]
+            if not any(on_edge):
+                continue
+            target = run[on_edge.index(True)][1]
+            for i, (w, c) in enumerate(run):
+                if on_edge[i]:
+                    target = c
+                # Stays put: a word of a column that lines up on nothing (centred text?), and a number
+                # at the end, which is more likely the next column's value than part of the text.
+                elif c != target and edges[c] and not (is_number(w) and i == len(run) - 1):
+                    row[c].remove(w)
+                    row[target].append(w)
+
+
 def put(ws, row: int, col: int, v) -> None:
     """Writes a value; text always stays text. openpyxl would turn "=..." into a live formula,
     so a PDF could plant formulas (=HYPERLINK, DDE) in the workbook."""
@@ -87,8 +153,11 @@ def main(src: str, dst: str) -> int:
             ruled = page.find_tables().tables
             tables = ruled or page.find_tables(strategy="text").tables
             for tno, table in enumerate(tables, start=1):
-                grid = [row.cells if ruled else widen(words, row.cells) for row in table.rows]
-                rows = [[cell_text(words, bbox) for bbox in cells] for cells in grid]
+                cells = [row.cells if ruled else widen(words, row.cells) for row in table.rows]
+                grid = [[inside(words, bbox) for bbox in row] for row in cells]
+                if not ruled:
+                    rejoin(grid)
+                rows = [[cell_text(ws) for ws in row] for row in grid]
                 rows = [r for r in rows if any(r)]
                 if not rows or len(rows) < 2 and len(rows[0]) < 2:
                     continue
