@@ -303,6 +303,8 @@ test.describe('interactive pdf editors', () => {
 		await page.getByRole('button', { name: 'Add to page' }).click();
 		await page.getByRole('button', { name: 'Next page' }).click();
 		await page.getByTestId('place-image').setInputFiles(fx('images/logo.svg'));
+		// The image loads asynchronously: wait until it is on page 2 before converting.
+		await expect(page.getByTestId('placed-item')).toHaveCount(1);
 		await page.getByRole('button', { name: 'Convert', exact: true }).click();
 		expect(await imagesPerPage((await grab(page)).bytes)).toEqual([1, 1, 0]);
 	});
