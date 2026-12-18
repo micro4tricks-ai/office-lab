@@ -108,10 +108,12 @@
 </div>
 
 <style>
+	/* The homepage may use up to ~1800px (other pages keep the usual width). */
 	.body {
+		max-width: 112.5rem;
 		padding-block: 0 var(--space-12);
 		display: grid;
-		gap: var(--space-6);
+		gap: var(--space-4);
 	}
 	/* One row right under the header bar; it scrolls sideways when it doesn't fit (roadmap Stage 1.2). */
 	.chips {
@@ -162,16 +164,37 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		font-size: 1.2rem;
-		margin-bottom: var(--space-4);
+		font-size: 1rem;
+		margin-bottom: var(--space-2);
 	}
+	/* Roadmap Stage 1.4: 2 columns on phones, 4 on tablets, 6 at 1280px, 7–8 at 1920px. */
 	.grid {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-		gap: var(--space-4);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-2);
+	}
+	@media (min-width: 640px) {
+		.grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1280px) {
+		.grid {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1600px) {
+		.grid {
+			grid-template-columns: repeat(7, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1880px) {
+		.grid {
+			grid-template-columns: repeat(8, minmax(0, 1fr));
+		}
 	}
 	.none {
 		text-align: center;
