@@ -5,6 +5,7 @@ import logging
 import os
 import shutil
 import signal
+import sqlite3
 import time
 import uuid
 import zipfile
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from fastapi import UploadFile
 
+from . import limits, store
 from .config import settings
 from .errors import ToolError
 
@@ -23,45 +25,110 @@ ZIP_MAX_UNPACKED = 1024 * 1024 * 1024
 ZIP_MAX_RATIO = 200
 
 
+# Folders of jobs still running: never swept, whatever their age.
+_active: set[Path] = set()
+# Each finished job's own deletion timer (the sweeper below is the safety net).
+_timers: dict[Path, asyncio.TimerHandle] = {}
+# For the health page.
+last_cleanup: dict[str, float | int] = {"at": 0.0, "removed": 0}
+# How often the sweeper looks (seconds); a file lives at most delete_after_min + this.
+SWEEP_EVERY_S = 30
+MINUTE = 60.0  # seconds (tests shrink it, to check the configured minutes without waiting)
+
+
+def delete_after_s() -> float:
+    return limits.get().delete_after_min * MINUTE
+
+
 def new_job_dir() -> Path:
     settings.tmp_root.mkdir(parents=True, exist_ok=True)
     d = settings.tmp_root / uuid.uuid4().hex
     d.mkdir(mode=0o700)
+    _active.add(d)
     return d
 
 
+def finished(d: Path) -> None:
+    """The job is over: its folder (if still there) is deleted delete_after_min from now at the latest.
+
+    Normally it goes much sooner — as soon as the result has been sent. The folder's time stamp
+    becomes the end of the job, which is what the sweeper measures from.
+    """
+    _active.discard(d)
+    try:
+        os.utime(d)
+    except FileNotFoundError:
+        return
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return  # no event loop (a script): the sweeper still covers it
+    old = _timers.pop(d, None)
+    if old:
+        old.cancel()
+    _timers[d] = loop.call_later(delete_after_s(), remove, d)
+
+
 def remove(path: Path) -> None:
+    _active.discard(path)
+    timer = _timers.pop(path, None)
+    if timer:
+        timer.cancel()
     shutil.rmtree(path, ignore_errors=True)
 
 
-def sweep(now: float | None = None) -> int:
-    """Deletes job folders older than RETENTION_MIN (left over by crashes or slow clients)."""
-    if not settings.tmp_root.exists():
-        return 0
-    limit = (now or time.time()) - settings.retention_min * 60
+def active_jobs() -> int:
+    return len(_active)
+
+
+def sweep(now: float | None = None, everything: bool = False) -> int:
+    """Deletes finished job folders older than delete_after_min (or all of them: `everything`).
+
+    Folders of running jobs are left alone. Runs at start-up with everything=True (no job can be
+    running yet, and none of the old ones can be downloaded any more).
+    """
     removed = 0
-    for d in settings.tmp_root.iterdir():
-        try:
-            if d.stat().st_mtime < limit:
-                remove(d) if d.is_dir() else d.unlink()
-                removed += 1
-        except FileNotFoundError:
-            pass
+    if settings.tmp_root.exists():
+        limit = (now or time.time()) - delete_after_s()
+        for d in settings.tmp_root.iterdir():
+            if d in _active:
+                continue
+            try:
+                if everything or d.stat().st_mtime < limit:
+                    remove(d) if d.is_dir() else d.unlink()
+                    removed += 1
+            except FileNotFoundError:
+                pass
+    last_cleanup.update(at=time.time(), removed=removed)
     return removed
 
 
-async def sweeper(every_s: int = 300) -> None:
+def temp_bytes() -> int:
+    """Disk space the job folders use now (for the health page)."""
+    total = 0
+    if settings.tmp_root.exists():
+        for p in settings.tmp_root.rglob("*"):
+            try:
+                if p.is_file():
+                    total += p.stat().st_size
+            except OSError:
+                pass
+    return total
+
+
+async def sweeper() -> None:
     while True:
         try:
             sweep()
-        except OSError as e:  # never let the sweeper die
-            log.warning("sweep failed: %s", e)
-        await asyncio.sleep(every_s)
+            store.prune()
+        except (OSError, sqlite3.Error) as e:  # never let the sweeper die
+            log.warning("sweep failed: %s", type(e).__name__)
+        await asyncio.sleep(SWEEP_EVERY_S)
 
 
 async def save_upload(upload: UploadFile, dest: Path, limit: int | None = None) -> int:
     """Copies an upload to `dest` in chunks, stopping as soon as it passes the size limit."""
-    limit = settings.max_bytes if limit is None else limit
+    limit = limits.get().max_bytes if limit is None else limit
     size = 0
     with dest.open("wb") as out:
         while chunk := await upload.read(1024 * 1024):

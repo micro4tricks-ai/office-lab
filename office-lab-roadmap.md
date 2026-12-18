@@ -162,7 +162,7 @@ Tick each item when it is done and committed.
 - [ ] Acceptance criteria met
 
 ### Stage 3
-- [ ] A1. Auto-delete
+- [x] A1. Auto-delete
 - [ ] A2. Limits
 - [ ] A3. Job queue
 - [ ] A4. Wording and privacy page

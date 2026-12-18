@@ -30,9 +30,10 @@ COPY requirements.txt /tmp/requirements.txt
 RUN python3 -m venv /opt/venv && pip install --no-cache-dir -r /tmp/requirements.txt
 
 RUN useradd --system --uid 10001 --home-dir /work --shell /usr/sbin/nologin app \
-    && mkdir -p /work/tmp && chown -R app /work
-# Jobs and upload spool files live on the /work volume (the root filesystem is read-only).
-ENV TMP_ROOT=/work TMPDIR=/work/tmp
+    && mkdir -p /work /data && chown -R app /work /data
+# Jobs and upload spool files live in /work, a tmpfs in docker-compose.yml: they are only ever in
+# memory, so no disk backup can contain them. /data (a volume) holds settings and counters, no files.
+ENV TMP_ROOT=/work TMPDIR=/work DATA_DIR=/data
 COPY app /srv/app
 WORKDIR /srv
 
@@ -51,5 +52,6 @@ USER app
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD ["python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
-# One process: the work happens in child programs, and the concurrency limit is per process.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+# One process: the work happens in child programs, and the queue's limits are per process.
+# No access log: it would keep every visitor's IP address (the app logs tool, status and time only).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log"]
