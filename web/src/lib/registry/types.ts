@@ -37,7 +37,9 @@ export type ErrorCode =
 	| 'offline'
 	// Server limits (the numbers come from /api/capabilities):
 	| 'too-many-files'
-	| 'daily-limit';
+	| 'daily-limit'
+	// Switched off in the admin dashboard.
+	| 'disabled';
 
 export class ConvertError extends Error {
 	constructor(

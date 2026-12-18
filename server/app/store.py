@@ -21,10 +21,19 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ip_day (day TEXT NOT NULL, ip TEXT NOT NULL, jobs INTEGER NOT NULL,
                                    PRIMARY KEY (day, ip));
+CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, expires REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS logins (ip TEXT NOT NULL, at REAL NOT NULL);
 """
 
 _lock = threading.Lock()
 _ready: set[Path] = set()
+_extra: list[str] = []
+
+
+def register_schema(sql: str) -> None:
+    """Tables of other modules (statistics), created with the rest."""
+    _extra.append(sql)
+    _ready.clear()
 
 
 def db_path() -> Path:
@@ -41,7 +50,7 @@ def connect():
         try:
             if path not in _ready:
                 con.execute("PRAGMA journal_mode=WAL")
-                con.executescript(SCHEMA)
+                con.executescript(SCHEMA + "".join(_extra))
                 _ready.add(path)
             with con:  # one transaction
                 yield con

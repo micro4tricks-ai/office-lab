@@ -12,6 +12,7 @@ STATUS = {
     "bad-key": 401,
     "too-many-files": 413,
     "daily-limit": 429,
+    "disabled": 403,
     "busy": 503,
     "timeout": 504,
     "unknown": 500,

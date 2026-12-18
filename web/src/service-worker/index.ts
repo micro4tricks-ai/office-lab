@@ -134,6 +134,8 @@ self.addEventListener('fetch', (event) => {
 	if (url.origin !== scope.origin || !url.href.startsWith(scope.href)) return;
 	if (req.method === 'POST' && url.href === at('share-target/')) return event.respondWith(receiveShare(req));
 	if (req.method !== 'GET' || req.headers.has('range')) return;
+	// The admin dashboard is never cached or served offline: the server checks the login each time.
+	if (url.href.startsWith(at('admin'))) return;
 	if (req.mode === 'navigate') return event.respondWith(page(req));
 	if (isFileAsset(url)) return event.respondWith(cacheFirst(req));
 });

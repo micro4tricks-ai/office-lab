@@ -13,7 +13,8 @@ const KNOWN: Record<string, ErrorCode> = {
 	busy: 'busy',
 	timeout: 'timeout',
 	'too-many-files': 'too-many-files',
-	'daily-limit': 'daily-limit'
+	'daily-limit': 'daily-limit',
+	disabled: 'disabled'
 };
 const NOTES: NoteKey[] = ['kept-original', 'target-missed'];
 

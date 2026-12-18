@@ -13,13 +13,14 @@ from typing import Annotated
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+from pydantic import BaseModel, Field
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.background import BackgroundTask
 
-from . import gotenberg, limits, store, tools  # noqa: F401  (tools: registers every server tool)
+from . import admin, gotenberg, limits, siteconfig, stats, store, tools  # noqa: F401  (tools: registers every server tool)
 from .config import settings
 from .errors import ToolError
 from .jobqueue import queue
@@ -71,6 +72,7 @@ def rate_for(key: str) -> str:
 limiter = Limiter(key_func=rate_key)
 app = FastAPI(title="Office Lab API", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.state.limiter = limiter
+app.include_router(admin.router)
 if settings.cors_origins:
     app.add_middleware(
         CORSMiddleware,
@@ -87,7 +89,14 @@ def error(code: str, status: int | None = None) -> JSONResponse:
 
 
 @app.exception_handler(ToolError)
-async def tool_error(_: Request, e: ToolError):
+async def tool_error(request: Request, e: ToolError):
+    # The error log (roadmap Stage 3 B6): tool, time and the error code — nothing else.
+    tool_id = request.path_params.get("tool_id")
+    if tool_id in TOOLS:
+        try:
+            stats.record_error(tool_id, e.code)
+        except Exception as err:  # the log must never break an answer
+            log.warning("error log failed: %s", type(err).__name__)
     return error(e.code)
 
 
@@ -112,11 +121,49 @@ async def health():
 
 async def available() -> list[str]:
     gotenberg_ok = await gotenberg.available()
+    off = siteconfig.disabled_ids()
     return [
         t.id
         for t in TOOLS.values()
-        if all(gotenberg_ok if n == "gotenberg" else shutil.which(n) for n in t.needs)
+        if t.id not in off and all(gotenberg_ok if n == "gotenberg" else shutil.which(n) for n in t.needs)
     ]
+
+
+@app.get("/api/site-config")
+async def site_config():
+    """The config saved in the dashboard; null = use the site's bundled copy."""
+    return JSONResponse({"config": siteconfig.saved()}, headers={"Cache-Control": "no-cache"})
+
+
+# --- Anonymous statistics from the pages (roadmap Stage 3 B4; see app/stats.py) ---
+
+
+class RunEvent(BaseModel):
+    tool: str = Field(pattern=r"^[a-z0-9-]{1,60}$")
+    ok: bool
+    ms: float = Field(ge=0, le=3_600_000)
+
+
+class SearchEvent(BaseModel):
+    q: str = Field(min_length=2, max_length=200)
+
+
+@app.post("/api/stats/run", status_code=204)
+@limiter.limit("120/minute")
+async def stat_run(request: Request, body: RunEvent):
+    """A tool that ran in the visitor's browser: its id, worked or not, how long. Nothing else."""
+    if body.tool not in stats.KNOWN:
+        return JSONResponse({"code": "not-found"}, status_code=422)
+    stats.record_run(body.tool, "device", body.ok, body.ms)
+    return Response(status_code=204)
+
+
+@app.post("/api/stats/search", status_code=204)
+@limiter.limit("30/minute")
+async def stat_search(request: Request, body: SearchEvent):
+    """A search that found no tool (the words only)."""
+    stats.record_search(body.q)
+    return Response(status_code=204)
 
 
 @app.get("/api/capabilities")
@@ -151,6 +198,8 @@ async def convert(
     tool = TOOLS.get(tool_id)
     if tool is None:
         raise ToolError("not-found")
+    if tool_id in siteconfig.disabled_ids():  # switched off in the dashboard
+        raise ToolError("disabled")
     lim = limits.get()
     try:
         raw = json.loads(options)
@@ -240,6 +289,11 @@ async def _run(tool, file: UploadFile | None, ext: str, assets, url, opts, lim) 
         raise
     finally:
         # Never the file name or contents: only what's needed to watch the service.
-        log.info("convert %s %s %.1fs in=%d", tool.id, status, time.monotonic() - started, size if status == "ok" else -1)
+        elapsed = time.monotonic() - started
+        log.info("convert %s %s %.1fs in=%d", tool.id, status, elapsed, size if status == "ok" else -1)
+        try:
+            stats.record_run(tool.id, "server", status == "ok", elapsed * 1000)
+        except Exception as e:  # statistics must never break a conversion
+            log.warning("stats failed: %s", type(e).__name__)
     finished(job_dir)
     return out, job

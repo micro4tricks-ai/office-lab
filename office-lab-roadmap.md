@@ -166,11 +166,11 @@ Tick each item when it is done and committed.
 - [x] A2. Limits
 - [x] A3. Job queue
 - [x] A4. Wording and privacy page
-- [ ] B1. Login
-- [ ] B2. Tools manager
-- [ ] B3. Site settings
-- [ ] B4. Statistics
-- [ ] B5. Server health
-- [ ] B6. Error log
-- [ ] B7. Dashboard UI
-- [ ] Acceptance criteria met and deployment guide provided
+- [x] B1. Login
+- [x] B2. Tools manager
+- [x] B3. Site settings
+- [x] B4. Statistics
+- [x] B5. Server health
+- [x] B6. Error log
+- [x] B7. Dashboard UI
+- [x] Acceptance criteria met and deployment guide provided

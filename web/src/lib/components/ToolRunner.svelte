@@ -8,6 +8,7 @@
 	import { prepare } from '../workers/prepare';
 	import { acceptOf, createRunner, validate } from '../workers/runner.svelte';
 	import { serverInfo } from '../config';
+	import { reportRun } from '../stats';
 	import DropZone from './DropZone.svelte';
 	import OptionsForm from './OptionsForm.svelte';
 	import PdfOrganizer from './PdfOrganizer.svelte';
@@ -83,14 +84,20 @@
 		return code;
 	}
 
+	/** Device runs are counted for the dashboard (server version only; server runs count there). */
+	const counted = (ok: boolean, started: number) => tool.runtime === 'browser' && reportRun(tool.id, ok, performance.now() - started);
+
 	async function runOne(item: Item) {
 		item.status = 'working';
+		const started = performance.now();
 		try {
 			item.outputs = await runner.run(tool, item.file, { ...options, uiLang: lang }, (r) => (item.progress = r));
 			item.status = 'done';
+			counted(true, started);
 		} catch (e) {
 			item.status = 'error';
 			item.error = errorCode(e);
+			counted(false, started);
 		}
 	}
 
@@ -117,12 +124,15 @@
 		};
 		items = [job];
 		const row = items[0];
+		const started = performance.now();
 		try {
 			row.outputs = await runner.runAll(tool, inputs.map((i) => i.file), { ...options, uiLang: lang }, (r) => (row.progress = r));
 			row.status = 'done';
+			counted(true, started);
 		} catch (e) {
 			row.status = 'error';
 			row.error = errorCode(e);
+			counted(false, started);
 		}
 	}
 
