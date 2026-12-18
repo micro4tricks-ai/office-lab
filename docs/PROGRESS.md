@@ -1,7 +1,9 @@
 # Progress
-Current phase: done through 6 (accounts/payments = later, planned separately)
+Current phase: done through 6; now the owner's roadmap (`office-lab-roadmap.md`, the source of truth for this work).
+Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1, Stage 2, then Stage 3 Part B (admin dashboard).
 
 ## Done
+- [x] Roadmap Stage 3 Part A (2026-12-18) — server rules: auto-delete (≤ DELETE_AFTER_MIN after the job, timers + sweeper + start-up), job files in a tmpfs (never on disk/backups), run-time limits (size, files/job, jobs/IP/day, concurrency, heavy slots, timeout), job queue, wording + privacy page. 81 server pytest, 156 vitest, server e2e 14/14 against the Docker stack
 - [x] Phase 6 (2026-10-12, owner asked) — audio/video, WhatsApp → PDF, background removal + upscaling, API keys; 114 tools (93 browser + 21 server); 156 vitest, 205 playwright on the Pages build, 114 against the Docker stack, 100 server pytest in the container
 - [x] Phase 5 (2026-10-12) — SEO, PWA, tool chains, privacy/about, README screenshots; Lighthouse (local, mobile) home 94/100/100/100, tool page 94/100/100/100; 144 vitest + 179 playwright green
 - [x] Phase 0 (2026-10-11) — scaffold, registry, worker runner, UI shell, CI + Pages. Pages: https://micro4tricks-ai.github.io/office-lab/
@@ -102,6 +104,7 @@ Current phase: done through 6 (accounts/payments = later, planned separately)
 - Pro: `server/app/translate.py` in its own `translate` container (internal + egress), key only there, daily character budget, text never logged.
 
 ## Decisions / defaults used
+- Stage 3 A (2026-12-18): owner chose "delete at once after download, 10 minutes at the latest" (not a literal 10-minute hold). Limits = env defaults (config.py) overlaid by saved values (limits.py ← SQLite kv on /data); MAX_MB is also the ceiling (Caddy's BODY_MAX). Daily IP count = HMAC(secret, ip), today+yesterday only; API keys exempt. Queue: CONCURRENCY 2 / HEAVY_CONCURRENCY 1 (was CPU count) — e2e against the stack can time out when desktop+mobile send heavy jobs at once; rerun. uvicorn access log off (it held IPs). Translation (the 22nd server tool) is text-only in its own container: no files on disk, keeps its own rate + daily character budget.
 - Phase 6: video stays in the browser up to 500 MB (bytes in memory); WebCodecs codecs vary by browser → error `codec` points to Chrome/Edge or the server tool. MP4 prefers H.264 (plays everywhere).
 - ffmpeg.wasm not used: its core is GPL and 30 MB; Mediabunny uses the browser's own encoders.
 - Swin2SR tried for upscaling and dropped: ~50 s for a 125 px image on the CPU; Real-ESRGAN compact takes ~3 s.
@@ -157,6 +160,7 @@ Current phase: done through 6 (accounts/payments = later, planned separately)
 - CSP keeps 'unsafe-inline' for scripts (SvelteKit start-up script, Markdown preview iframe) — connect-src 'self' is what stops files leaving.
 
 ## Next step (exact)
+- Roadmap Stage 1 (compact homepage, `site-config.json`) — wait for the owner's go. Stage 3 Part B (admin) comes after Stages 1–2 and will edit that site-config.
 - Planned work is done except accounts/payments (commercial phase, needs its own plan with the owner).
 - Pages has no custom domain: Search Console wants robots.txt at the domain root, so submit sitemap.xml by hand (or move to the VPS domain).
 - Hosting the server version is the owner's call (Hostinger KVM 2+, guide in deploy/HOSTINGER.md). Docker Desktop is installed on this PC.

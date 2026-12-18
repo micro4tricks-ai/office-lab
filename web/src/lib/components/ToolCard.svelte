@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { t } from '../i18n';
+	import { minutes, t } from '../i18n';
 	import { formatList } from '../registry/tools';
 	import type { Lang, Tool } from '../registry/types';
 	import Icon from './Icon.svelte';
@@ -9,8 +9,17 @@
 		tool,
 		lang,
 		available,
+		deleteMin = 10,
 		onpick
-	}: { tool: Tool; lang: Lang; available: boolean; /** Runs before the link is followed. */ onpick?: () => void } = $props();
+	}: {
+		tool: Tool;
+		lang: Lang;
+		available: boolean;
+		/** Server tools: minutes after which the server deletes the file at the latest. */
+		deleteMin?: number;
+		/** Runs before the link is followed. */
+		onpick?: () => void;
+	} = $props();
 
 	const fmt = (list: string[]) => formatList(list, 4).join(' · ');
 </script>
@@ -23,7 +32,9 @@
 		{fmt(tool.from)}{#if tool.to.length}<span class="arrow" aria-hidden="true">→</span>{fmt(tool.to)}{/if}
 	</p>
 	{#if tool.runtime === 'server'}
-		{#if !available}
+		{#if available}
+			<span class="badge"><Icon name="server" size={14} />{t(lang, 'badge.serverAuto', { min: minutes(lang, deleteMin) })}</span>
+		{:else}
 			<span class="badge badge-muted"><Icon name="server" size={14} />{t(lang, 'badge.server')}</span>
 		{/if}
 	{:else}

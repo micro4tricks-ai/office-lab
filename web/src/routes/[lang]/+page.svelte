@@ -5,7 +5,7 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import { absolute, BASE as base } from '#lib/seo.ts';
 	import ToolCard from '#lib/components/ToolCard.svelte';
-	import { serverCapabilities } from '#lib/config.ts';
+	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { tools } from '#lib/registry/tools.ts';
 	import { CATEGORIES, type Category } from '#lib/registry/types.ts';
@@ -17,9 +17,12 @@
 	let query = $state('');
 	let active = $state<Category | 'all'>('all');
 	let caps = $state(new Set<string>());
+	let deleteMin = $state(DELETE_AFTER_MIN);
 
 	onMount(async () => {
-		caps = await serverCapabilities();
+		const s = await serverInfo();
+		caps = s.tools;
+		deleteMin = s.deleteAfterMin;
 	});
 
 	const used = CATEGORIES.filter((c) => tools.some((t) => t.category === c));
@@ -100,7 +103,7 @@
 			<ul class="grid">
 				{#each g.list as tool (tool.id)}
 					<li>
-						<ToolCard {tool} {lang} available={tool.runtime === 'browser' || caps.has(tool.id)} />
+						<ToolCard {tool} {lang} available={tool.runtime === 'browser' || caps.has(tool.id)} {deleteMin} />
 					</li>
 				{/each}
 			</ul>
