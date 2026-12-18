@@ -3,7 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * The admin dashboard against the server version (roadmap Stage 3 B):
- *   E2E_URL=http://localhost/ E2E_ADMIN_PASSWORD=… npx playwright test admin.spec.ts
+ *   E2E_URL=http://localhost/ E2E_ADMIN_PASSWORD=… npx playwright test admin.spec.ts --workers=1
+ * (one worker: logins from one address are checked one at a time, and 5 wrong ones in 15 min lock it)
  * (stack started with ADMIN_PASSWORD_HASH for that password and COOKIE_SECURE=0 on plain http).
  * Skipped on the GitHub Pages build and when no admin password is given.
  */
@@ -89,6 +90,7 @@ test.describe('admin dashboard', () => {
 		await banner.getByLabel('Arabic text').fill('صيانة الليلة');
 		await banner.getByLabel('English text').fill('Maintenance tonight');
 		await page.getByRole('button', { name: 'Save' }).first().click();
+		await expect(page.getByRole('status').filter({ hasText: 'Saved' }).first()).toBeVisible(); // before leaving the page
 		await page.goto('en/');
 		await expect(page.getByRole('region', { name: 'Announcement' })).toContainText('Maintenance tonight');
 
@@ -107,5 +109,6 @@ test.describe('admin dashboard', () => {
 		await page.getByRole('tab', { name: 'Settings' }).click();
 		await banner.getByLabel('Show').uncheck();
 		await page.getByRole('button', { name: 'Save' }).first().click();
+		await expect(page.getByRole('status').filter({ hasText: 'Saved' }).first()).toBeVisible();
 	});
 });
