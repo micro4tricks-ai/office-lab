@@ -148,7 +148,10 @@ import copy  # noqa: E402
 import json  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-BUNDLED = json.loads((Path(__file__).parents[2] / "web/src/lib/site-config.json").read_text(encoding="utf-8"))
+_BUNDLED_FILE = Path(__file__).parents[2] / "web/src/lib/site-config.json"
+# The converter-test container has no web/ folder: these tests run in the main server test run.
+BUNDLED = json.loads(_BUNDLED_FILE.read_text(encoding="utf-8")) if _BUNDLED_FILE.exists() else {"tools": []}
+needs_bundle = pytest.mark.skipif(not _BUNDLED_FILE.exists(), reason="web/src/lib/site-config.json not here")
 
 
 def signed_in(c):
@@ -156,12 +159,14 @@ def signed_in(c):
     return c
 
 
+@needs_bundle
 def test_the_bundled_site_config_passes_the_server_checks(c):
     signed_in(c)
     assert c.put("/api/admin/site-config", json=BUNDLED, headers=SITE).status_code == 200
     assert c.get("/api/site-config").json()["config"] == BUNDLED
 
 
+@needs_bundle
 def test_site_config_needs_login_and_origin(c):
     assert c.put("/api/admin/site-config", json=BUNDLED, headers=SITE).status_code == 401
     signed_in(c)
@@ -169,6 +174,7 @@ def test_site_config_needs_login_and_origin(c):
     assert c.get("/api/site-config").json() == {"config": None}  # nothing saved: the site uses its own copy
 
 
+@needs_bundle
 def test_a_disabled_tool_is_gone_from_the_api_too(c, monkeypatch):
     from app import tools as _  # noqa: F401
     from app.registry import TOOLS, ServerTool
@@ -190,6 +196,7 @@ def test_a_disabled_tool_is_gone_from_the_api_too(c, monkeypatch):
     assert c.post("/api/convert/repair-pdf", files={"file": ("a.pdf", b"%PDF-1.4")}).status_code == 200
 
 
+@needs_bundle
 @pytest.mark.parametrize(
     "change",
     [
