@@ -16,6 +16,7 @@ import ipaddress
 import secrets
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 
 from argon2 import PasswordHasher
@@ -31,38 +32,30 @@ from .jobqueue import queue
 
 COOKIE = "olab_admin"
 WINDOW_S = 15 * 60
-# Password checks (Argon2 is slow and memory-hard on purpose) run at most CHECKS at a time; a
-# request that can't get a turn within CHECK_WAIT_S is told to try again (429 'busy') instead of
-# piling up. With many wrong passwords from everywhere, each check also holds its turn for
-# GLOBAL_DELAY_S, so guessing tops out at about CHECKS per second in all. Never a hard lockout:
-# the owner may only need a second try while an attack is going on.
+# Password checks (Argon2 is slow and memory-hard on purpose) run in their own pool of CHECKS
+# threads, so no number of requests — or cancelled ones — can run more hashes at once. Each IP
+# (IPv6: each /64) may have one check going at a time; a second one at the same moment is refused
+# and counted as a try. With many wrong passwords from everywhere, each attempt first waits
+# GLOBAL_DELAY_S (before joining the pool, holding nothing). No hard lockout for the owner.
 CHECKS = 2
-CHECK_WAIT_S = 5.0
 GLOBAL_DELAY_S = 1.0
-_checks: asyncio.Semaphore | None = None
+_pool = ThreadPoolExecutor(max_workers=CHECKS, thread_name_prefix="admin-check")
+_checking: set[str] = set()
 
 
-def reset_checks() -> None:
-    """A fresh counter of turns when the app (and its event loop) starts."""
-    global _checks
-    _checks = None
-
-
-async def _checked(password: str, slow: bool) -> bool | None:
-    """True/False for the password, None when no turn came in time."""
-    global _checks
-    if _checks is None:
-        _checks = asyncio.Semaphore(CHECKS)
-    try:
-        await asyncio.wait_for(_checks.acquire(), CHECK_WAIT_S)
-    except TimeoutError:
+async def _checked(ip_key: str, password: str, slow: bool) -> bool | None:
+    """True/False for the password; None when this IP already has a check going."""
+    if ip_key in _checking:
         return None
+    _checking.add(ip_key)
     try:
         if slow:
             await asyncio.sleep(GLOBAL_DELAY_S)
-        return await asyncio.to_thread(_verify, password)
+        return await asyncio.get_running_loop().run_in_executor(_pool, _verify, password)
     finally:
-        _checks.release()
+        _checking.discard(ip_key)
+
+
 _hasher = PasswordHasher()  # Argon2id, the library's (OWASP-level) defaults
 
 router = APIRouter(prefix="/api/admin")
@@ -181,10 +174,9 @@ async def login(request: Request, body: Login):
     attempt, everyone = _reserve(ip_key)
     if attempt is None:
         return JSONResponse({"code": "too-many"}, status_code=429)
-    ok = await _checked(body.password, slow=everyone >= settings.admin_login_tries * 10)
-    if ok is None:
-        _forget(attempt)  # not checked: doesn't count
-        return JSONResponse({"code": "busy"}, status_code=429)
+    ok = await _checked(ip_key, body.password, slow=everyone >= settings.admin_login_tries * 10)
+    if ok is None:  # this IP already has a check going: refused, and the try counts
+        return JSONResponse({"code": "too-many"}, status_code=429)
     if not ok:
         return JSONResponse({"code": "wrong"}, status_code=401)
     _forget(attempt)
