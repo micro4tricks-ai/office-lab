@@ -409,5 +409,17 @@
 	"api.col.tool": "Tool",
 	"api.col.in": "Accepts",
 	"api.col.options": "Options",
-	"api.browser": "Browser tools run on the visitor's device and have no API: there is nothing to send to a server."
+	"api.browser": "Browser tools run on the visitor's device and have no API: there is nothing to send to a server.",
+	"admin.title": "Admin dashboard",
+	"admin.login": "Admin sign-in",
+	"admin.password": "Password",
+	"admin.signIn": "Sign in",
+	"admin.logout": "Sign out",
+	"admin.welcome": "Welcome to the admin dashboard.",
+	"admin.noServer": "The admin dashboard is part of the server version only; it does not run on GitHub Pages.",
+	"admin.err.wrong": "Wrong password.",
+	"admin.err.too-many": "Too many wrong attempts. Wait 15 minutes and try again.",
+	"admin.err.not-found": "The dashboard is not switched on on this server (ADMIN_PASSWORD_HASH is not set).",
+	"admin.err.offline": "Couldn't reach the server.",
+	"admin.err.unknown": "Something unexpected went wrong."
 }

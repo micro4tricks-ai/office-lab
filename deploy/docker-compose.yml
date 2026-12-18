@@ -44,6 +44,11 @@ services:
       API_KEYS: ${API_KEYS:-}
       KEY_RATE_LIMIT: ${KEY_RATE_LIMIT:-120/minute}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
+      # Admin dashboard (/admin): the password's Argon2id hash (python -m app.admin hash).
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      ADMIN_SESSION_HOURS: ${ADMIN_SESSION_HOURS:-12}
+      ADMIN_LOGIN_TRIES: ${ADMIN_LOGIN_TRIES:-5}
+      COOKIE_SECURE: ${COOKIE_SECURE:-1}
       GOTENBERG_URL: http://gotenberg:3000
     volumes:
       # Settings changed at run time and anonymous counters — never a file (safe to back up).

@@ -166,7 +166,7 @@ Tick each item when it is done and committed.
 - [x] A2. Limits
 - [x] A3. Job queue
 - [x] A4. Wording and privacy page
-- [ ] B1. Login
+- [x] B1. Login
 - [ ] B2. Tools manager
 - [ ] B3. Site settings
 - [ ] B4. Statistics

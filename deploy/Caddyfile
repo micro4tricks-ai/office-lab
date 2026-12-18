@@ -57,6 +57,22 @@
 		}
 	}
 
+	# Admin dashboard: the login page is public; every other /admin page is served only when the
+	# API says this browser has an admin session (otherwise it redirects to the login page).
+	handle /admin/login* {
+		root * /srv
+		header Cache-Control "no-store"
+		file_server
+	}
+	handle /admin* {
+		forward_auth api:8000 {
+			uri /api/admin/check
+		}
+		root * /srv
+		header Cache-Control "no-store"
+		file_server
+	}
+
 	handle {
 		root * /srv
 		@immutable path /_app/immutable/*

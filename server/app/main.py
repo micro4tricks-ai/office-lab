@@ -19,7 +19,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.background import BackgroundTask
 
-from . import gotenberg, limits, store, tools  # noqa: F401  (tools: registers every server tool)
+from . import admin, gotenberg, limits, store, tools  # noqa: F401  (tools: registers every server tool)
 from .config import settings
 from .errors import ToolError
 from .jobqueue import queue
@@ -71,6 +71,7 @@ def rate_for(key: str) -> str:
 limiter = Limiter(key_func=rate_key)
 app = FastAPI(title="Office Lab API", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.state.limiter = limiter
+app.include_router(admin.router)
 if settings.cors_origins:
     app.add_middleware(
         CORSMiddleware,

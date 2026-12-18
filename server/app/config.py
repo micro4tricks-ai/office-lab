@@ -58,5 +58,14 @@ class Settings:
     # Other sites allowed to call the API (e.g. the GitHub Pages copy); empty = same origin only.
     cors_origins: list[str] = field(default_factory=lambda: _list("CORS_ORIGINS"))
 
+    # --- Admin dashboard (/admin) ---
+    # Argon2id hash of the one admin password (python -m app.admin hash). Empty = no dashboard.
+    admin_password_hash: str = field(default_factory=lambda: os.environ.get("ADMIN_PASSWORD_HASH", "").strip())
+    admin_session_h: int = field(default_factory=lambda: _int("ADMIN_SESSION_HOURS", 12))
+    # Failed logins allowed per IP address in 15 minutes (and 10x that from everyone together).
+    admin_login_tries: int = field(default_factory=lambda: _int("ADMIN_LOGIN_TRIES", 5))
+    # The session cookie is HTTPS-only. COOKIE_SECURE=0 only for plain http://localhost tests.
+    cookie_secure: bool = field(default_factory=lambda: os.environ.get("COOKIE_SECURE", "1").strip() != "0")
+
 
 settings = Settings()
