@@ -16,6 +16,7 @@ import ipaddress
 import secrets
 import sys
 import time
+from dataclasses import asdict
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -24,14 +25,16 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from slowapi.util import get_remote_address
 
-from . import siteconfig, store
+from . import limits, siteconfig, store
 from .config import settings
+from .jobqueue import queue
 
 COOKIE = "olab_admin"
 WINDOW_S = 15 * 60
-# Many wrong passwords from everywhere together only slow every attempt down: a hard refusal
-# would let anyone lock the owner out of their own dashboard.
-GLOBAL_DELAY_S = 2.0
+# Many wrong passwords from everywhere together: attempts are then checked one at a time with
+# this pause (about one guess a second in all). A hard refusal would let anyone lock the owner out.
+GLOBAL_DELAY_S = 1.0
+_one_at_a_time = asyncio.Lock()
 _hasher = PasswordHasher()  # Argon2id, the library's (OWASP-level) defaults
 
 router = APIRouter(prefix="/api/admin")
@@ -99,9 +102,14 @@ def _login_key(ip: str) -> str:
     return store.ip_key(ip)
 
 
-def _record_failure(ip_key: str) -> None:
+def _record_failure(ip_key: str) -> int:
     with store.connect() as con:
-        con.execute("INSERT INTO logins (ip, at) VALUES (?, ?)", (ip_key, time.time()))
+        return con.execute("INSERT INTO logins (ip, at) VALUES (?, ?)", (ip_key, time.time())).lastrowid
+
+
+def _forget(row: int) -> None:
+    with store.connect() as con:
+        con.execute("DELETE FROM logins WHERE rowid = ?", (row,))
 
 
 def guard(request: Request) -> JSONResponse | None:
@@ -115,6 +123,13 @@ def guard(request: Request) -> JSONResponse | None:
     return None
 
 
+def _verify(password: str) -> bool:
+    try:
+        return _hasher.verify(settings.admin_password_hash, password)
+    except (VerificationError, InvalidHashError):
+        return False
+
+
 class Login(BaseModel):
     password: str = Field(min_length=1, max_length=256)
 
@@ -126,16 +141,21 @@ async def login(request: Request, body: Login):
     if not same_site(request):
         return JSONResponse({"code": "origin"}, status_code=403)
     ip_key = _login_key(get_remote_address(request))
+    # Counted before checking, so requests sent all at once can't slip past the limit together;
+    # a right password takes its attempt back.
+    attempt = _record_failure(ip_key)
     mine, everyone = _failed_recently(ip_key)
-    if mine >= settings.admin_login_tries:
+    if mine > settings.admin_login_tries:
         return JSONResponse({"code": "too-many"}, status_code=429)
-    if everyone >= settings.admin_login_tries * 10:
-        await asyncio.sleep(GLOBAL_DELAY_S)
-    try:
-        _hasher.verify(settings.admin_password_hash, body.password)
-    except (VerificationError, InvalidHashError):
-        _record_failure(ip_key)
+    if everyone > settings.admin_login_tries * 10:
+        async with _one_at_a_time:
+            await asyncio.sleep(GLOBAL_DELAY_S)
+            ok = _verify(body.password)
+    else:
+        ok = _verify(body.password)
+    if not ok:
         return JSONResponse({"code": "wrong"}, status_code=401)
+    _forget(attempt)
     res = JSONResponse({"ok": True})
     res.set_cookie(COOKIE, new_session(), max_age=settings.admin_session_h * 3600, path="/", httponly=True,
                    secure=settings.cookie_secure, samesite="strict")
@@ -191,6 +211,35 @@ async def delete_site_config(request: Request):
         return no
     siteconfig.reset()
     return {"ok": True}
+
+
+# --- B3: limits and the auto-delete minutes (the banner and CTA live in the site config) ---
+
+
+@router.get("/settings")
+async def get_settings(request: Request):
+    if (no := guard(request)) is not None:
+        return no
+    return {
+        "limits": asdict(limits.get()),
+        "defaults": asdict(limits.defaults()),
+        "bounds": {k: {"min": lo, "max": hi} for k, (lo, hi) in limits.bounds().items()},
+    }
+
+
+@router.put("/settings")
+async def put_settings(request: Request):
+    if (no := guard(request)) is not None:
+        return no
+    try:
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise ValueError("body")
+        new = limits.save(body)
+    except ValueError as e:
+        return JSONResponse({"code": "bad-value", "field": str(e)}, status_code=422)
+    await queue.wake()  # waiting jobs see new concurrency limits at once
+    return {"limits": asdict(new)}
 
 
 def make_hash(password: str) -> str:

@@ -81,6 +81,22 @@ def test_many_failures_from_elsewhere_slow_down_but_never_lock_the_owner_out(c, 
     assert login(c).status_code == 200  # the right password still works
 
 
+def test_requests_sent_all_at_once_cannot_pass_the_limit_together(c, monkeypatch):
+    """Each attempt is counted before the password is checked."""
+    import concurrent.futures
+
+    monkeypatch.setattr(settings, "admin_login_tries", 3)
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        codes = list(pool.map(lambda _: login(c, "nope").status_code, range(8)))
+    assert codes.count(401) <= 3 and codes.count(429) >= 5
+
+
+def test_a_right_password_does_not_use_up_an_attempt(c, monkeypatch):
+    monkeypatch.setattr(settings, "admin_login_tries", 2)
+    assert [login(c).status_code for _ in range(4)] == [200, 200, 200, 200]
+    assert [login(c, "nope").status_code for _ in range(3)] == [401, 401, 429]
+
+
 def test_ipv6_addresses_count_per_64(c):
     from app import admin as adm
 
@@ -180,3 +196,29 @@ def test_bad_site_configs_are_refused(c, change):
     signed_in(c)
     assert c.put("/api/admin/site-config", json=cfg, headers=SITE).status_code == 422
     assert c.get("/api/site-config").json() == {"config": None}
+
+
+# --- B3: site settings (limits, auto-delete minutes) -----------------------------------------
+
+
+def test_settings_need_login(c):
+    assert c.get("/api/admin/settings").status_code == 401
+    assert c.put("/api/admin/settings", json={"daily_jobs": 5}, headers=SITE).status_code == 401
+
+
+def test_settings_change_the_limits_at_once(c):
+    signed_in(c)
+    s = c.get("/api/admin/settings").json()
+    assert s["limits"]["delete_after_min"] == settings.delete_after_min
+    assert s["bounds"]["max_mb"] == {"min": 1, "max": settings.max_mb}
+    r = c.put("/api/admin/settings", json={"delete_after_min": 5, "daily_jobs": 7, "max_files": 3}, headers=SITE)
+    assert r.status_code == 200
+    caps = c.get("/api/capabilities").json()
+    assert (caps["deleteAfterMin"], caps["dailyJobs"], caps["maxFiles"]) == (5, 7, 3)
+
+
+@pytest.mark.parametrize("body", [{"max_mb": 10_000}, {"delete_after_min": 0}, {"nope": 1}, {"daily_jobs": "9"}, [1]])
+def test_bad_settings_are_refused(c, body):
+    signed_in(c)
+    assert c.put("/api/admin/settings", json=body, headers=SITE).status_code == 422
+    assert c.get("/api/admin/settings").json()["limits"] == c.get("/api/admin/settings").json()["defaults"]
