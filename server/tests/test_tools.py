@@ -147,6 +147,13 @@ def test_pdf_to_excel_long_text_stays_out_of_the_next_column(client):
     assert sheet_to_pdf_to_rows(client, rows, (26, 12, 12), True) == rows
 
 
+def test_pdf_to_excel_lam_alef_is_not_swapped(client):
+    """"سلام" must not come back as "سالم", which is another name, nor the other way round."""
+    rows = [["الاسم", "الصنف"], ["سلام", "ثلاجة"], ["سالم", "الإجمالي"], ["علاء", "الأسلاك"], ["خالد", "الآلات"],
+            ["خلال", "الخلاصة"], ["هلال", "لآلئ"], ["جلالة", "حلالا"], ["صلاح الدين", "لا يوجد"]]  # fmt: skip
+    assert sheet_to_pdf_to_rows(client, rows, (20, 20), True) == rows
+
+
 def test_pdf_to_excel_keeps_tight_columns_apart(client):
     """Columns almost touching look like one text; they must not be joined."""
     numbers = [["Year", "Sales", "Cost"], [2021, 123456, 987654], [2022, 223456, 887654], [2023, 1500, 2750]]

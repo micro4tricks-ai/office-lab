@@ -25,8 +25,47 @@ def value(text: str | None):
     return t
 
 
-# Lam-alef ligatures with a hamza come out of many PDFs as "اإل" (alef, hamza-alef, lam) instead of "الإ".
+# A fallback for what read_words() can't tell: lam-alef with a hamza comes out of some PDFs as "اإل" (alef, hamza-alef, lam) instead of "الإ".
 LIGATURE = re.compile(r"ا([إأآ])ل")
+
+
+def read_words(page) -> list:
+    """The page's words, with lam-alef the right way round.
+
+    PDFs draw "لا" as one glyph, and MuPDF often returns its two letters swapped: "سلام" reads as
+    "سالم", a real name, so spelling can't tell them apart. Width can: the glyph's width all goes to
+    the lam, so a swapped alef is an alef of no width before its lam."""
+    tp = page.get_textpage(flags=pymupdf.TEXTFLAGS_WORDS)
+    lines = {}
+    for block in tp.extractRAWDICT()["blocks"]:
+        for n, line in enumerate(block.get("lines", ())):
+            lines[block["number"], n] = [
+                (c["c"], c["bbox"][2] - c["bbox"][0]) for span in line["spans"] for c in span["chars"] if not c["c"].isspace()
+            ]
+
+    def narrow_alef(chars, i):
+        return chars[i][0] in "اأإآ" and chars[i][1] < 0.1
+
+    # In a PDF that gives the right order, every such alef comes after its lam instead.
+    swapped = any(
+        narrow_alef(chars, i) and (i == 0 or chars[i - 1][0] != "ل") for chars in lines.values() for i in range(len(chars))
+    )
+    words = page.get_text("words", textpage=tp)
+    if not swapped:
+        return words
+    fixed, used = [], {}
+    for w in words:
+        chars, at = lines.get((w[5], w[6]), []), used.get((w[5], w[6]), 0)
+        part = chars[at : at + len(w[4])]
+        used[w[5], w[6]] = at + len(w[4])
+        if "".join(c for c, _ in part) == w[4]:
+            text = [c for c, _ in part]
+            for i in range(len(part) - 1):
+                if narrow_alef(part, i) and part[i + 1][0] == "ل":
+                    text[i], text[i + 1] = text[i + 1], text[i]
+            w = (*w[:4], "".join(text), *w[5:])
+        fixed.append(w)
+    return fixed
 
 
 ALIGNED = 2  # points: cells of one column line up to within this
@@ -148,7 +187,7 @@ def main(src: str, dst: str) -> int:
     wb.remove(wb.active)
     with pymupdf.open(src) as doc:
         for pno, page in enumerate(doc, start=1):
-            words = page.get_text("words")
+            words = read_words(page)
             # Ruled tables first; tables without lines (e.g. printed from Excel) by text alignment.
             ruled = page.find_tables().tables
             tables = ruled or page.find_tables(strategy="text").tables
