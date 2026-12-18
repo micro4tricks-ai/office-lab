@@ -19,12 +19,14 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 from starlette.background import BackgroundTask
 
-from . import gotenberg, tools  # noqa: F401  (tools: registers every server tool)
+from . import gotenberg, limits, store, tools  # noqa: F401  (tools: registers every server tool)
 from .config import settings
 from .errors import ToolError
+from .jobqueue import queue
 from .keys import key_name
-from .jobs import check_zip, new_job_dir, remove, save_upload, sweeper
+from .jobs import check_zip, finished, new_job_dir, remove, save_upload, sweep, sweeper
 from .registry import TOOLS, Job
+from .tools.office import check_url
 
 for _ext, _type in {".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     ".epub": "application/epub+zip", ".azw3": "application/vnd.amazon.ebook",
@@ -37,14 +39,17 @@ log = logging.getLogger("office-lab")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
 ASSET_TYPES = {"woff2", "woff", "ttf", "otf", "css", "js", "png", "jpg", "jpeg", "gif", "svg", "webp"}
-MAX_ASSETS = 40
 # Room for the multipart envelope and html-to-pdf's fonts on top of MAX_MB.
 BODY_SLACK = 20 * 1024 * 1024
+# Extra time past a job's timeout before it is stopped from here (the tools stop their own programs).
+TIMEOUT_GRACE_S = 30
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.slots = asyncio.Semaphore(settings.concurrency)
+    limits.reset()
+    queue.reset()
+    sweep(everything=True)  # files from before a restart can't be downloaded any more
     task = asyncio.create_task(sweeper())
     yield
     task.cancel()
@@ -95,7 +100,7 @@ async def rate_limited(_: Request, __: RateLimitExceeded):
 async def body_limit(request: Request, call_next):
     """Refuses oversized uploads before reading them (Caddy also caps the body)."""
     length = request.headers.get("content-length")
-    if length and length.isdigit() and int(length) > settings.max_bytes + BODY_SLACK:
+    if length and length.isdigit() and int(length) > limits.get().max_bytes + BODY_SLACK:
         return error("too-big")
     return await call_next(request)
 
@@ -116,7 +121,9 @@ async def available() -> list[str]:
 
 @app.get("/api/capabilities")
 async def capabilities():
-    return {"tools": await available(), "maxMB": settings.max_mb}
+    lim = limits.get()
+    return {"tools": await available(), "maxMB": lim.max_mb, "maxFiles": lim.max_files,
+            "dailyJobs": lim.daily_jobs, "deleteAfterMin": lim.delete_after_min}
 
 
 def ext_of(name: str) -> str:
@@ -140,10 +147,11 @@ async def convert(
     url: Annotated[str | None, Form()] = None,
     options: Annotated[str, Form()] = "{}",
 ):
-    key_name(request)  # a wrong key is refused, not quietly treated as anonymous
+    keyed = key_name(request) is not None  # a wrong key is refused, not quietly treated as anonymous
     tool = TOOLS.get(tool_id)
     if tool is None:
         raise ToolError("not-found")
+    lim = limits.get()
     try:
         raw = json.loads(options)
         if not isinstance(raw, dict):
@@ -160,48 +168,24 @@ async def convert(
             raise ToolError("wrong-type")
     elif not url:
         raise ToolError("nothing")
+    else:
+        check_url(url)  # refuse internal addresses at once, not after waiting in the queue
     if assets and not tool.assets:
         raise ToolError("bad-options")
-    if assets and len(assets) > MAX_ASSETS:
-        raise ToolError("too-big")
+    if (1 if file is not None else 0) + len(assets or []) > lim.max_files:
+        raise ToolError("too-many-files")
+    # Programs with an API key have their own limits; visitors get a number of jobs per day.
+    counted = not keyed
+    if counted and not store.count_job(get_remote_address(request), lim.daily_jobs):
+        raise ToolError("daily-limit")
 
-    slots: asyncio.Semaphore = request.app.state.slots
     try:
-        await asyncio.wait_for(slots.acquire(), settings.queue_wait_s)
-    except asyncio.TimeoutError:
-        raise ToolError("busy") from None
-
-    started = time.monotonic()
-    job_dir = new_job_dir()
-    status, size = "error", 0
-    try:
-        job = Job(dir=job_dir, src=None, ext="", options=opts, url=url, timeout=tool.timeout)
-        if file is not None and tool.accepts:
-            job.ext = ext
-            job.stem = safe_stem(file.filename)
-            job.src = job_dir / f"input.{ext}"  # never the user's name on disk
-            size = await save_upload(file, job.src)
-            check_zip(job.src)
-        if assets:
-            (job_dir / "assets").mkdir()
-            budget = settings.max_bytes - size
-            for a in assets:
-                name = Path((a.filename or "").replace("\\", "/")).name
-                if ext_of(name) not in ASSET_TYPES or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", name) or name == "index.html":
-                    raise ToolError("bad-options", "asset name")
-                dest = job_dir / "assets" / name
-                budget -= await save_upload(a, dest, budget)
-                job.assets.append(dest)
-
-        out = await tool.run(job)
-        status = "ok"
-    except BaseException:
-        remove(job_dir)
-        raise
+        async with queue.slot(tool.heavy):
+            counted = False  # it runs: it counts, whatever the result
+            out, job = await _run(tool, file if tool.accepts else None, ext if tool.accepts else "", assets, url, opts, lim)
     finally:
-        slots.release()
-        # Never the file name or contents: only what's needed to watch the service.
-        log.info("convert %s %s %.1fs in=%d", tool_id, status, time.monotonic() - started, size if status == "ok" else -1)
+        if counted:  # turned away before running ("busy"): give the job back
+            store.uncount_job(get_remote_address(request))
 
     headers = {"X-Office-Lab-Note": job.note} if job.note else {}
     return FileResponse(
@@ -209,5 +193,53 @@ async def convert(
         media_type=mimetypes.guess_type(out.name)[0] or "application/octet-stream",
         filename=f"{job.stem}{out.suffix}",
         headers=headers,
-        background=BackgroundTask(remove, job_dir),
+        # Sent: delete now. (If the visitor never collects it, finished()'s timer and the sweeper do.)
+        background=BackgroundTask(remove, job.dir),
     )
+
+
+async def _run(tool, file: UploadFile | None, ext: str, assets, url, opts, lim) -> tuple[Path, Job]:
+    started = time.monotonic()
+    job_dir = new_job_dir()
+    status, size = "error", 0
+    timeout = min(tool.timeout, lim.job_timeout_s)
+    try:
+        job = Job(dir=job_dir, src=None, ext="", options=opts, url=url, timeout=timeout)
+        if file is not None:
+            job.ext = ext
+            job.stem = safe_stem(file.filename)
+            job.src = job_dir / f"input.{ext}"  # never the user's name on disk
+            size = await save_upload(file, job.src, lim.max_bytes)
+            check_zip(job.src)
+        if assets:
+            (job_dir / "assets").mkdir()
+            budget = lim.max_bytes - size
+            for a in assets:
+                name = Path((a.filename or "").replace("\\", "/")).name
+                if ext_of(name) not in ASSET_TYPES or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", name) or name == "index.html":
+                    raise ToolError("bad-options", "asset name")
+                dest = job_dir / "assets" / name
+                budget -= await save_upload(a, dest, budget)
+                job.assets.append(dest)
+        try:
+            # The tools stop their programs at job.timeout; this catches anything that doesn't.
+            out = await asyncio.wait_for(tool.run(job), timeout + TIMEOUT_GRACE_S)
+        except TimeoutError:
+            raise ToolError("timeout") from None
+        status = "ok"
+    except ToolError:
+        remove(job_dir)
+        raise
+    except Exception as e:
+        remove(job_dir)
+        # Only the kind of error: a message could quote the file.
+        log.warning("convert %s failed: %s", tool.id, type(e).__name__)
+        raise ToolError("unknown") from None
+    except BaseException:
+        remove(job_dir)
+        raise
+    finally:
+        # Never the file name or contents: only what's needed to watch the service.
+        log.info("convert %s %s %.1fs in=%d", tool.id, status, time.monotonic() - started, size if status == "ok" else -1)
+    finished(job_dir)
+    return out, job

@@ -10,6 +10,14 @@ export function t(lang: Lang, key: Key, vars: Record<string, string | number> = 
 	return dict[lang][key].replace(/\{(\w+)\}/g, (_, v) => String(vars[v] ?? ''));
 }
 
+/** "10 minutes" / «10 دقائق», with Arabic's number agreement (دقيقة، دقيقتين، 3–10 دقائق، 11+ دقيقة). */
+export function minutes(lang: Lang, n: number) {
+	if (lang === 'en') return n === 1 ? '1 minute' : `${n} minutes`;
+	if (n === 1) return 'دقيقة واحدة';
+	if (n === 2) return 'دقيقتين';
+	return n >= 3 && n <= 10 ? `${n} دقائق` : `${n} دقيقة`;
+}
+
 export const isLang = (s: string | undefined): s is Lang => s === 'ar' || s === 'en';
 
 /** Byte count → "12.3 KB" with the language's digits. */

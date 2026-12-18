@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import Icon from '../components/Icon.svelte';
-	import { serverCapabilities } from '../config';
+	import { errorVars, serverCapabilities } from '../config';
 	import { downloadFile } from '../download';
 	import { t } from '../i18n';
 	import { fontFaces } from '../markdown/document';
@@ -110,7 +110,7 @@
 			const [pdf] = await sendToServer('html-to-pdf', { file: index, assets }, { background: true });
 			downloadFile({ ...pdf, name: fileName() });
 		} catch (e) {
-			error = t(lang, `err.${e instanceof ConvertError ? e.code : 'unknown'}`, { mb: 100 });
+			error = t(lang, `err.${e instanceof ConvertError ? e.code : 'unknown'}`, errorVars());
 		} finally {
 			busy = false;
 		}

@@ -2,7 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import Icon from '../components/Icon.svelte';
 	import ProgressBar from '../components/ProgressBar.svelte';
-	import { serverCapabilities } from '../config';
+	import { errorVars, serverCapabilities } from '../config';
 	import { downloadFile } from '../download';
 	import { t } from '../i18n';
 	import { ConvertError, type FileData, type Lang } from '../registry/types';
@@ -56,7 +56,7 @@
 	const fail = (e: unknown) => {
 		const code = e instanceof ConvertError ? e.code : 'unknown';
 		if (code === 'unknown') console.error('[office-lab] translate:', e);
-		error = t(lang, `err.${code}`, { mb: 100 });
+		error = t(lang, `err.${code}`, errorVars());
 	};
 
 	async function engineOrError() {

@@ -10,14 +10,49 @@ export const API_URL = RAW === 'self' ? '' : RAW.replace(/\/+$/, '');
 
 export const REPO_URL = 'https://github.com/micro4tricks-ai/office-lab';
 
-let caps: Promise<Set<string>> | null = null;
+/** Minutes after which the server deletes a job's files at the latest, when it can't be asked. */
+export const DELETE_AFTER_MIN = 10;
+
+export type ServerInfo = {
+	/** Tool ids the server can run (empty without a server). */
+	tools: Set<string>;
+	maxMB: number;
+	maxFiles: number;
+	/** Conversions per visitor per day; 0 = no limit. */
+	dailyJobs: number;
+	deleteAfterMin: number;
+};
+
+let info: Promise<ServerInfo> | null = null;
+let known: ServerInfo | null = null;
+
+/** Numbers for server error messages ({mb}, {files}, {jobs}): the server's, once it has answered. */
+export function errorVars(): Record<string, number> {
+	const s = known ?? { maxMB: 100, maxFiles: 40, dailyJobs: 100 };
+	return { mb: s.maxMB, files: s.maxFiles, jobs: s.dailyJobs };
+}
+
+/** What the server can do and its limits (from /api/capabilities); defaults when there is none. */
+export function serverInfo(): Promise<ServerInfo> {
+	const none = (): ServerInfo => ({ tools: new Set(), maxMB: 100, maxFiles: 40, dailyJobs: 0, deleteAfterMin: DELETE_AFTER_MIN });
+	if (!HAS_SERVER) return Promise.resolve(none());
+	info ??= fetch(`${API_URL}/api/capabilities`)
+		.then((r) => (r.ok ? r.json() : {}))
+		.then((j: Partial<Omit<ServerInfo, 'tools'>> & { tools?: string[] }) => {
+			const d = none();
+			const num = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : fallback);
+			return {
+				tools: new Set(j.tools ?? []),
+				maxMB: num(j.maxMB, d.maxMB),
+				maxFiles: num(j.maxFiles, d.maxFiles),
+				dailyJobs: num(j.dailyJobs, d.dailyJobs),
+				deleteAfterMin: num(j.deleteAfterMin, d.deleteAfterMin) || d.deleteAfterMin
+			};
+		})
+		.then((s) => (known = s))
+		.catch(none);
+	return info;
+}
 
 /** Tool ids the server says it can run; empty set when there is no server. */
-export function serverCapabilities(): Promise<Set<string>> {
-	if (!HAS_SERVER) return Promise.resolve(new Set());
-	caps ??= fetch(`${API_URL}/api/capabilities`)
-		.then((r) => (r.ok ? r.json() : { tools: [] }))
-		.then((j: { tools?: string[] }) => new Set(j.tools ?? []))
-		.catch(() => new Set<string>());
-	return caps;
-}
+export const serverCapabilities = (): Promise<Set<string>> => serverInfo().then((i) => i.tools);

@@ -5,8 +5,8 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import { absolute, BASE as base } from '#lib/seo.ts';
 	import ToolRunner from '#lib/components/ToolRunner.svelte';
-	import { serverCapabilities } from '#lib/config.ts';
-	import { t } from '#lib/i18n/index.ts';
+	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
+	import { minutes, t } from '#lib/i18n/index.ts';
 	import { toolById } from '#lib/registry/tools.ts';
 	import { widgets } from '#lib/widgets/index.ts';
 	import type { PageProps } from './$types';
@@ -17,8 +17,11 @@
 	const text = $derived(tool.i18n[lang]);
 
 	let serverOk = $state(false);
+	let deleteMin = $state(DELETE_AFTER_MIN);
 	onMount(async () => {
-		serverOk = (await serverCapabilities()).has(tool.id);
+		const s = await serverInfo();
+		serverOk = s.tools.has(tool.id);
+		deleteMin = s.deleteAfterMin;
 	});
 	const usable = $derived(tool.runtime === 'browser' || serverOk);
 </script>
@@ -68,6 +71,8 @@
 		<p class="desc">{text.desc}</p>
 		{#if tool.runtime === 'browser'}
 			<p class="badge"><Icon name="shield" size={16} />{t(lang, 'tool.privacy')}</p>
+		{:else if usable}
+			<p class="badge"><Icon name="server" size={16} />{t(lang, 'tool.serverDelete', { min: minutes(lang, deleteMin) })}</p>
 		{/if}
 	</header>
 

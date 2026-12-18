@@ -74,6 +74,8 @@ class ServerTool:
     params: Mapping[str, Any] = field(default_factory=dict)  # fixed options (one runner, several tools)
     timeout: int = 120
     assets: bool = False  # accepts extra files next to the main one
+    # Heavy jobs (OCR, FFmpeg, LibreOffice, calibre, Ghostscript...) share fewer queue slots.
+    heavy: bool = True
 
     def parse_options(self, raw: Mapping[str, Any]) -> dict[str, Any]:
         opts = {k: o.parse(raw.get(k)) for k, o in self.options.items()}

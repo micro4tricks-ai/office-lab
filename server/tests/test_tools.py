@@ -28,6 +28,7 @@ def client():
     if not shutil.which("pandoc"):
         pytest.skip("converters not installed (run inside the API container)")
     settings.rate_limit = "10000/minute"
+    settings.daily_jobs = 0  # every tool test comes from the same address
     with TestClient(main.app) as c:
         yield c
 

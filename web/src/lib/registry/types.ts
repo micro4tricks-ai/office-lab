@@ -34,7 +34,10 @@ export type ErrorCode =
 	| 'options'
 	| 'busy'
 	| 'timeout'
-	| 'offline';
+	| 'offline'
+	// Server limits (the numbers come from /api/capabilities):
+	| 'too-many-files'
+	| 'daily-limit';
 
 export class ConvertError extends Error {
 	constructor(

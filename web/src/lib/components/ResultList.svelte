@@ -28,12 +28,15 @@
 		lang,
 		items,
 		maxMB,
+		vars = {},
 		onremove,
 		onmove
 	}: {
 		lang: Lang;
 		items: Item[];
 		maxMB: number;
+		/** More numbers for error messages ({files}, {jobs}: the server's limits). */
+		vars?: Record<string, number>;
 		onremove?: (id: number) => void;
 		/** Reorder (combine tools): -1 up, +1 down. */
 		onmove?: (id: number, by: -1 | 1) => void;
@@ -91,7 +94,7 @@
 								<span class="note">· {t(lang, `note.${o.note!}`)}</span>
 							{/each}
 						{:else if item.status === 'error'}
-							<span role="alert">{t(lang, `err.${item.error ?? 'unknown'}`, { mb: maxMB })}</span>
+							<span role="alert">{t(lang, `err.${item.error ?? 'unknown'}`, { mb: maxMB, ...vars })}</span>
 						{:else if item.status === 'waiting'}
 							{formatSize(lang, item.file.size)} · {t(lang, 'result.waiting')}
 						{:else}

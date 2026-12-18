@@ -10,6 +10,8 @@ STATUS = {
     "bad-options": 422,
     "not-found": 404,
     "bad-key": 401,
+    "too-many-files": 413,
+    "daily-limit": 429,
     "busy": 503,
     "timeout": 504,
     "unknown": 500,

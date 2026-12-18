@@ -7,6 +7,7 @@
 	import { ConvertError } from '../registry/types';
 	import { prepare } from '../workers/prepare';
 	import { acceptOf, createRunner, validate } from '../workers/runner.svelte';
+	import { serverInfo } from '../config';
 	import DropZone from './DropZone.svelte';
 	import OptionsForm from './OptionsForm.svelte';
 	import PdfOrganizer from './PdfOrganizer.svelte';
@@ -35,6 +36,18 @@
 	const shown = (o: OptionSpec) => !o.when || o.when.in.includes(options[o.when.id] as string);
 	const visible = $derived((tool.options ?? []).filter(shown));
 
+	// Server tools: the limits are the server's own (they can change without a rebuild).
+	let maxMB = $state(untrack(() => tool.maxMB));
+	let limitVars = $state<Record<string, number>>({});
+	onMount(async () => {
+		if (tool.runtime !== 'server') return;
+		const s = await serverInfo();
+		if (s.tools.has(tool.id)) {
+			maxMB = s.maxMB;
+			limitVars = { files: s.maxFiles, jobs: s.dailyJobs };
+		}
+	});
+
 	// Files sent here from the Share menu (or another page).
 	onMount(() => {
 		const shared = takeHandoff();
@@ -44,7 +57,7 @@
 	function add(files: File[]) {
 		if (!tool.batch) items = [];
 		for (const file of tool.batch ? files : files.slice(0, 1)) {
-			const err = validate(tool, file);
+			const err = validate(tool, file, maxMB);
 			items.push({
 				id: ++seq,
 				file,
@@ -150,7 +163,7 @@
 			{lang}
 			accept={acceptOf(tool)}
 			{formats}
-			maxMB={tool.maxMB}
+			{maxMB}
 			multiple={tool.batch}
 			onfiles={add}
 		/>
@@ -188,7 +201,8 @@
 		<ResultList
 			{lang}
 			{items}
-			maxMB={tool.maxMB}
+			{maxMB}
+			vars={limitVars}
 			onremove={busy ? undefined : (id) => (items = items.filter((i) => i.id !== id))}
 			onmove={tool.combine && !busy ? move : undefined}
 		/>

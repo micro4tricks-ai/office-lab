@@ -32,19 +32,29 @@ services:
     build: ../server
     environment:
       MAX_MB: ${MAX_MB:-100}
-      RETENTION_MIN: ${RETENTION_MIN:-60}
+      MAX_FILES: ${MAX_FILES:-40}
+      DAILY_JOBS: ${DAILY_JOBS:-100}
+      CONCURRENCY: ${CONCURRENCY:-2}
+      HEAVY_CONCURRENCY: ${HEAVY_CONCURRENCY:-1}
+      QUEUE_WAIT_S: ${QUEUE_WAIT_S:-300}
+      JOB_TIMEOUT_S: ${JOB_TIMEOUT_S:-900}
+      DELETE_AFTER_MIN: ${DELETE_AFTER_MIN:-10}
+      TZ_OFFSET_HOURS: ${TZ_OFFSET_HOURS:-3}
       RATE_LIMIT: ${RATE_LIMIT:-30/minute}
       API_KEYS: ${API_KEYS:-}
       KEY_RATE_LIMIT: ${KEY_RATE_LIMIT:-120/minute}
-      CONCURRENCY: ${CONCURRENCY:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
       GOTENBERG_URL: http://gotenberg:3000
     volumes:
-      - jobs:/work
+      # Settings changed at run time and anonymous counters — never a file (safe to back up).
+      - data:/data
     tmpfs:
+      # Uploaded and converted files live only in memory: never on disk, never in a backup.
+      - /work:size=${JOBS_TMPFS:-1g},uid=10001,gid=10001,mode=0700
       - /tmp:size=64m
     # Caps so a busy day can't starve other programs on the same server (deploy/HOSTINGER.md §9).
-    mem_limit: ${API_MEM:-2g}
+    # The /work tmpfs counts towards this cap, so keep API_MEM about JOBS_TMPFS + 2g.
+    mem_limit: ${API_MEM:-3g}
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -58,7 +68,7 @@ services:
   # answers "not available" (the free translation runs in the browser).
   translate:
     build: ../server
-    command: ["uvicorn", "app.translate:app", "--host", "0.0.0.0", "--port", "8001", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    command: ["uvicorn", "app.translate:app", "--host", "0.0.0.0", "--port", "8001", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log"]
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/translate/status')"]
       interval: 30s
@@ -117,5 +127,5 @@ networks:
 volumes:
   caddy_data: {}
   caddy_config: {}
-  jobs: {}
+  data: {}
   kuma: {}

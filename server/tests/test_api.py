@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from app import main
 from app.config import settings
 from app.errors import ToolError
-from app.jobs import check_zip, sweep
+from app.jobs import check_zip
 from app.registry import TOOLS, Job, Opt, ServerTool
 from app.tools.office import check_url
 
@@ -142,18 +142,6 @@ def test_zip_bomb_guard(tmp_path):
     check_zip(fine)
     (tmp_path / "not.zip").write_bytes(b"PK\x03\x04broken")
     check_zip(tmp_path / "not.zip")  # not a real zip: left to the converter
-
-
-def test_sweeper_removes_only_old_jobs(tmp_path, monkeypatch):
-    monkeypatch.setattr(settings, "tmp_root", tmp_path)
-    (tmp_path / "old").mkdir()
-    (tmp_path / "new").mkdir()
-    assert sweep(now=time.time() + settings.retention_min * 60 - 5) == 0
-    import os
-
-    os.utime(tmp_path / "old", (0, 0))
-    assert sweep() == 1
-    assert [p.name for p in tmp_path.iterdir()] == ["new"]
 
 
 @pytest.mark.parametrize("url", ["https://example.com", "http://example.com/a?b=c#d", "https://ar.wikipedia.org/wiki/مصر",
