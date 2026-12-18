@@ -7,6 +7,7 @@ import re
 import sys
 
 import pymupdf
+from lam_alef import fix_lam_alef  # next to this script
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font
 
@@ -30,41 +31,24 @@ LIGATURE = re.compile(r"ا([إأآ])ل")
 
 
 def read_words(page) -> list:
-    """The page's words, with lam-alef the right way round.
-
-    PDFs draw "لا" as one glyph, and MuPDF often returns its two letters swapped: "سلام" reads as
-    "سالم", a real name, so spelling can't tell them apart. Width can: the glyph's width all goes to
-    the lam, so a swapped alef is an alef of no width before its lam."""
+    """The page's words, with lam-alef the right way round (see lam_alef.py)."""
     tp = page.get_textpage(flags=pymupdf.TEXTFLAGS_WORDS)
-    lines = {}
-    for block in tp.extractRAWDICT()["blocks"]:
-        for n, line in enumerate(block.get("lines", ())):
-            lines[block["number"], n] = [
-                (c["c"], c["bbox"][2] - c["bbox"][0]) for span in line["spans"] for c in span["chars"] if not c["c"].isspace()
-            ]
-
-    def narrow_alef(chars, i):
-        return chars[i][0] in "اأإآ" and chars[i][1] < 0.1
-
-    # In a PDF that gives the right order, every such alef comes after its lam instead.
-    swapped = any(
-        narrow_alef(chars, i) and (i == 0 or chars[i - 1][0] != "ل") for chars in lines.values() for i in range(len(chars))
-    )
     words = page.get_text("words", textpage=tp)
-    if not swapped:
+    raw = tp.extractRAWDICT()
+    if not fix_lam_alef(raw):
         return words
+    lines = {
+        (block["number"], n): "".join(c["c"] for span in line["spans"] for c in span["chars"] if not c["c"].isspace())
+        for block in raw["blocks"]
+        for n, line in enumerate(block.get("lines", ()))
+    }
     fixed, used = [], {}
     for w in words:
-        chars, at = lines.get((w[5], w[6]), []), used.get((w[5], w[6]), 0)
-        part = chars[at : at + len(w[4])]
-        used[w[5], w[6]] = at + len(w[4])
-        if "".join(c for c, _ in part) == w[4]:
-            text = [c for c, _ in part]
-            for i in range(len(part) - 1):
-                if narrow_alef(part, i) and part[i + 1][0] == "ل":
-                    text[i], text[i + 1] = text[i + 1], text[i]
-            w = (*w[:4], "".join(text), *w[5:])
-        fixed.append(w)
+        line, at = (w[5], w[6]), used.get((w[5], w[6]), 0)
+        text = lines.get(line, "")[at : at + len(w[4])]
+        used[line] = at + len(w[4])
+        same_letters = sorted(text) == sorted(w[4])  # otherwise the two readings went out of step
+        fixed.append((*w[:4], text, *w[5:]) if same_letters else w)
     return fixed
 
 
