@@ -170,7 +170,7 @@ Tick each item when it is done and committed.
 - [x] B2. Tools manager
 - [x] B3. Site settings
 - [x] B4. Statistics
-- [ ] B5. Server health
+- [x] B5. Server health
 - [ ] B6. Error log
 - [ ] B7. Dashboard UI
 - [ ] Acceptance criteria met and deployment guide provided

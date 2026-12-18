@@ -492,5 +492,17 @@
 	"admin.st.perTool": "By tool",
 	"admin.st.tool": "Tool",
 	"admin.st.searches": "Searches that found no tool",
-	"admin.st.noSearches": "None in this period."
+	"admin.st.noSearches": "None in this period.",
+	"admin.tab.health": "Server health",
+	"admin.h.refresh": "Refresh",
+	"admin.h.temp": "Temporary files now",
+	"admin.h.free": "{free} free of {total}",
+	"admin.h.waiting": "Waiting in the queue",
+	"admin.h.running": "Running now",
+	"admin.h.heavy": "Heavy: {n}",
+	"admin.h.last": "Last clean-up",
+	"admin.h.removed": "Removed: {n}",
+	"admin.h.help": "Files are deleted as soon as the result is downloaded, and in any case after {min} minutes at most. “Clean now” deletes the files of every finished conversion at once (running ones are left alone).",
+	"admin.h.clean": "Clean now",
+	"admin.h.cleaned": "Deleted: {n}"
 }

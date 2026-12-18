@@ -5,6 +5,7 @@
 	import { t } from '#lib/i18n/index.ts';
 	import { api } from '#lib/admin/api.ts';
 	import { adminLang } from '#lib/admin/lang.svelte.ts';
+	import HealthPanel from '#lib/admin/HealthPanel.svelte';
 	import SiteSettings from '#lib/admin/SiteSettings.svelte';
 	import StatsPanel from '#lib/admin/StatsPanel.svelte';
 	import ToolsManager from '#lib/admin/ToolsManager.svelte';
@@ -20,11 +21,12 @@
 		ready = true;
 	});
 
-	type TabId = 'tools' | 'settings' | 'stats';
+	type TabId = 'tools' | 'settings' | 'stats' | 'health';
 	const tabs: { id: TabId; panel: Component<{ lang: Lang }> }[] = [
 		{ id: 'tools', panel: ToolsManager },
 		{ id: 'settings', panel: SiteSettings },
-		{ id: 'stats', panel: StatsPanel }
+		{ id: 'stats', panel: StatsPanel },
+		{ id: 'health', panel: HealthPanel }
 	];
 	let current = $state<TabId>('tools');
 	const Panel = $derived(tabs.find((x) => x.id === current)!.panel);

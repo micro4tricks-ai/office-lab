@@ -14,6 +14,7 @@ import getpass
 import hashlib
 import ipaddress
 import secrets
+import shutil
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -26,7 +27,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from slowapi.util import get_remote_address
 
-from . import limits, siteconfig, stats, store
+from . import jobs, limits, siteconfig, stats, store
 from .config import settings
 from .jobqueue import queue
 
@@ -275,6 +276,42 @@ async def get_stats(request: Request, days: int = 14):
     if (no := guard(request)) is not None:
         return no
     return stats.summary(days)
+
+
+# --- B5: server health ---
+
+
+def _health() -> dict:
+    root = settings.tmp_root
+    try:
+        disk = shutil.disk_usage(root if root.exists() else root.parent)
+        space = {"total": disk.total, "free": disk.free}
+    except OSError:
+        space = {"total": 0, "free": 0}
+    return {
+        "tempBytes": jobs.temp_bytes(),
+        "space": space,
+        "activeJobs": jobs.active_jobs(),
+        "queue": {"running": queue.running, "heavyRunning": queue.heavy_running, "waiting": queue.waiting},
+        "lastCleanup": dict(jobs.last_cleanup),
+        "deleteAfterMin": limits.get().delete_after_min,
+    }
+
+
+@router.get("/health")
+async def health(request: Request):
+    if (no := guard(request)) is not None:
+        return no
+    return _health()
+
+
+@router.post("/cleanup")
+async def cleanup(request: Request):
+    """'Clean now': deletes every finished job's files at once (running jobs are left alone)."""
+    if (no := guard(request)) is not None:
+        return no
+    removed = jobs.sweep(everything=True)
+    return {"removed": removed, **_health()}
 
 
 def make_hash(password: str) -> str:

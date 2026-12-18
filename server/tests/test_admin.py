@@ -258,6 +258,7 @@ def test_statistics_count_runs_without_personal_data(c, monkeypatch):
     assert c.post("/api/stats/search", json={"q": "  Stamp   Maker "}).status_code == 204
     assert c.post("/api/stats/search", json={"q": "stamp maker"}).status_code == 204
     assert c.post("/api/stats/run", json={"tool": "../x", "ok": True, "ms": 1}).status_code == 422
+    assert c.post("/api/stats/run", json={"tool": "made-up-tool", "ok": True, "ms": 1}).status_code == 422
     assert c.get("/api/admin/stats").status_code == 401
 
     signed_in(c)
@@ -278,3 +279,27 @@ def test_statistics_endpoints_are_rate_limited(c):
     main.limiter.reset()
     codes = [c.post("/api/stats/search", json={"q": f"word {i}"}).status_code for i in range(32)]
     assert codes.count(204) == 30 and codes[-1] == 429
+
+
+# --- B5: server health -------------------------------------------------------------------------
+
+
+def test_health_and_clean_now(c):
+    from app import jobs
+
+    assert c.get("/api/admin/health").status_code == 401
+    signed_in(c)
+    running = jobs.new_job_dir()
+    (running / "input.pdf").write_bytes(b"x" * 1000)
+    left = jobs.new_job_dir()
+    (left / "output.pdf").write_bytes(b"y" * 500)
+    jobs.finished(left)
+    h = c.get("/api/admin/health").json()
+    assert h["tempBytes"] == 1500 and h["activeJobs"] == 1
+    assert h["queue"] == {"running": 0, "heavyRunning": 0, "waiting": 0}
+    assert h["lastCleanup"]["at"] > 0  # the start-up clean-up
+    assert c.post("/api/admin/cleanup").status_code == 403  # no Origin
+    r = c.post("/api/admin/cleanup", headers=SITE).json()
+    assert r["removed"] == 1 and r["tempBytes"] == 1000  # the running job is left alone
+    assert running.exists() and not left.exists()
+    jobs.finished(running)
