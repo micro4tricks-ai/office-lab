@@ -4,6 +4,8 @@
 	import { t } from '../i18n';
 	import type { FileData, Lang, Placement } from '../registry/types';
 	import Icon from './Icon.svelte';
+	import SavedAssets from './SavedAssets.svelte';
+	import { saveAsset, type AssetKind } from '../assets.svelte';
 
 	let {
 		lang,
@@ -177,10 +179,19 @@
 		pad!.getContext('2d')!.clearRect(0, 0, pad!.width, pad!.height);
 		inked = false;
 	}
-	async function padDone() {
+	async function padDone(keep = false) {
 		if (!inked) return;
-		add(await exportInk(pad!), t(lang, 'place.drawn'), { share: 0.28, y: 0.82 });
+		const png = await exportInk(pad!);
+		add(png, t(lang, 'place.drawn'), { share: 0.28, y: 0.82 });
 		inked = false;
+		// Roadmap Stage 2.6: keep the drawn signature in this browser for next time.
+		if (keep) await saveAsset('signature', new File([png.bytes as BlobPart], 'signature.png', { type: 'image/png' })).catch(() => {});
+	}
+
+	/** A saved logo / stamp / signature, placed like an uploaded image. */
+	async function useSaved(kind: AssetKind, f: File) {
+		const sign = kind === 'signature';
+		add(await imageToPng(f), t(lang, `assets.use.${kind}`), { share: sign ? 0.28 : 0.25, y: sign ? 0.82 : 0.75 });
 	}
 
 	// --- moving and resizing items ---
@@ -273,6 +284,10 @@
 		{/if}
 	</div>
 
+	{#if mode !== 'redact'}
+		<SavedAssets {lang} kinds={mode === 'sign' ? ['signature', 'stamp', 'logo'] : ['logo', 'stamp']} onuse={useSaved} />
+	{/if}
+
 	{#if panel === 'draw'}
 		<div class="panel">
 			<p class="hint">{t(lang, 'place.drawHint')}</p>
@@ -290,7 +305,8 @@
 			<div class="row">
 				<label class="field"><span>{t(lang, 'place.color')}</span><input type="color" bind:value={color} /></label>
 				<button class="btn" type="button" onclick={padClear}>{t(lang, 'place.clear')}</button>
-				<button class="btn btn-primary" type="button" onclick={padDone} disabled={!inked}>{t(lang, 'place.use')}</button>
+				<button class="btn btn-primary" type="button" onclick={() => padDone()} disabled={!inked}>{t(lang, 'place.use')}</button>
+				<button class="btn" type="button" onclick={() => padDone(true)} disabled={!inked}>{t(lang, 'place.useSave')}</button>
 			</div>
 		</div>
 	{:else if panel === 'type' || panel === 'text'}

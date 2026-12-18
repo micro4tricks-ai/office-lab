@@ -158,7 +158,7 @@ Tick each item when it is done and committed.
 - [x] 3. Hand-off
 - [x] 4. Mobile camera
 - [x] 5. Batch
-- [ ] 6. Remembered assets
+- [x] 6. Remembered assets
 - [ ] Acceptance criteria met
 
 ### Stage 3
