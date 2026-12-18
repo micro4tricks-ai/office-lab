@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { absolute, BASE as base } from '#lib/seo.ts';
@@ -8,13 +7,13 @@
 	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.ts';
 	import { CATEGORIES, type Category } from '#lib/registry/types.ts';
+	import { search } from '#lib/search.svelte.ts';
 	import { BUNDLED, homeTools } from '#lib/site-config.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const lang = $derived(data.lang);
 
-	let query = $state('');
 	let active = $state<Category | 'all'>('all');
 	let caps = $state(new Set<string>());
 	let deleteMin = $state(DELETE_AFTER_MIN);
@@ -28,11 +27,12 @@
 	// Everything on this page comes from the site config (names, order, categories, featured).
 	const shown = homeTools(BUNDLED);
 	const used = CATEGORIES.filter((c) => shown.some((e) => e.category === c));
+	const counts = Object.fromEntries(used.map((c) => [c, shown.filter((e) => e.category === c).length]));
 
 	const norm = (s: string) => s.toLowerCase().replace(/[ً-ْ]/g, '').trim();
 
 	const visible = $derived.by(() => {
-		const q = norm(query);
+		const q = norm(search.q);
 		return shown.filter((e) => {
 			if (active !== 'all' && e.category !== active) return false;
 			if (!q) return true;
@@ -66,35 +66,19 @@
 	}}
 />
 
-<section class="hero">
-	<div class="container">
-		<h1>{t(lang, 'app.name')}</h1>
-		<p class="tagline">{t(lang, 'app.tagline')}</p>
-		<div class="search">
-			<label class="visually-hidden" for="q">{t(lang, 'search.label')}</label>
-			<span class="search-icon"><Icon name="search" /></span>
-			<input
-				id="q"
-				type="search"
-				bind:value={query}
-				placeholder={t(lang, 'search.placeholder')}
-				autocomplete="off"
-			/>
-		</div>
-		<a class="cta" href={resolve('/[lang]/pipelines', { lang }) + '/'}><Icon name="chain" size={18} />{t(lang, 'pipe.cta')}</a>
-	</div>
-</section>
+<!-- The search box is in the sticky header bar (Header.svelte); no hero (roadmap Stage 1.2). -->
+<h1 class="visually-hidden">{t(lang, 'app.name')}</h1>
 
 <div class="container body">
 	{#if used.length > 1}
-		<div class="chips" role="group" aria-label={t(lang, 'search.label')}>
+		<div class="chips" role="group" aria-label={t(lang, 'cat.filter')}>
 			<button type="button" aria-pressed={active === 'all'} onclick={() => (active = 'all')}>
-				{t(lang, 'cat.all')}
+				{t(lang, 'cat.all')}<span class="count">{shown.length}</span>
 			</button>
 			{#each used as c (c)}
 				<button type="button" aria-pressed={active === c} onclick={() => (active = c)}>
-					<Icon name={c} size={18} />
-					{t(lang, `cat.${c}`)}
+					<Icon name={c} size={16} />
+					{t(lang, `cat.${c}`)}<span class="count">{counts[c]}</span>
 				</button>
 			{/each}
 		</div>
@@ -124,87 +108,55 @@
 </div>
 
 <style>
-	.hero {
-		background: var(--surface);
-		border-bottom: 1px solid var(--border);
-		padding: var(--space-12) 0 var(--space-8);
-		text-align: center;
-	}
-	h1 {
-		font-size: clamp(2rem, 6vw, 3rem);
-		font-weight: 800;
-		color: var(--accent-strong);
-	}
-	.tagline {
-		margin-top: var(--space-2);
-		color: var(--muted);
-		font-size: clamp(1rem, 2.5vw, 1.2rem);
-	}
-	.search {
-		position: relative;
-		max-width: 36rem;
-		margin: var(--space-6) auto 0;
-	}
-	.search-icon {
-		position: absolute;
-		inset-inline-start: var(--space-4);
-		top: 50%;
-		transform: translateY(-50%);
-		color: var(--muted);
-		display: flex;
-		pointer-events: none;
-	}
-	.search input {
-		width: 100%;
-		min-height: 52px;
-		padding-inline: calc(var(--space-4) * 2 + 20px) var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		background: var(--bg);
-		font-size: 1.05rem;
-	}
-	.search input:focus-visible {
-		border-color: var(--accent);
-	}
 	.body {
-		padding-block: var(--space-8) var(--space-12);
+		padding-block: 0 var(--space-12);
 		display: grid;
-		gap: var(--space-8);
+		gap: var(--space-6);
 	}
+	/* One row right under the header bar; it scrolls sideways when it doesn't fit (roadmap Stage 1.2). */
 	.chips {
 		display: flex;
-		flex-wrap: wrap;
 		gap: var(--space-2);
+		overflow-x: auto;
+		margin-inline: calc(-1 * clamp(var(--space-4), 3vw, 3.5rem));
+		padding: var(--space-2) clamp(var(--space-4), 3vw, 3.5rem);
+		scrollbar-width: thin;
 	}
 	.chips button {
+		flex: none;
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-2);
-		min-height: var(--tap);
-		padding: 0 var(--space-4);
+		min-height: 40px;
+		padding: 0 var(--space-3);
 		border: 1px solid var(--border);
 		border-radius: 999px;
 		background: var(--surface);
 		cursor: pointer;
 		font-weight: 600;
+		font-size: 0.92rem;
+		white-space: nowrap;
 	}
-	/* Phones: one swipeable row instead of four rows of chips before the first tool. */
-	@media (max-width: 600px) {
-		.chips {
-			flex-wrap: nowrap;
-			overflow-x: auto;
-			margin-inline: calc(-1 * var(--space-4));
-			padding: 2px var(--space-4) var(--space-2);
-			scrollbar-width: none;
-		}
-		.chips button {
-			flex: none;
-		}
+	.chips button:hover {
+		border-color: var(--accent);
 	}
 	.chips button[aria-pressed='true'] {
 		background: var(--accent);
 		border-color: var(--accent);
 		color: var(--on-accent);
+	}
+	.count {
+		min-width: 1.6em;
+		padding: 0 0.4em;
+		border-radius: 999px;
+		background: var(--bg);
+		color: var(--muted);
+		font-size: 0.8rem;
+		text-align: center;
+	}
+	[aria-pressed='true'] .count {
+		background: rgb(255 255 255 / 0.2);
+		color: inherit;
 	}
 	.group h2 {
 		display: flex;
@@ -225,13 +177,5 @@
 		text-align: center;
 		color: var(--muted);
 		padding: var(--space-8) 0;
-	}
-	.cta {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		margin-top: var(--space-4);
-		padding-block: var(--space-2);
-		font-weight: 600;
 	}
 </style>

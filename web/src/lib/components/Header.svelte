@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { t } from '../i18n';
 	import { install, promptInstall } from '../install.svelte';
+	import { search } from '../search.svelte';
 	import type { Lang } from '../registry/types';
 	import Icon from './Icon.svelte';
 
@@ -11,6 +13,12 @@
 
 	const other = $derived<Lang>(lang === 'ar' ? 'en' : 'ar');
 	const otherHref = $derived(page.url.pathname.replace(/\/(ar|en)(\/|$)/, `/${other}$2`));
+	const home = $derived(resolve('/[lang]', { lang }) + '/');
+
+	/** Typing on another page takes you to the homepage, where the results are (focus stays here). */
+	function typed() {
+		if (page.url.pathname !== home) goto(home, { reset: false });
+	}
 
 	let dark = $state(false);
 
@@ -42,11 +50,24 @@
 <a class="skip" href="#main">{t(lang, 'nav.skip')}</a>
 <header>
 	<div class="container bar">
-		<a class="brand" href={resolve('/[lang]', { lang }) + '/'} aria-label={t(lang, 'nav.home')}>
-			<span class="logo"><Icon name="flask" size={22} /></span>
-			<span>{t(lang, 'app.name')}</span>
+		<a class="brand" href={home} aria-label={t(lang, 'nav.home')}>
+			<span class="logo"><Icon name="flask" size={20} /></span>
+			<span class="name">{t(lang, 'app.name')}</span>
 		</a>
-		<nav class="actions">
+		<div class="search" role="search">
+			<label class="visually-hidden" for="q">{t(lang, 'search.label')}</label>
+			<span class="search-icon"><Icon name="search" size={18} /></span>
+			<input
+				id="q"
+				type="search"
+				bind:value={search.q}
+				oninput={typed}
+				placeholder={t(lang, 'search.placeholder')}
+				autocomplete="off"
+				enterkeyhint="search"
+			/>
+		</div>
+		<nav class="actions" aria-label={t(lang, 'nav.settings')}>
 			<a
 				class="icon-btn lang"
 				href={otherHref}
@@ -92,16 +113,46 @@
 	.skip:focus {
 		top: var(--space-2);
 	}
+	/* One sticky bar on every page: logo, search, language, theme (roadmap Stage 1.2). */
 	header {
+		position: sticky;
+		top: 0;
+		z-index: 20;
 		border-bottom: 1px solid var(--border);
 		background: var(--surface);
 	}
 	.bar {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-4);
-		min-height: 64px;
+		gap: var(--space-3);
+		min-height: 60px;
+	}
+	.search {
+		position: relative;
+		flex: 1;
+		max-width: 40rem;
+		margin-inline: auto;
+	}
+	.search-icon {
+		position: absolute;
+		inset-inline-start: var(--space-3);
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--muted);
+		display: flex;
+		pointer-events: none;
+	}
+	.search input {
+		width: 100%;
+		min-height: var(--tap);
+		padding-inline: calc(var(--space-3) + 26px) var(--space-3);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--bg);
+		font-size: 1rem;
+	}
+	.search input:focus-visible {
+		border-color: var(--accent);
 	}
 	.brand {
 		display: inline-flex;
@@ -116,14 +167,16 @@
 	.logo {
 		display: grid;
 		place-items: center;
-		width: 36px;
-		height: 36px;
+		flex: none;
+		width: 34px;
+		height: 34px;
 		border-radius: 10px;
 		background: var(--accent);
 		color: var(--on-accent);
 	}
 	.actions {
 		display: flex;
+		flex: none;
 		gap: var(--space-2);
 	}
 	.icon-btn {
@@ -146,9 +199,17 @@
 	.icon-btn:hover {
 		border-color: var(--accent);
 	}
-	@media (max-width: 420px) {
+	/* Tablets and phones: the logo without the name, icon-only buttons, so the search box fits. */
+	@media (max-width: 760px) {
+		.name,
 		.lang span {
 			display: none;
+		}
+		.bar {
+			gap: var(--space-2);
+		}
+		.icon-btn {
+			padding: 0;
 		}
 	}
 </style>
