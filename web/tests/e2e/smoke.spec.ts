@@ -64,6 +64,21 @@ test('give a file first: suggestions, then the tool opens with it loaded', async
 	await expect(page.getByRole('status')).toContainText('XYZ');
 });
 
+test('phones: "Take photo" opens the rear camera; scan to PDF and extract text come first', async ({ page, isMobile }) => {
+	await page.goto('en/');
+	const cam = page.getByRole('button', { name: 'Take photo' });
+	if (!isMobile) {
+		await expect(cam).toBeHidden(); // computers with a mouse have no camera button
+		return;
+	}
+	await expect(cam).toBeVisible();
+	await expect(page.getByTestId('home-camera-input')).toHaveAttribute('capture', 'environment');
+	await page.getByTestId('home-camera-input').setInputFiles(fixture('pdf/photo-src.jpg'));
+	const links = page.getByRole('region', { name: 'Suggested tools for your file' }).getByRole('link');
+	await expect(links.nth(0)).toHaveAccessibleName('Images to PDF');
+	await expect(links.nth(1)).toHaveAccessibleName('Image to text (OCR)');
+});
+
 test('theme toggle switches and persists', async ({ page }) => {
 	await page.goto('en/');
 	await page.getByRole('button', { name: 'Dark mode' }).click();

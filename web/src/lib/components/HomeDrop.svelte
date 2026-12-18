@@ -22,6 +22,7 @@
 	} = $props();
 
 	let input: HTMLInputElement;
+	let cameraInput: HTMLInputElement;
 	let over = $state(false);
 	let depth = 0;
 
@@ -33,10 +34,10 @@
 		if (list.length) onfiles(list);
 	}
 
-	function picked(el: HTMLInputElement) {
+	function picked(el: HTMLInputElement, camera = false) {
 		const list = [...(el.files ?? [])];
 		el.value = '';
-		if (list.length) onfiles(list);
+		if (list.length) onfiles(list, camera);
 	}
 
 	/** Ctrl+V with files (a screenshot, files copied in the file manager) anywhere on the page. */
@@ -97,6 +98,10 @@
 		</p>
 		<div class="actions">
 			<button class="btn btn-primary" type="button" onclick={() => input.click()}>{t(lang, 'drop.pick')}</button>
+			<!-- Phones (roadmap Stage 2.4): the rear camera; the photo goes through the same suggestions. -->
+			<button class="btn camera" type="button" onclick={() => cameraInput.click()}>
+				<Icon name="camera" size={18} />{t(lang, 'home.camera')}
+			</button>
 		</div>
 		<p class="hint">{t(lang, 'home.dropHint')}</p>
 	{/if}
@@ -109,6 +114,17 @@
 		aria-hidden="true"
 		onchange={(e) => picked(e.currentTarget)}
 		data-testid="home-file-input"
+	/>
+	<input
+		bind:this={cameraInput}
+		class="visually-hidden"
+		type="file"
+		accept="image/*"
+		capture="environment"
+		tabindex="-1"
+		aria-hidden="true"
+		onchange={(e) => picked(e.currentTarget, true)}
+		data-testid="home-camera-input"
 	/>
 </div>
 
@@ -173,8 +189,27 @@
 			flex-basis: auto;
 		}
 	}
-	/* Phones: one compact line (no Ctrl+V there), so the tools stay on the first screen. */
+	/* The camera button is for phones and tablets (a touch screen without a mouse). */
+	.actions .camera {
+		display: none;
+	}
+	@media (pointer: coarse) and (hover: none) {
+		.actions .camera {
+			display: inline-flex;
+		}
+	}
+	/* Phones: one compact line (no Ctrl+V or dragging there), so the tools stay on the first screen. */
 	@media (max-width: 600px) {
+		.title {
+			display: none;
+		}
+		.actions {
+			flex: 1;
+		}
+		.actions .btn {
+			flex: 1;
+			justify-content: center;
+		}
 		.zone {
 			min-height: 0;
 			padding: var(--space-2) var(--space-3);
