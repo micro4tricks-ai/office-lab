@@ -146,7 +146,7 @@ Tick each item when it is done and committed.
 ### Stage 1
 - [x] 1. Central config
 - [x] 2. Compact header
-- [ ] 3. Compact cards
+- [x] 3. Compact cards
 - [ ] 4. Grid
 - [ ] 5. "Most used" row
 - [ ] 6. Search
