@@ -25,8 +25,8 @@ async def ebook(job: Job) -> Path:
         # calibre's header/footer guessing crashes on short PDFs (IndexError in reflow.py).
         args += ["--pdf-header-skip", "0", "--pdf-footer-skip", "0"]
     code, err = await run(args, job.dir, job.timeout)
-    if "drm" in err.lower():
-        raise ToolError("password", "DRM")
+    if "drmerror" in err.lower():
+        raise ToolError("drm")
     if code != 0 or not out.exists():
         raise ToolError("corrupted")
     return out

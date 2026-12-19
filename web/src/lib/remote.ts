@@ -6,6 +6,7 @@ const KNOWN: Record<string, ErrorCode> = {
 	'wrong-type': 'wrong-type',
 	'too-big': 'too-big',
 	password: 'password',
+	drm: 'drm',
 	corrupted: 'corrupted',
 	pages: 'pages',
 	nothing: 'nothing',

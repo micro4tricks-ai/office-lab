@@ -4,6 +4,7 @@ STATUS = {
     "wrong-type": 415,
     "too-big": 413,
     "password": 422,
+    "drm": 422,
     "corrupted": 422,
     "pages": 422,
     "nothing": 422,

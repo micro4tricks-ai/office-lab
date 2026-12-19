@@ -34,6 +34,8 @@ RUN useradd --system --uid 10001 --home-dir /work --shell /usr/sbin/nologin app 
 # Jobs and upload spool files live in /work, a tmpfs in docker-compose.yml: they are only ever in
 # memory, so no disk backup can contain them. /data (a volume) holds settings and counters, no files.
 ENV TMP_ROOT=/work TMPDIR=/work DATA_DIR=/data
+COPY calibre_fix.py /tmp/
+RUN python3 /tmp/calibre_fix.py && rm /tmp/calibre_fix.py
 COPY app /srv/app
 WORKDIR /srv
 

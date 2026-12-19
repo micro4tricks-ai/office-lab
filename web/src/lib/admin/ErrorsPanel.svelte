@@ -27,7 +27,7 @@
 	const when = (at: number) =>
 		new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'short', timeStyle: 'medium' }).format(at * 1000);
 	/** The server's error codes, in words (the same texts visitors see). */
-	const KNOWN = ['wrong-type', 'too-big', 'password', 'corrupted', 'pages', 'nothing', 'busy', 'timeout', 'too-many-files', 'daily-limit', 'disabled', 'unknown'];
+	const KNOWN = ['wrong-type', 'too-big', 'password', 'drm', 'corrupted', 'pages', 'nothing', 'busy', 'timeout', 'too-many-files', 'daily-limit', 'disabled', 'unknown'];
 	const kind = (code: string) => (KNOWN.includes(code) ? t(lang, `admin.e.${code as 'unknown'}`) : code);
 </script>
 
