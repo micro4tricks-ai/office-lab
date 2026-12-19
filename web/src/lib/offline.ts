@@ -1,8 +1,11 @@
 /** Talks to the service worker: "save every browser tool for offline use". */
 
+import { IS_APP } from './platform';
+
 const FLAG = 'offline-all';
 
-export const offlineSupported = () => typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'caches' in globalThis;
+/** The apps carry all their files, so there is nothing to save there (and no service worker). */
+export const offlineSupported = () => !IS_APP && typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'caches' in globalThis;
 
 export type CacheProgress = { done: number; total: number; bytes: number };
 

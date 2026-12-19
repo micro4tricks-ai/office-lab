@@ -6,6 +6,10 @@ import { defineConfig } from 'vite';
 // '/office-lab' on GitHub Pages, '' on the VPS.
 const base = (process.env.BASE_PATH ?? '') as '' | `/${string}`;
 
+// APP=1 makes the copy that goes inside the desktop and Android apps: its own folder, served from
+// the root, no service worker (all files are already on the device), and no server.
+const app = process.env.APP === '1';
+
 export default defineConfig({
 	plugins: [
 		sveltekit({
@@ -13,7 +17,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter({ fallback: '404.html' }),
+			adapter: adapter({ fallback: '404.html', ...(app && { pages: 'build-app', assets: 'build-app' }) }),
+			serviceWorker: { register: !app },
 			paths: { base },
 			prerender: { entries: ['*'] },
 			// Small stylesheets go inline: a tool page linked ~16 of them, which delayed the first paint.
@@ -27,6 +32,7 @@ export default defineConfig({
 		exclude: ['@jsquash/avif', '@jsquash/jpeg', '@jsquash/jxl', '@jsquash/oxipng', '@jsquash/png', '@jsquash/webp']
 	},
 	define: {
+		__APP__: JSON.stringify(app),
 		// Empty = no server: server tools show the "server version" badge.
 		__API_URL__: JSON.stringify(process.env.PUBLIC_API_URL ?? ''),
 		// Origin for canonical links, sitemap and og:image (e.g. https://micro4tricks-ai.github.io).

@@ -1,0 +1,19 @@
+{
+	"name": "office-lab-desktop",
+	"productName": "Office Lab",
+	"version": "0.0.1",
+	"private": true,
+	"description": "Office Lab (المعمل): file tools that run on your computer",
+	"homepage": "https://github.com/micro4tricks-ai/office-lab",
+	"author": "Office Lab contributors <noreply@github.com>",
+	"license": "AGPL-3.0-only",
+	"main": "main.mjs",
+	"scripts": {
+		"start": "electron .",
+		"dist": "electron-builder --publish never"
+	},
+	"devDependencies": {
+		"electron": "^45.8.2",
+		"electron-builder": "^26.18.0"
+	}
+}
