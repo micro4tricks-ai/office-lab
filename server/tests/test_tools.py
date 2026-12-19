@@ -202,6 +202,23 @@ def test_pdf_to_word_lam_alef_is_not_swapped(client):
     assert [w for w in text if re.search("[؀-ۿ]", w)] == words
 
 
+def test_pdf_to_word_keeps_every_letter_in_ruled_cells(client):
+    from openpyxl import Workbook
+    from openpyxl.styles import Border, Side
+
+    words = ["الاسم", "الأول", "الإدارة", "الآن", "سلامة", "بلا", "لله", "office"]
+    wb, src = Workbook(), io.BytesIO()
+    thin = Side(style="thin")
+    for i, word in enumerate(words, 1):
+        for col, v in enumerate((word, i), 1):
+            wb.active.cell(i, col, v).border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    wb.save(src)
+    pdf = convert(client, "excel-to-pdf", ("t.xlsx", src.getvalue())).content
+    xml = docx_xml(convert(client, "pdf-to-word", ("t.pdf", pdf)).content)
+    cells = [re.sub(r"<[^>]+>", "", c) for c in re.findall(r"<w:tc>.*?</w:tc>", xml, re.S)]
+    assert cells == [v for i, word in enumerate(words, 1) for v in (word, str(i))]
+
+
 def test_pdf_to_excel_never_writes_formulas(tmp_path, monkeypatch):
     """Text that looks like a formula in a PDF must land in Excel as plain text."""
     import importlib.util
