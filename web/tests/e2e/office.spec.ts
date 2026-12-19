@@ -61,10 +61,18 @@ test.describe('office widgets', () => {
 	test('VAT: add and extract', async ({ page }) => {
 		await page.goto('en/vat-calculator/');
 		await page.getByTestId('vat-amount').fill('1000');
-		await expect(page.getByTestId('vat-total')).toHaveText('1,140.00');
+		// No rate is assumed: nothing is worked out until one is typed.
+		await expect(page.getByTestId('vat-rate')).toHaveValue('');
+		await expect(page.getByTestId('vat-total')).toHaveCount(0);
+		await page.getByTestId('vat-rate').fill('7.25');
+		await expect(page.getByTestId('vat-total')).toHaveText('1,072.50');
+		await page.getByTestId('vat-rate').fill('١٤٫٥٪');
+		await expect(page.getByTestId('vat-total')).toHaveText('1,145.00');
+		await page.getByTestId('vat-rate').fill('abc');
+		await expect(page.getByRole('alert')).toContainText('valid rate');
 		await page.getByTestId('vat-mode').selectOption('remove');
 		await page.getByTestId('vat-amount').fill('1150');
-		await page.getByRole('button', { name: /Saudi Arabia/ }).click();
+		await page.getByTestId('vat-rate').fill('15');
 		await expect(page.getByTestId('vat-net')).toHaveText('1,000.00');
 		await expect(page.getByTestId('vat-vat')).toHaveText('150.00');
 	});

@@ -118,7 +118,7 @@
 | `tafqeet` Amount in words (Arabic tafqeet) | own page → — | browser | Turn an amount into Arabic and English words for invoices and cheques — EGP, SAR, AED, KWD, USD, EUR. |
 | `hijri-date` Hijri ↔ Gregorian date | own page → — | browser | Convert any date between Hijri and Gregorian (Umm al-Qura calendar). |
 | `arabic-text` Arabic text tools | own page → — | browser | Remove diacritics and tatweel, switch digits between ١٢٣ and 123, normalise letters, count words. |
-| `vat-calculator` VAT calculator | own page → — | browser | Add VAT to an amount or take it out (Egypt 14%, Saudi 15%, UAE 5%), with the total in Arabic words. |
+| `vat-calculator` VAT calculator | own page → — | browser | Add VAT to an amount or take it out, at any rate you type, with the total in Arabic words. |
 | `qr-code` QR code maker | own page → — | browser | A QR code for a link, Arabic text, a Wi-Fi network or a contact, in your colours — PNG or SVG. |
 | `read-qr` Read a QR code from an image | JPG / PNG / WEBP / AVIF / GIF / BMP / TIFF / SVG / ICO / HEIC / JXL → TXT | browser | Upload a photo or screenshot with a QR code and get what it says. |
 | `barcode` Barcode maker | own page → — | browser | EAN13 for products, CODE128 and more — ready for label printing. |
