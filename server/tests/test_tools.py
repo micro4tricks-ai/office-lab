@@ -333,6 +333,32 @@ def test_ebook_chain(client, epub):
     pdf = convert(client, "epub-to-pdf", ("notes.epub", epub)).content
     assert "تقرير الصيانة الشهري" in poppler_text(pdf)
 
+def with_encryption(epub: bytes, algorithm: str, name: str) -> bytes:
+    """The same book, with one file listed in META-INF/encryption.xml."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(epub)) as src, zipfile.ZipFile(out, "w") as dst:
+        for item in src.infolist():
+            dst.writestr(item, src.read(item))
+        if name not in src.namelist():
+            dst.writestr(name, b"x" * 2000)
+        dst.writestr("META-INF/encryption.xml", f"""<?xml version="1.0"?>
+<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#">
+<enc:EncryptedData><enc:EncryptionMethod Algorithm="{algorithm}"/>
+<enc:CipherData><enc:CipherReference URI="{name}"/></enc:CipherData></enc:EncryptedData></encryption>""")
+    return out.getvalue()
+
+
+def test_epub_with_scrambled_fonts_converts(client, epub):
+    """Publishers scramble embedded fonts in a public, standard way: that is no copy protection."""
+    book = with_encryption(epub, "http://www.idpf.org/2008/embedding", "EPUB/fonts/a.ttf")
+    assert convert(client, "epub-to-pdf", ("book.epub", book)).content.startswith(b"%PDF")
+
+
+def test_protected_epub_is_refused(client, epub):
+    book = with_encryption(epub, "http://www.w3.org/2001/04/xmlenc#aes256-cbc", "EPUB/text/ch001.xhtml")
+    assert convert(client, "epub-to-pdf", ("book.epub", book), expect=422).json() == {"code": "drm"}
+
+
 def test_pdf_to_epub(client):
     assert convert(client, "pdf-to-epub", "text.pdf").content.startswith(b"PK")
 

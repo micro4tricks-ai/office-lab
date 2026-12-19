@@ -39,7 +39,9 @@ export type ErrorCode =
 	| 'too-many-files'
 	| 'daily-limit'
 	// Switched off in the admin dashboard.
-	| 'disabled';
+	| 'disabled'
+	// An ebook with the publisher's copy protection.
+	| 'drm';
 
 export class ConvertError extends Error {
 	constructor(
