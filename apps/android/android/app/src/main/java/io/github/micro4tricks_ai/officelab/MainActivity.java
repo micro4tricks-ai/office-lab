@@ -23,6 +23,8 @@ public class MainActivity extends BridgeActivity {
     /**
      * Capacitor answers every address without a file name with the first page (it expects a
      * single-page app). Ours has one page per tool: /ar/merge-pdf/ is ar/merge-pdf/index.html.
+     * And the Android build unpacks .gz files and drops the ending, so the OCR language files
+     * are there under their short names (Tesseract reads both forms).
      */
     private static class PagesClient extends BridgeWebViewClient {
 
@@ -34,13 +36,17 @@ public class MainActivity extends BridgeActivity {
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri url = request.getUrl();
             String path = url.getPath();
-            boolean ours = "localhost".equals(url.getHost()) && path != null && path.length() > 1 && path.endsWith("/");
-            return super.shouldInterceptRequest(view, ours ? new PageRequest(request, url.buildUpon().path(path + "index.html").build()) : request);
+            String file = null;
+            if ("localhost".equals(url.getHost()) && path != null) {
+                if (path.length() > 1 && path.endsWith("/")) file = path + "index.html";
+                else if (path.endsWith(".traineddata.gz")) file = path.substring(0, path.length() - 3);
+            }
+            return super.shouldInterceptRequest(view, file == null ? request : new FileRequest(request, url.buildUpon().path(file).build()));
         }
     }
 
     /** The same request, for another address. */
-    private record PageRequest(WebResourceRequest request, Uri url) implements WebResourceRequest {
+    private record FileRequest(WebResourceRequest request, Uri url) implements WebResourceRequest {
         @Override
         public Uri getUrl() {
             return url;

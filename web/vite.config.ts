@@ -25,6 +25,15 @@ export default defineConfig({
 			inlineStyleThreshold: 8192
 		})
 	],
+	// Phones keep old WebViews (no Map.getOrInsertComputed etc.): the apps carry pdf.js's own build for them.
+	resolve: {
+		alias: app
+			? [
+					{ find: 'pdfjs-dist/build/pdf.worker.mjs', replacement: 'pdfjs-dist/legacy/build/pdf.worker.mjs' },
+					{ find: /^pdfjs-dist$/, replacement: 'pdfjs-dist/legacy/build/pdf.mjs' }
+				]
+			: []
+	},
 	// Workers code-split their lazy codecs, which needs ES-module workers.
 	worker: { format: 'es' },
 	// The WASM codecs load their .wasm via import.meta.url; pre-bundling would break that in dev.
