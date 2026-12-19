@@ -17,9 +17,9 @@ export default defineConfig({
 	tsconfig: 'tests/apps/tsconfig.json',
 	// The specs skip slow checks outside the project called 'desktop'.
 	projects: [{ name: 'desktop', use: { isMobile: android } }],
-	fullyParallel: !android,
+	fullyParallel: true,
 	workers: android ? 1 : 3,
 	retries: 0,
-	timeout: android ? 180_000 : 60_000,
+	timeout: android ? 120_000 : 60_000,
 	reporter: [['list'], ['json', { outputFile: `app-results/${process.env.APP_NAME ?? 'desktop'}.json` }]]
 });
