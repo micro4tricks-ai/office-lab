@@ -39,7 +39,7 @@ export const officeTools: Tool[] = [
 		en: { title: 'Arabic text tools', desc: 'Remove diacritics and tatweel, switch digits between ١٢٣ and 123, normalise letters, count words.', keywords: ['remove tashkeel', 'arabic diacritics', 'arabic digits', 'word count'] }
 	}),
 	widgetTool('vat-calculator', 'vat', 'office', {
-		ar: { title: 'حاسبة ضريبة القيمة المضافة', desc: 'أضف الضريبة أو استخرجها من المبلغ (مصر ١٤٪، السعودية ١٥٪، الإمارات ٥٪) مع الإجمالي بالحروف.', keywords: ['ضريبة القيمة المضافة', 'vat', 'حاسبة الضريبة'] },
-		en: { title: 'VAT calculator', desc: 'Add VAT to an amount or take it out (Egypt 14%, Saudi 15%, UAE 5%), with the total in Arabic words.', keywords: ['vat', 'tax calculator', 'value added tax'] }
+		ar: { title: 'حاسبة ضريبة القيمة المضافة', desc: 'أضف الضريبة أو استخرجها من المبلغ بأي نسبة تكتبها، مع الإجمالي بالحروف.', keywords: ['ضريبة القيمة المضافة', 'vat', 'حاسبة الضريبة'] },
+		en: { title: 'VAT calculator', desc: 'Add VAT to an amount or take it out, at any rate you type, with the total in Arabic words.', keywords: ['vat', 'tax calculator', 'value added tax'] }
 	})
 ];

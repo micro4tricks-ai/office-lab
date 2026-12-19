@@ -2073,11 +2073,11 @@
 			"accepts": [],
 			"ar": {
 				"name": "حاسبة ضريبة القيمة المضافة",
-				"desc": "أضف الضريبة أو استخرجها من المبلغ (مصر ١٤٪، السعودية ١٥٪، الإمارات ٥٪) مع الإجمالي بالحروف."
+				"desc": "أضف الضريبة أو استخرجها من المبلغ بأي نسبة تكتبها، مع الإجمالي بالحروف."
 			},
 			"en": {
 				"name": "VAT calculator",
-				"desc": "Add VAT to an amount or take it out (Egypt 14%, Saudi 15%, UAE 5%), with the total in Arabic words."
+				"desc": "Add VAT to an amount or take it out, at any rate you type, with the total in Arabic words."
 			}
 		},
 		{
