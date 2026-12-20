@@ -12,7 +12,7 @@ The owner chose this design on 2026-12-20. It is the interface of the apps; the 
 | `design/` | The scripts that drew the icons (kept as the source; their paths are from the prototype) |
 
 Interface icons: use a Phosphor name in `<Ui name="…">`, then run `node scripts/ui-icons.mjs` in `web/`.
-The scanner classes in `components.css` are ready for roadmap Stage 2; the Scanner page today only takes photos into one PDF.
+The Scanner (`web/src/lib/scan/`) uses the scanner classes in `components.css`.
 
 ## 1. The idea
 

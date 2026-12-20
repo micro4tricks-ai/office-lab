@@ -145,7 +145,7 @@
 	}
 
 	/** The camera's own still photo where there is one (much sharper), else the picture on the screen. */
-	async function photo(): Promise<Blob> {
+	async function photo(): Promise<Blob | null> {
 		type Still = { takePhoto(): Promise<Blob> };
 		const Capture = (globalThis as unknown as { ImageCapture?: new (t: MediaStreamTrack) => Still }).ImageCapture;
 		if (Capture)
@@ -155,6 +155,7 @@
 			} catch {
 				/* some cameras refuse: take the frame */
 			}
+		if (gone) return null; // the camera was closed while it was taking the picture
 		const c = new OffscreenCanvas(video.videoWidth, video.videoHeight);
 		c.getContext('2d')!.drawImage(video, 0, 0);
 		return c.convertToBlob({ type: 'image/jpeg', quality: 0.95 });
@@ -166,6 +167,7 @@
 		still.took();
 		try {
 			const shot = await photo();
+			if (!shot || gone) return;
 			flash = true;
 			setTimeout(() => (flash = false), 160);
 			onshot(shot, hint);

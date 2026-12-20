@@ -8,10 +8,11 @@
 	import Ui from '#lib/components/Ui.svelte';
 	import { fileIcon } from '#lib/file-icon.ts';
 	import { handOff } from '#lib/handoff.ts';
-	import { formatSize, t } from '#lib/i18n/index.ts';
+	import { formatSize, pageCount, t } from '#lib/i18n/index.ts';
 	import { forget, loadRecent, recent, recentFile, type Recent } from '#lib/recent.svelte.ts';
 	import type { FileData } from '#lib/registry/types.ts';
 	import { saveOne } from '#lib/save.ts';
+	import { unfinished } from '#lib/scan/unfinished.ts';
 	import { settings } from '#lib/settings.svelte.ts';
 	import { homeTools } from '#lib/site-config.ts';
 	import { kindOf, suggest } from '#lib/suggest.ts';
@@ -28,7 +29,13 @@
 	/** The file whose "open with" choices are showing. */
 	let chosen = $state<{ entry: Recent; file: File } | null>(null);
 
-	onMount(loadRecent);
+	/** The scan on the table, if one was left. */
+	let scan = $state<{ pages: number; at: number; thumb: string } | null>(null);
+	onMount(() => {
+		loadRecent();
+		unfinished().then((s) => s && (scan = { ...s, thumb: s.thumb ? URL.createObjectURL(s.thumb) : '' }));
+		return () => scan?.thumb && URL.revokeObjectURL(scan.thumb);
+	});
 
 	const kind = (r: Recent) => kindOf({ name: r.name, type: r.type } as File);
 	const inFilter = (r: Recent) => {
@@ -78,6 +85,13 @@
 		{/if}
 	</header>
 
+	{#if scan}
+		<section class="card resume" data-testid="scan-resume">
+			{#if scan.thumb}<img class="rthumb" src={scan.thumb} alt="" />{/if}
+			<div class="grow"><strong>{t(lang, 'scan.unfinished')}</strong><div class="muted">{pageCount(lang, scan.pages)}{lang === 'ar' ? '، ' : ', '}{dayName(scan.at)} {time(scan.at)}</div></div>
+			<a class="btn" href={resolve('/[lang]/scan', { lang }) + '/'}>{t(lang, 'scan.open')}</a>
+		</section>
+	{/if}
 	{#if recent.list.length}
 		<div class="chips kinds" role="group" aria-label={t(lang, 'files.kind')}>
 			{#each FILTERS as f (f)}
@@ -138,6 +152,13 @@
 <style>
 	.kinds {
 		margin-bottom: 4px;
+	}
+	.rthumb {
+		width: 44px;
+		max-height: 60px;
+		object-fit: cover;
+		border-radius: 4px;
+		box-shadow: 0 0 0 1px var(--paper-line);
 	}
 	.mini {
 		width: 46px;

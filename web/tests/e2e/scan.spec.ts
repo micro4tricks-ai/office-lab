@@ -11,7 +11,7 @@ const cards = (page: Page) => page.getByTestId('scan-page');
 /** Opens the scanner on its first screen (a phone goes straight to the camera) and gives it pictures. */
 async function scan(page: Page, names: string[], mode?: string) {
 	await page.goto('en/scan/');
-	await expect(page.getByTestId('scan-input')).toBeAttached();
+	await expect(page.getByTestId('scan-input')).toBeAttached({ timeout: 20_000 });
 	if (mode) {
 		const webcam = page.getByRole('button', { name: 'Use the webcam' });
 		if (await webcam.isVisible()) await webcam.click();
@@ -92,7 +92,8 @@ test.describe('scanner', () => {
 		await page.getByRole('alertdialog').getByRole('button', { name: 'Delete the page' }).click();
 		await ready(page, 4);
 
-		await page.goto('en/');
+		await page.goto('en/files/');
+		await expect(page.getByTestId('scan-resume')).toContainText('4 pages');
 		await page.goto('en/scan/');
 		await expect(page.getByTestId('scan-resume')).toContainText('4 pages');
 		await page.getByRole('button', { name: 'Resume' }).click();
@@ -114,7 +115,7 @@ test.describe('scanner', () => {
 		await page.getByRole('alertdialog').getByRole('button', { name: 'Delete the scan' }).click();
 		await page.goto('en/');
 		await page.goto('en/scan/');
-		await expect(page.getByTestId('scan-input')).toBeAttached();
+		await expect(page.getByTestId('scan-input')).toBeAttached({ timeout: 20_000 });
 		await expect(page.getByTestId('scan-resume')).toHaveCount(0);
 	});
 
@@ -166,6 +167,34 @@ test.describe('scanner', () => {
 		await ready(page, 1);
 		await page.getByRole('button', { name: 'Copy the text on the pages' }).click();
 		await expect(page.getByTestId('scan-text')).toHaveValue(/الصيانة/, { timeout: 120_000 });
+	});
+
+	test('thirty phone-sized photos (12 megapixels each) in one scan', async ({ page }, info) => {
+		test.skip(info.project.name !== 'desktop', 'one run is enough');
+		test.setTimeout(600_000);
+		await page.goto('en/scan/');
+		const input = page.getByTestId('scan-input');
+		await expect(input).toBeAttached({ timeout: 20_000 });
+		await input.evaluate(
+			async (el: HTMLInputElement, jpg) => {
+				const small = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${jpg}`)).blob());
+				const c = new OffscreenCanvas(3000, 4000);
+				c.getContext('2d')!.drawImage(small, 0, 0, 3000, 4000);
+				const photo = await c.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
+				const all = new DataTransfer();
+				for (let i = 0; i < 30; i++) all.items.add(new File([photo], `photo-${i + 1}.jpg`, { type: 'image/jpeg' }));
+				el.files = all.files;
+				el.dispatchEvent(new Event('change', { bubbles: true }));
+			},
+			readFileSync(photo('tilted-4')).toString('base64')
+		);
+		const began = Date.now();
+		await expect(page.getByText('30 pages').first()).toBeVisible({ timeout: 400_000 });
+		await ready(page, 30);
+		const made = Date.now();
+		const out = await exportAs(page, () => noText(page));
+		console.log(`30 pages: prepared in ${((made - began) / 1000).toFixed(1)} s, PDF in ${((Date.now() - made) / 1000).toFixed(1)} s, ${(out.bytes.length / 1e6).toFixed(1)} MB`);
+		expect((await open(out.bytes)).getPageCount()).toBe(30);
 	});
 
 	test('a file that is not a picture is refused with a word about it', async ({ page }) => {

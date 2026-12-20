@@ -2,6 +2,7 @@ import type { IconName } from '../components/Ui.svelte';
 import { scanner, type Scanner } from './client';
 import type { Filter } from './enhance';
 import type { Quad } from './geometry';
+import { units, type Unit } from './unfinished';
 import { allPages, blob, erase, eraseAll, imageKey, photoKey, thumbKey, write, type Mode, type ScanPage } from './store';
 
 export const MODES: { id: Mode; icon: IconName; filter: Filter }[] = [
@@ -12,23 +13,7 @@ export const MODES: { id: Mode; icon: IconName; filter: Filter }[] = [
 	{ id: 'board', icon: 'chalkboard-simple', filter: 'board' }
 ];
 
-/** What leaves the scanner as one page: a page, or the two sides of a card on one sheet. */
-export type Unit = { pages: ScanPage[]; fit: boolean };
-export function units(pages: ScanPage[]): Unit[] {
-	const out: Unit[] = [];
-	const cards = new Map<string, Unit>();
-	for (const p of pages) {
-		const card = p.card && cards.get(p.card);
-		if (card) {
-			card.pages.push(p);
-			continue;
-		}
-		const unit: Unit = { pages: [p], fit: p.mode === 'receipt' };
-		if (p.card) cards.set(p.card, unit);
-		out.push(unit);
-	}
-	return out;
-}
+export { units } from './unfinished';
 
 /** The scan on the table: its pages (saved as they are taken) and their small pictures. */
 export function createScan() {
@@ -54,13 +39,13 @@ export function createScan() {
 	const renumber = () => s.pages.forEach((p, i) => (p.pos = i));
 
 	/** Cuts, flattens and enhances one page from its photo, and saves the result. */
-	async function make(id: string, straighten = false, photo?: Blob) {
+	async function make(id: string, straighten = false, photo?: Blob, held?: number) {
 		const p = s.pages[at(id)];
 		if (!p) return;
 		photo ??= await blob(photoKey(p.photo));
 		if (!photo) throw new Error('the photo is gone');
 		const { quad, turns, tilt, filter, half } = plain(p);
-		const made = await lab().make({ photo, look: { quad, turns, tilt, filter }, half, straighten });
+		const made = await lab().make({ photo, held, look: { quad, turns, tilt, filter }, half, straighten });
 		const i = at(id);
 		if (i < 0) return; // deleted meanwhile
 		Object.assign(s.pages[i], { width: made.width, height: made.height, tilt: made.tilt });
@@ -100,7 +85,7 @@ export function createScan() {
 					for (const p of both) Object.assign(p, common, { turns: 0, tilt: 0, width: 0, height: 0 });
 					await write(both.map(plain), { [photoKey(key)]: taken.photo });
 					await erase([], [photoKey(before), ...both.flatMap((p) => [imageKey(p.id), thumbKey(p.id)])]);
-					for (const p of both) await make(p.id, false, taken.photo);
+					for (const p of both) await make(p.id, false, taken.photo, taken.held);
 					return { sure: taken.sure, ids: both.map((p) => p.id) };
 				}
 				const fresh = (more: Partial<ScanPage>): ScanPage => ({
@@ -127,7 +112,7 @@ export function createScan() {
 				// The photo is safe on the disk before the slow part begins.
 				await write(list, { [photoKey(key)]: taken.photo });
 				s.pages.push(...list);
-				for (const p of list) await make(p.id, false, taken.photo);
+				for (const p of list) await make(p.id, false, taken.photo, taken.held);
 				return { sure: taken.sure, ids: list.map((p) => p.id) };
 			}),
 
@@ -201,17 +186,3 @@ export function createScan() {
 	};
 }
 export type Scan = ReturnType<typeof createScan>;
-
-/** How many pages an earlier visit left unfinished (for the card in "My files"). */
-export async function unfinished(): Promise<{ pages: number; at: number; thumb?: Blob } | null> {
-	try {
-		// Asking must not create an empty store on a device that never scanned.
-		const known = await indexedDB.databases?.();
-		if (known && !known.some((d) => d.name === 'office-lab-scan')) return null;
-		const list = await allPages();
-		if (!list.length) return null;
-		return { pages: units(list).length, at: Math.max(...list.map((p) => p.at)), thumb: await blob(thumbKey(list[0].id)) };
-	} catch {
-		return null;
-	}
-}

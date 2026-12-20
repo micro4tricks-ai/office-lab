@@ -21,6 +21,7 @@
 	import { createScan, units } from '#lib/scan/scan.svelte.ts';
 	import type { Mode } from '#lib/scan/store.ts';
 	import { say } from '#lib/toast.svelte.ts';
+	import { hue } from '#lib/tools-ui.ts';
 	import CopyButton from '#lib/widgets/CopyButton.svelte';
 	import { createRunner } from '#lib/workers/runner.svelte.ts';
 	import type { PageProps } from './$types';
@@ -103,7 +104,13 @@
 	}
 
 	// ---- what the file will weigh, measured on the first pages
-	let sizes = $state<Partial<Record<Quality, number>>>({});
+	let pictures = $state<Partial<Record<Quality, number>>>({});
+	/** Searchable text brings its two fonts into the file (measured: 230 KB). */
+	const FONTS = 230 * 1024;
+	const sizes = $derived.by(() => {
+		const more = choice.format === 'pdf' && choice.ocr ? FONTS : 0;
+		return Object.fromEntries(Object.entries(pictures).map(([q, n]) => [q, n + more])) as typeof pictures;
+	});
 	$effect(() => {
 		if (view !== 'review' || scan.state.busy || importing || !pages.length) return;
 		const list = units($state.snapshot(pages) as typeof pages);
@@ -113,7 +120,7 @@
 			const got = await scan.lab().estimate(some);
 			if (old) return;
 			const k = list.length / some.length;
-			sizes = { small: got.small * k, medium: got.medium * k, high: got.high * k };
+			pictures = { small: got.small * k, medium: got.medium * k, high: got.high * k };
 		})().catch((e) => console.warn('[office-lab] scan: no estimate', e));
 		return () => (old = true);
 	});
@@ -121,7 +128,7 @@
 	// ---- export
 	const today = () => {
 		const d = new Date();
-		return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+		return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join(lang === 'ar' ? '.' : '-'); // beside Arabic, only dots keep the date's order
 	};
 	let choice = $state<Choice>({ name: '', format: 'pdf', pageSize: 'a4', quality: 'medium', ocr: true, password: '' });
 	let exporting = $state(false);
@@ -198,7 +205,7 @@
 		clearing = false;
 		await scan.clear();
 		Object.assign(choice, { name: '', password: '' });
-		sizes = {};
+		pictures = {};
 		item = null;
 		view = android ? 'camera' : 'start';
 	}
@@ -324,7 +331,7 @@
 		/>
 	</div>
 {:else if item}
-	<div class="page tpage">
+	<div class="page tpage hue {hue('image-to-pdf')}">
 		<header class="thead">
 			<button class="iconbtn on-card" type="button" aria-label={t(lang, 'scan.backToPages')} onclick={review}><Ui name={back} /></button>
 			<div class="ttx"><h1 class="h1">{t(lang, 'nav.scan')}</h1></div>
@@ -332,7 +339,7 @@
 		<div class="work">
 			<section class="stage card"><DonePanel {lang} {item} tool={toolById('image-to-pdf')!} /></section>
 			<aside class="side card">
-				<div class="preview">
+				<div class="preview small">
 					<FilePreview file={new File([item.outputs[0].bytes as Uint8Array<ArrayBuffer>], item.outputs[0].name, { type: item.outputs[0].type })} width={380} />
 					<span class="muted">{t(lang, 'done.preview')}</span>
 				</div>
@@ -403,7 +410,12 @@
 		border-radius: 4px;
 		box-shadow: 0 0 0 1px var(--paper-line);
 	}
+	.preview.small {
+		width: min(240px, 100%);
+		margin-inline: auto;
+	}
 	.minipages {
+		padding: 4px;
 		overflow-y: auto;
 		align-content: start;
 	}

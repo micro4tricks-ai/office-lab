@@ -137,8 +137,8 @@
 					data-testid="scan-page"
 					onpointerdown={(e) => down(e, p.id)}
 				>
-					<button class="pick" type="button" aria-expanded={current === p.id} aria-label={name(i)} onclick={() => tap(p.id)} ondblclick={() => onedit(p.id)}>
-						<span class="thumb">
+					<button class="pagebtn" type="button" aria-expanded={current === p.id} aria-label={name(i)} onclick={() => tap(p.id)} ondblclick={() => onedit(p.id)}>
+						<span class="scanned">
 							{#if scan.state.thumbs[p.id]}<img src={scan.state.thumbs[p.id]} alt="" draggable="false" />{:else}<span class="wait"></span>{/if}
 						</span>
 						<span class="pn">{name(i)}</span>
@@ -207,7 +207,7 @@
 		cursor: grabbing;
 		box-shadow: var(--sh-float);
 	}
-	.pick {
+	.pagebtn {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -215,14 +215,14 @@
 		width: 100%;
 		cursor: inherit;
 	}
-	.thumb {
+	.scanned {
 		display: grid;
 		place-items: center;
 		width: 100%;
 		aspect-ratio: 3 / 4;
 		overflow: hidden;
 	}
-	.thumb img {
+	.scanned img {
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
@@ -253,6 +253,13 @@
 	}
 	.sum.two {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.sum.two b {
+		font-size: var(--fs-lg);
+	}
+	.pg .pga {
+		display: grid;
+		grid-template-columns: repeat(3, 40px);
 	}
 	.dialog:focus {
 		outline: none;

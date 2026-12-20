@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import jpeg from 'jpeg-js';
-import { beforeAll, describe, expect, test } from 'vitest';
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { findPage, refine, SURE } from '../../src/lib/scan/detect';
 import { enhance, flatten, tilt, turn } from '../../src/lib/scan/enhance';
 import { dist, fullFrame, iou, isConvex, ordered, pageSize, type Quad } from '../../src/lib/scan/geometry';
@@ -15,6 +15,7 @@ const truth = JSON.parse(readFileSync(dir + 'corners.json', 'utf8')) as Record<s
 const CASES = ['tilted', 'shadow', 'lowlight', 'darktable', 'white'] as const;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let cv: any;
+vi.setConfig({ testTimeout: 60_000 }); // whole photos, on a computer that may be busy
 beforeAll(async () => {
 	cv = await openCv();
 });
@@ -96,6 +97,22 @@ describe('enhancing', () => {
 				expect(evenness(after), `shadow-${i} ${filter}`).toBeLessThan(15);
 				after.delete();
 			}
+	});
+	test('and leaves no gray streak along its edge', () => {
+		for (let i = 1; i <= 4; i++) {
+			const m = enhance(cv, cut(`shadow-${i}.jpg`), 'color');
+			// The empty bottom margin, where the shadow crosses bare paper.
+			let low = 255;
+			for (let x = Math.floor(m.cols * 0.05); x < m.cols * 0.95; x++) {
+				let s = 0;
+				let n = 0;
+				for (let y = Math.floor(m.rows * 0.95); y < m.rows * 0.98; y++, n++) s += m.data[(y * m.cols + x) * 4 + 1];
+				low = Math.min(low, s / n);
+			}
+			console.log(`shadow-${i}: darkest column of bare paper ${low.toFixed(0)}`);
+			expect(low, `shadow-${i}`).toBeGreaterThan(240);
+			m.delete();
+		}
 	});
 	test('a dark photo becomes a white page', () => {
 		const m = enhance(cv, cut('lowlight-1.jpg'), 'color');

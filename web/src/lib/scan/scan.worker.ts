@@ -14,11 +14,11 @@ export type Ask =
 	| { kind: 'load' }
 	| { kind: 'find'; frame: ImageBitmap }
 	| { kind: 'take'; photo: Blob; name: string; hint?: Quad }
-	| { kind: 'make'; photo: Blob; look: Look; half?: 'left' | 'right'; straighten?: boolean }
+	| { kind: 'make'; held?: number; photo: Blob; look: Look; half?: 'left' | 'right'; straighten?: boolean }
 	| { kind: 'card'; sides: Blob[] }
 	| { kind: 'estimate'; pages: Blob[] };
 export type Seen = { quad: Quad | null; score: number; mark: Uint8Array };
-export type Taken = { photo: Blob; width: number; height: number; quad: Quad; sure: boolean };
+export type Taken = { photo: Blob; width: number; height: number; quad: Quad; sure: boolean; held: number };
 export type Made = { image: Blob; thumb: Blob; width: number; height: number; tilt: number };
 
 /** Photos are kept at this size at most: A4 at 300 dpi needs 3508, and phones have little memory. */
@@ -81,6 +81,14 @@ function mark(img: ImageData): Uint8Array {
 	return out;
 }
 
+/** The last photo, still unpacked: its page is nearly always made next, and unpacking it again is slow. */
+let held: { n: number; mat: CV } | undefined;
+let takes = 0;
+function letGo() {
+	held?.mat.delete();
+	held = undefined;
+}
+
 async function answer(ask: Ask): Promise<unknown> {
 	if (ask.kind === 'load') return void (await load());
 
@@ -100,6 +108,7 @@ async function answer(ask: Ask): Promise<unknown> {
 	}
 
 	if (ask.kind === 'take') {
+		letGo();
 		// Any picture the app can read (HEIC too), turned the right way up, as one kind of file.
 		const bytes = new Uint8Array(await ask.photo.arrayBuffer());
 		let { image } = await decodeImage({ name: ask.name, type: ask.photo.type, bytes });
@@ -114,19 +123,27 @@ async function answer(ask: Ask): Promise<unknown> {
 			const start = found && found.score >= SURE ? found.quad : ask.hint && scaled(ask.hint, image.width, image.height);
 			const sure = !!start;
 			const quad = start ? refine(cv, mat, start) : fullFrame(image.width, image.height);
-			return { photo, width: image.width, height: image.height, quad, sure } satisfies Taken;
-		} finally {
+			held = { n: ++takes, mat };
+			return { photo, width: image.width, height: image.height, quad, sure, held: takes } satisfies Taken;
+		} catch (e) {
 			mat.delete();
+			throw e;
 		}
 	}
 
 	if (ask.kind === 'make') {
 		const { cv } = await load();
 		const { look } = ask;
-		const image = await pixels(ask.photo);
-		let mat = cv.matFromImageData(image);
+		let mat: CV;
+		if (held && held.n === ask.held) {
+			mat = held.mat;
+			held = undefined;
+		} else {
+			letGo();
+			mat = cv.matFromImageData(await pixels(ask.photo));
+		}
 		try {
-			const quad = look.quad ?? fullFrame(image.width, image.height);
+			const quad = look.quad ?? fullFrame(mat.cols, mat.rows);
 			const size = look.width && look.height ? { width: look.width, height: look.height } : undefined;
 			const flat = flatten(cv, mat, quad, size);
 			mat.delete();

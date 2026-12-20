@@ -131,3 +131,12 @@ test('saving beside a file of the same name that is not ours', async ({ page }) 
 	await expect.poll(() => sh(`ls -1 '${dir}'`).split(/\r?\n/).filter(Boolean).sort(), { timeout: 20_000 }).toEqual(['alpha (2).jpg', 'alpha.jpg']);
 	expect(sh(`cat '${dir}/alpha.jpg'`).trim()).toBe('theirs');
 });
+
+test('the live camera opens in the Scanner on Android', async ({ page }) => {
+	test.skip(process.env.APP_SHELL !== 'android', 'the website run plays a film into the camera');
+	const { execFileSync } = await import('node:child_process');
+	execFileSync('adb', ['shell', 'pm grant io.github.micro4tricks_ai.officelab android.permission.CAMERA']);
+	await page.goto('ar/scan/');
+	await expect(page.getByTestId('scan-video')).toHaveAttribute('data-live', 'true', { timeout: 40_000 });
+	await expect.poll(() => page.getByTestId('scan-video').evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 20_000 }).toBeGreaterThan(0);
+});
