@@ -139,7 +139,7 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done
 - First visit saves only the shell (~1 MB); everything else on use, or all at once on request / for the installed app — not 55 MB for every visitor.
 - Small CSS inlined (`inlineStyleThreshold: 8192`): a tool page linked 16 stylesheets (tool page performance 89 → 94).
 - Lighthouse 12 dropped the PWA category: "installable" is checked by the manifest e2e test instead.
-- Name: **Office Lab** / «المعمل» (owner renamed from Hawwil). Repo `micro4tricks-ai/office-lab`, local `C:\Users\Admin\projects\office-lab`.
+- Name: **Rozma** / «روزمة» since 2026-12-20 (before: Office Lab / «المعمل», and Hawwil). Repo `micro4tricks-ai/office-lab`, local `E:\Projects\office-lab` (a USB drive that can drop out when a build and tests run on it together).
 - SvelteKit **3** (what `sv create` installs now): config in `web/vite.config.ts`, `#lib/...` imports with file extensions.
 - `/` redirects to `/ar/` (or `/en/` if chosen before, saved in localStorage). `trailingSlash: 'always'` for Pages.
 - `<html lang dir>` set at prerender in `hooks.server.ts`; theme set client-side (no inline script → CSP-friendly).
@@ -183,7 +183,7 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done
 - CSP keeps 'unsafe-inline' for scripts (SvelteKit start-up script, Markdown preview iframe) — connect-src 'self' is what stops files leaving.
 
 ## Next step (exact)
-- **Since 2026-12-20 the plan is `office-lab-apps-roadmap.md`** (Windows, Linux, Android apps; no VPS). Stage 0 is done and approved (Electron + Capacitor, 2026-12-20); stage 1 (design by Fable) is next; results in `docs/APPS-STAGE-0.md`. Build: `APP=1 npm run build` → `web/build-app`; tests inside the apps: `npx playwright test -c playwright.apps.config.ts`; Linux + Android: `.github/workflows/apps.yml`.
+- **Since 2026-12-20 the plan is `office-lab-apps-roadmap.md`** (Windows, Linux, Android apps; no VPS). Stages 0 to 2 are merged; stage 3 (desktop) is on `apps-stage-3`: left are updates through GitHub Releases, signing research, the tool table with real results, and install/uninstall on clean machines. Stage 0 results in `docs/APPS-STAGE-0.md`. Build: `APP=1 npm run build` → `web/build-app`; tests inside the apps: `npx playwright test -c playwright.apps.config.ts`; Linux + Android: `.github/workflows/apps.yml`.
 - The roadmap's three stages are done. Next: the owner's OK on Part B (PR), then hosting the server version (deploy/DEPLOY.md) — and the roadmap's "Later ideas" only when the owner asks.
 - Planned work is done except accounts/payments (commercial phase, needs its own plan with the owner).
 - Pages has no custom domain: Search Console wants robots.txt at the domain root, so submit sitemap.xml by hand (or move to the VPS domain).

@@ -166,6 +166,9 @@ kbd{font:inherit;font-size:var(--fs-xs);color:var(--muted);border:1px solid var(
 .shelves{display:grid;grid-template-columns:repeat(var(--cols,12),minmax(0,1fr));gap:12px;margin-top:16px;--cell:var(--pitch)}
 .shelf{padding:10px 6px 4px}
 .cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,128px))}
+/* Until pack.ts has measured the page (a slow phone shows this for a moment): one group under the other. */
+.shelves:not([style])>.shelf{grid-column:1/-1}
+.shelves:not([style]) .cells{grid-template-columns:repeat(auto-fill,minmax(var(--pitch),1fr))}
 .shelf.pcshelf{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
 .pcnote{display:flex;gap:10px;align-items:center;margin:4px 8px 6px;font-size:var(--fs-sm);color:var(--muted)}
 .found{margin:16px 6px 0;font-size:var(--fs-sm);color:var(--muted)}
