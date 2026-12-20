@@ -60,6 +60,12 @@ test.describe('scanner', () => {
 		for (const w of ['الصيانة', 'المبنى', 'maintenance', '4750']) expect(text).toContain(w);
 		// What to do with it next.
 		for (const id of ['sign-pdf', 'compress-pdf']) await expect(page.locator(`[data-tool="${id}"]`)).toBeVisible();
+		await page.getByRole('button', { name: 'Merge with another PDF' }).click();
+		await expect(page.getByTestId('run')).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Add another file' })).toBeVisible();
+		await page.locator('input[type=file][multiple]').setInputFiles([fileURLToPath(new URL('../fixtures/pdf/text3.pdf', import.meta.url))]);
+		await page.getByTestId('run').click();
+		await expect(page.locator('[data-status="done"]')).toBeVisible({ timeout: 30_000 });
 	});
 
 	test('five hard photos: every page is found; move, turn, delete; it all survives closing the app', async ({ page }) => {
@@ -169,6 +175,8 @@ test.describe('scanner', () => {
 		await expect(page.getByTestId('scan-text')).toHaveValue(/الصيانة/, { timeout: 120_000 });
 	});
 
+	/** A phone in the test lab has little memory and no speed: fewer there. */
+	const MANY = process.env.APP_SHELL === 'android' ? 6 : 30;
 	test('thirty phone-sized photos (12 megapixels each) in one scan', async ({ page }, info) => {
 		test.skip(info.project.name !== 'desktop', 'one run is enough');
 		test.setTimeout(600_000);
@@ -176,25 +184,60 @@ test.describe('scanner', () => {
 		const input = page.getByTestId('scan-input');
 		await expect(input).toBeAttached({ timeout: 20_000 });
 		await input.evaluate(
-			async (el: HTMLInputElement, jpg) => {
+			async (el: HTMLInputElement, { jpg, many }) => {
 				const small = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${jpg}`)).blob());
 				const c = new OffscreenCanvas(3000, 4000);
 				c.getContext('2d')!.drawImage(small, 0, 0, 3000, 4000);
 				const photo = await c.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
 				const all = new DataTransfer();
-				for (let i = 0; i < 30; i++) all.items.add(new File([photo], `photo-${i + 1}.jpg`, { type: 'image/jpeg' }));
+				for (let i = 0; i < many; i++) all.items.add(new File([photo], `photo-${i + 1}.jpg`, { type: 'image/jpeg' }));
 				el.files = all.files;
 				el.dispatchEvent(new Event('change', { bubbles: true }));
 			},
-			readFileSync(photo('tilted-4')).toString('base64')
+			{ jpg: readFileSync(photo('tilted-4')).toString('base64'), many: MANY }
 		);
 		const began = Date.now();
-		await expect(page.getByText('30 pages').first()).toBeVisible({ timeout: 400_000 });
-		await ready(page, 30);
+		await expect(page.getByText(`${MANY} pages`).first()).toBeVisible({ timeout: 400_000 });
+		await ready(page, MANY);
 		const made = Date.now();
 		const out = await exportAs(page, () => noText(page));
-		console.log(`30 pages: prepared in ${((made - began) / 1000).toFixed(1)} s, PDF in ${((Date.now() - made) / 1000).toFixed(1)} s, ${(out.bytes.length / 1e6).toFixed(1)} MB`);
-		expect((await open(out.bytes)).getPageCount()).toBe(30);
+		console.log(`${MANY} pages: prepared in ${((made - began) / 1000).toFixed(1)} s, PDF in ${((Date.now() - made) / 1000).toFixed(1)} s, ${(out.bytes.length / 1e6).toFixed(1)} MB`);
+		expect((await open(out.bytes)).getPageCount()).toBe(MANY);
+	});
+
+	test('a 60-megapixel photo, and a phone that kills the worker: the scan goes on', async ({ page }, info) => {
+		test.skip(info.project.name !== 'desktop', 'one run is enough');
+		test.skip(process.env.APP_SHELL === 'android', 'making the photo itself needs more memory than the emulator has');
+		const workers: { url(): string; evaluate(f: () => void): Promise<void> }[] = [];
+		page.on('worker', (w) => workers.push(w));
+		await page.goto('en/scan/');
+		const input = page.getByTestId('scan-input');
+		await expect(input).toBeAttached({ timeout: 20_000 });
+		await input.evaluate(
+			async (el: HTMLInputElement, jpg) => {
+				const small = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${jpg}`)).blob());
+				const c = new OffscreenCanvas(6720, 8960);
+				c.getContext('2d')!.drawImage(small, 0, 0, 6720, 8960);
+				const all = new DataTransfer();
+				all.items.add(new File([await c.convertToBlob({ type: 'image/jpeg', quality: 0.8 })], 'huge.jpg', { type: 'image/jpeg' }));
+				el.files = all.files;
+				el.dispatchEvent(new Event('change', { bubbles: true }));
+			},
+			readFileSync(photo('tilted-3')).toString('base64')
+		);
+		await ready(page, 1);
+		await expect(page.getByText('Check the edges')).toHaveCount(0);
+
+		// The worker dies; the next picture fails or not, but the one after it works again.
+		await workers.find((w) => w.url().includes('scan.worker'))!.evaluate(() => {
+			setTimeout(() => {
+				throw new Error('killed');
+			});
+		});
+		await page.waitForTimeout(500);
+		await page.getByRole('button', { name: 'Add a page' }).click();
+		await page.getByTestId('scan-input').setInputFiles([photo('white-3')]);
+		await ready(page, 2);
 	});
 
 	test('a file that is not a picture is refused with a word about it', async ({ page }) => {

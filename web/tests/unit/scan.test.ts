@@ -6,6 +6,7 @@ import { findPage, refine, SURE } from '../../src/lib/scan/detect';
 import { enhance, flatten, tilt, turn } from '../../src/lib/scan/enhance';
 import { dist, fullFrame, iou, isConvex, ordered, pageSize, type Quad } from '../../src/lib/scan/geometry';
 import { units } from '../../src/lib/scan/scan.svelte';
+import { jpegSize } from '../../src/lib/scan/read-photo';
 import { steady } from '../../src/lib/scan/steady';
 import type { ScanPage } from '../../src/lib/scan/store';
 import { openCv } from '../scan-cv';
@@ -191,4 +192,12 @@ test('the two sides of a card leave as one sheet, where the first side is', () =
 	const p = (id: string, card?: string) => ({ id, card, mode: card ? 'card' : 'document' }) as ScanPage;
 	const u = units([p('a'), p('b', 'x'), p('c'), p('d', 'x'), p('e', 'y')]);
 	expect(u.map((x) => x.pages.map((q) => q.id))).toEqual([['a'], ['b', 'd'], ['c'], ['e']]);
+});
+
+test('a photo says how big it is, turned the way it is seen, without being unpacked', () => {
+	expect(jpegSize(readFileSync(dir + 'tilted-1.jpg'))).toEqual({ width: 960, height: 1280 });
+	const turned = readFileSync(dir + '../images/photo.jpg');
+	const { width, height } = jpeg.decode(turned);
+	expect(jpegSize(turned)).toEqual({ width: height, height: width });
+	expect(jpegSize(readFileSync(dir + '../images/alpha.png'))).toBeNull();
 });

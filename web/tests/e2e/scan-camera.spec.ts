@@ -16,7 +16,7 @@ test.use({
 });
 
 test('the live camera finds the page and takes it by itself, each page once', async ({ page }, info) => {
-	test.skip(!!process.env.APP_SHELL || !!process.env.APP_NAME || info.project.name !== 'desktop', 'Chromium only');
+	test.skip(!!process.env.APP_SHELL || !!process.env.APP_NAME || !!process.env.APP_EXECUTABLE || info.project.name !== 'desktop', 'Chromium only');
 	test.setTimeout(60_000);
 	await page.goto('en/scan/');
 	await page.getByRole('button', { name: 'Use the webcam' }).click();

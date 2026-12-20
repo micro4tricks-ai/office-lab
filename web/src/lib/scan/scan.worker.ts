@@ -3,10 +3,10 @@
  * The scanner's own long-lived worker: OpenCV is loaded once when the scanner opens and stays until
  * it closes. One message at a time; every Mat is deleted before the answer goes back.
  */
-import { decodeImage } from '../adapters/image/decode';
 import { evenLight, skewAngle, toGray } from '../adapters/ocr/prepare';
 import { findPage, refine, SURE, type CV } from './detect';
 import { enhance, flatten, tilt, turn, type Filter } from './enhance';
+import { readPhoto } from './read-photo';
 import { fullFrame, scaled, type Quad } from './geometry';
 
 export type Look = { quad: Quad | null; turns: number; tilt: number; filter: Filter; width?: number; height?: number };
@@ -110,11 +110,8 @@ async function answer(ask: Ask): Promise<unknown> {
 	if (ask.kind === 'take') {
 		letGo();
 		// Any picture the app can read (HEIC too), turned the right way up, as one kind of file.
-		const bytes = new Uint8Array(await ask.photo.arrayBuffer());
-		let { image } = await decodeImage({ name: ask.name, type: ask.photo.type, bytes });
-		const max = Math.max(image.width, image.height);
-		const photo = await jpeg(image, 0.92, PHOTO_MAX);
-		if (max > PHOTO_MAX) image = await pixels(photo);
+		const image = await readPhoto(ask.photo, ask.name, PHOTO_MAX);
+		const photo = await jpeg(image, 0.92);
 		const { cv } = await load();
 		const mat = cv.matFromImageData(image);
 		try {

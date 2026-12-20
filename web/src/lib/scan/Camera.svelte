@@ -41,6 +41,8 @@
 
 	/** The live picture is searched at this width: enough to find a page, quick on a phone. */
 	const SEEN = 480;
+	/** The longest side asked of the camera (A4 at 300 dpi is 3508). */
+	const PHOTO_MAX = 4096;
 
 	let video: HTMLVideoElement;
 	let gallery: HTMLInputElement;
@@ -146,11 +148,18 @@
 
 	/** The camera's own still photo where there is one (much sharper), else the picture on the screen. */
 	async function photo(): Promise<Blob | null> {
-		type Still = { takePhoto(): Promise<Blob> };
+		type Range = { min: number; max: number };
+		type Still = { takePhoto(o?: object): Promise<Blob>; getPhotoCapabilities(): Promise<{ imageWidth?: Range; imageHeight?: Range }> };
 		const Capture = (globalThis as unknown as { ImageCapture?: new (t: MediaStreamTrack) => Still }).ImageCapture;
 		if (Capture)
 			try {
-				const shot = await Promise.race([new Capture(stream!.getVideoTracks()[0]).takePhoto(), rest(5000)]);
+				const cam = new Capture(stream!.getVideoTracks()[0]);
+				// Some phones would hand over 50 or 108 megapixels: more than a page needs, and more than they can hold.
+				const can = await Promise.race([cam.getPhotoCapabilities(), rest(1500)]);
+				const [w, h] = [can?.imageWidth?.max ?? 0, can?.imageHeight?.max ?? 0];
+				const k = PHOTO_MAX / Math.max(w, h, 1);
+				const size = w && h && k < 1 ? { imageWidth: Math.round(w * k), imageHeight: Math.round(h * k) } : undefined;
+				const shot = await Promise.race([cam.takePhoto(size), rest(6000)]);
 				if (shot && shot.size > 1000) return shot;
 			} catch {
 				/* some cameras refuse: take the frame */

@@ -765,5 +765,6 @@
 	"scan.clearText": "The scanned pages ({pages}) are deleted for good. Files you exported from it are not touched.",
 	"scan.clearSaved": "Only the scanned pages are deleted. Save the file first if you have not yet.",
 	"scan.keepScan": "Keep the scan",
-	"scan.open": "Open the scan"
+	"scan.open": "Open the scan",
+	"scan.merge": "Merge with another PDF"
 }

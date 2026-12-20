@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import DonePanel from '#lib/components/DonePanel.svelte';
 	import FilePreview from '#lib/components/FilePreview.svelte';
 	import type { Item } from '#lib/components/ResultList.svelte';
 	import Ui from '#lib/components/Ui.svelte';
-	import { takeHandoff } from '#lib/handoff.ts';
+	import { handOff, takeHandoff } from '#lib/handoff.ts';
 	import { pageCount, t } from '#lib/i18n/index.ts';
 	import { platform } from '#lib/platform/index.ts';
 	import { keepResults } from '#lib/recent.svelte.ts';
@@ -172,6 +173,10 @@
 			}
 		}
 		progress = null;
+	}
+	function merge() {
+		handOff(item!.outputs.map((o) => new File([o.bytes as Uint8Array<ArrayBuffer>], o.name, { type: o.type })));
+		goto(resolve('/[lang]/[tool]', { lang, tool: 'merge-pdf' }) + '/');
 	}
 	/** Stops the work: the runner has no softer way than closing its workers. */
 	function cancel() {
@@ -343,6 +348,7 @@
 					<FilePreview file={new File([item.outputs[0].bytes as Uint8Array<ArrayBuffer>], item.outputs[0].name, { type: item.outputs[0].type })} width={380} />
 					<span class="muted">{t(lang, 'done.preview')}</span>
 				</div>
+				{#if item.outputs[0].type === 'application/pdf'}<button class="btn soft wide" type="button" onclick={merge}><Ui name="stack" />{t(lang, 'scan.merge')}</button>{/if}
 				{#if !android}<button class="btn soft wide" type="button" onclick={() => printPages(sheets, item!.outputs[0].name)}><Ui name="printer" />{t(lang, 'scan.print')}</button>{/if}
 				<button class="btn ghost wide" type="button" onclick={review}><Ui name="plus" />{t(lang, 'scan.addMore')}</button>
 				<button class="btn ghost wide" type="button" onclick={() => (clearing = true)}><Ui name="scan" />{t(lang, 'scan.new')}</button>

@@ -149,11 +149,12 @@ export function createScan() {
 		async remove(id: string) {
 			const p = s.pages[at(id)];
 			if (!p) return;
+			const gone = [imageKey(id), thumbKey(id)];
+			if (!s.pages.some((x) => x.id !== id && x.photo === p.photo)) gone.push(photoKey(p.photo));
+			// Off the device first: a page that left the screen must not come back next time.
+			await erase([id], gone);
 			s.pages = s.pages.filter((x) => x.id !== id);
 			renumber();
-			const gone = [imageKey(id), thumbKey(id)];
-			if (!s.pages.some((x) => x.photo === p.photo)) gone.push(photoKey(p.photo));
-			await erase([id], gone);
 			await write(plain(s.pages));
 			if (s.thumbs[id]) URL.revokeObjectURL(s.thumbs[id]);
 			delete s.thumbs[id];
