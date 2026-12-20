@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/styles/admin.css';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';

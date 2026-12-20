@@ -1,79 +1,157 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import { onMount, tick } from 'svelte';
+	import FilePreview from '#lib/components/FilePreview.svelte';
 	import Seo from '#lib/components/Seo.svelte';
-	import { absolute, BASE as base } from '#lib/seo.ts';
-	import HomeDrop from '#lib/components/HomeDrop.svelte';
-	import ToolCard from '#lib/components/ToolCard.svelte';
-	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
-	import { t } from '#lib/i18n/index.ts';
-	import { CATEGORIES, type Category } from '#lib/registry/types.ts';
-	import { haystack, matches } from '#lib/search-text.ts';
+	import Tile from '#lib/components/Tile.svelte';
+	import ToolCell from '#lib/components/ToolCell.svelte';
+	import Ui, { type IconName } from '#lib/components/Ui.svelte';
+	import { serverInfo } from '#lib/config.ts';
 	import { handOff } from '#lib/handoff.ts';
+	import { formatSize, t } from '#lib/i18n/index.ts';
+	import { packShelves } from '#lib/pack.ts';
+	import { IS_APP, platform } from '#lib/platform/index.ts';
+	import { resolve } from '$app/paths';
+	import { haystack, matches, normalize } from '#lib/search-text.ts';
 	import { search } from '#lib/search.svelte.ts';
+	import { absolute, BASE as base } from '#lib/seo.ts';
+	import { BUNDLED, homeTools, siteConfig, type SiteConfig } from '#lib/site-config.ts';
 	import { reportNoResult } from '#lib/stats.ts';
-	import { BUNDLED, homeTools, safeLink, siteConfig, type SiteConfig } from '#lib/site-config.ts';
 	import { ext, kindOf, suggest } from '#lib/suggest.ts';
+	import { GROUPS, MOST_USED, TABS } from '#lib/tools-ui.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const lang = $derived(data.lang);
 
-	let active = $state<Category | 'all'>('all');
-	let caps = $state(new Set<string>());
-	/** Files given on the homepage (drop, choose, paste): kept in memory only. */
-	let dropped = $state<File[]>([]);
-	let fromCamera = $state(false);
-	let deleteMin = $state(DELETE_AFTER_MIN);
+	const ICONS: Record<string, IconName> = {
+		all: 'squares-four', pdf: 'file-pdf', image: 'image', data: 'table', document: 'file-text',
+		ocr: 'scan', office: 'briefcase', files: 'folder-simple', media: 'film-strip', ebook: 'book-open'
+	};
 
-	// Everything on this page comes from the site config (names, order, categories, featured):
-	// the bundled copy at first, then the one saved in the admin dashboard (server version), so a
-	// change there shows here without a rebuild (roadmap Stage 3 B2).
+	let active = $state('all');
+	let caps = $state(new Set<string>());
+	/** Files given here (drop, choose, paste, camera): kept in memory only. */
+	let given = $state<File[]>([]);
+	let fromCamera = $state(false);
+	// Which tools are switched on comes from the site config (the dashboard, server version only).
 	let cfg = $state<SiteConfig>(BUNDLED);
+	let android = $state(false);
+	let mac = $state(false);
+
+	let fileInput: HTMLInputElement;
+	let cameraInput: HTMLInputElement;
+	let box: HTMLInputElement;
+	let tabs: HTMLElement;
+	let over = $state(false);
+	let depth = 0;
 
 	onMount(async () => {
+		android = platform() === 'android';
+		mac = navigator.userAgent.includes('Mac');
+		if (fileInput.files?.length) picked(fileInput); // chosen before the scripts ran
 		const [s, live] = await Promise.all([serverInfo(), siteConfig()]);
 		caps = s.tools;
-		deleteMin = s.deleteAfterMin;
 		cfg = live;
 	});
 
 	const shown = $derived(homeTools(cfg));
-	const used = $derived(CATEGORIES.filter((c) => shown.some((e) => e.category === c)));
-	const featured = $derived(shown.filter((e) => e.featured));
+	const on = $derived(new Map(shown.map((e) => [e.id, e])));
+	const usable = (id: string) => on.get(id)!.runsOn === 'device' || caps.has(id);
 
-	// Roadmap Stage 2.2: tools that take the given files, most relevant first.
-	const suggestions = $derived(suggest(dropped, shown, { serverTools: caps, camera: fromCamera }));
-	const types = $derived([...new Set(dropped.map((f) => (ext(f.name) || f.type || '?').toUpperCase()))].join(lang === 'ar' ? '، ' : ', '));
-	// Only files no tool knows (e.g. .xyz): say so, even if "any file" tools (ZIP, rename) still fit.
-	const unknown = $derived(dropped.length > 0 && dropped.every((f) => kindOf(f) === 'other'));
-	const counts = $derived(Object.fromEntries(used.map((c) => [c, shown.filter((e) => e.category === c).length])));
-
-	// Search (roadmap Stage 1.6): as you type, Arabic and English names and descriptions,
-	// ignoring diacritics and alef / ya / ta-marbuta spellings (lib/search-text.ts).
+	const q = $derived(search.q.trim());
 	const hays = $derived(new Map(shown.map((e) => [e.id, haystack(e)])));
-	const visible = $derived(
-		shown.filter((e) => (active === 'all' || e.category === active) && matches(hays.get(e.id)!, search.q))
-	);
-
+	const found = $derived(q ? shown.filter((e) => matches(hays.get(e.id)!, q)) : []);
+	/** Tools whose name says it come first, with their description; the rest follow as icons. */
+	const named = (e: (typeof shown)[number]) => matches(normalize(`${e.ar.name} ${e.en.name}`), q);
+	const hits = $derived(found.filter(named).slice(0, 8));
+	const near = $derived(found.filter((e) => !hits.includes(e)));
 	// A search that finds nothing is reported (server version only), once it has settled.
 	$effect(() => {
-		const q = search.q;
-		if (visible.length || q.trim().length < 2) return;
+		if (found.length || q.length < 2) return;
 		const timer = setTimeout(() => reportNoResult(q), 1500);
 		return () => clearTimeout(timer);
 	});
 
+	const suggestions = $derived(suggest(given, shown, { serverTools: caps, camera: fromCamera }));
+	const types = $derived([...new Set(given.map((f) => (ext(f.name) || f.type || '?').toUpperCase()))].join(lang === 'ar' ? '، ' : ', '));
+	const unknown = $derived(given.length > 0 && given.every((f) => kindOf(f) === 'other'));
+
+	/** With files given, the best few lead and the shelves keep only the other tools that take them. */
+	const LEAD = 12;
+	const rest = $derived(new Set(suggestions.slice(LEAD).map((e) => e.id)));
 	const groups = $derived(
-		used
-			.map((c) => ({ c, list: visible.filter((t) => t.category === c) }))
-			.filter((g) => g.list.length)
+		GROUPS.filter((g) => active === 'all' || g.category === active)
+			.map((g) => ({ ...g, tools: g.tools.filter((x) => on.has(x.id) && usable(x.id) && (!given.length || rest.has(x.id))) }))
+			.filter((g) => g.tools.length)
 	);
+	/** Tools that need an engine this device doesn't have: together at the end, never a broken button. */
+	const missing = $derived(
+		given.length ? [] : GROUPS.filter((g) => active === 'all' || g.category === active).flatMap((g) => g.tools.filter((x) => on.has(x.id) && !usable(x.id)))
+	);
+	const count = $derived(groups.reduce((n, g) => n + g.tools.length, 0) + missing.length);
+
+	function give(files: File[], camera = false) {
+		if (!files.length) return;
+		given = files;
+		fromCamera = camera;
+		search.q = '';
+	}
+	function picked(el: HTMLInputElement, camera = false) {
+		const list = [...(el.files ?? [])];
+		el.value = '';
+		give(list, camera);
+	}
+	/** Ctrl+V with files (a screenshot, files copied in the file manager) anywhere on the page. */
+	function paste(e: ClipboardEvent) {
+		const list = [...(e.clipboardData?.files ?? [])];
+		if (!list.length) return; // plain text: leave it to the field it is pasted into
+		e.preventDefault();
+		// Pasted screenshots are all called "image.png": give each its own name.
+		give(list.map((f, i) => (f.name === 'image.png' && list.length > 1 ? new File([f], `image-${i + 1}.png`, { type: f.type }) : f)));
+	}
+	/** Ctrl+K or "/" jumps to the search box (unless you are typing somewhere already). */
+	function keys(e: KeyboardEvent) {
+		const k = (e.ctrlKey || e.metaKey) && e.code === 'KeyK';
+		if (!k) {
+			if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+			if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+		}
+		e.preventDefault();
+		box.focus();
+		box.select();
+	}
+	async function pickTab(id: string) {
+		active = id;
+		await tick();
+		tabs.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+	}
+	const more = () => tabs.scrollBy({ left: (lang === 'ar' ? -1 : 1) * tabs.clientWidth * 0.7, behavior: 'smooth' });
+	const at = (id: string) => resolve('/[lang]/[tool]', { lang, tool: id }) + '/';
 </script>
+
+<svelte:window
+	onpaste={paste}
+	onkeydown={keys}
+	ondragenter={(e) => {
+		if (!e.dataTransfer?.types.includes('Files')) return;
+		depth++;
+		over = true;
+	}}
+	ondragover={(e) => e.preventDefault()}
+	ondragleave={() => {
+		if (--depth <= 0) over = false;
+	}}
+	ondrop={(e) => {
+		e.preventDefault();
+		over = false;
+		depth = 0;
+		give([...(e.dataTransfer?.files ?? [])]);
+	}}
+/>
 
 <Seo
 	{lang}
-	title="{t(lang, 'app.name')} — {t(lang, 'app.tagline')}"
+	title={t(lang, 'app.name')}
 	desc={t(lang, 'app.description')}
 	path=""
 	data={{
@@ -87,224 +165,158 @@
 	}}
 />
 
-<!-- The search box is in the sticky header bar (Header.svelte); no hero (roadmap Stage 1.2). -->
-<h1 class="visually-hidden">{t(lang, 'app.name')}</h1>
-
-<div class="container body">
-	<HomeDrop
-		{lang}
-		files={dropped}
-		onfiles={(f, camera = false) => {
-			dropped = f;
-			fromCamera = camera;
-		}}
-		onclear={() => (dropped = [])}
-	/>
-
-	{#if dropped.length}
-		<section class="group suggest" aria-labelledby="suggest-h" aria-live="polite">
-			<h2 id="suggest-h"><Icon name="star" />{t(lang, 'home.suggested')}</h2>
-			{#if unknown || !suggestions.length}
-				<p class="none" role="status">{t(lang, 'home.noMatch', { types })}</p>
-			{/if}
-			{#if suggestions.length}
-				<ul class="grid">
-					{#each suggestions as e (e.id)}
-						<li>
-							<ToolCard
-								tool={e.tool}
-								{lang}
-								name={e[lang].name}
-								desc={e[lang].desc}
-								category={e.category}
-								runsOn={e.runsOn}
-								available
-								{deleteMin}
-								idPrefix="suggest-"
-								onpick={() => handOff(dropped)}
-							/>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
-	{/if}
-
-	{#if used.length > 1}
-		<div class="chips" role="group" aria-label={t(lang, 'cat.filter')}>
-			<button type="button" aria-pressed={active === 'all'} onclick={() => (active = 'all')}>
-				{t(lang, 'cat.all')}<span class="count">{shown.length}</span>
-			</button>
-			{#each used as c (c)}
-				<button type="button" aria-pressed={active === c} onclick={() => (active = c)}>
-					<Icon name={c} size={16} />
-					{t(lang, `cat.${c}`)}<span class="count">{counts[c]}</span>
-				</button>
-			{/each}
+<div class="page home" class:over {@attach packShelves}>
+	<h1 class="visually-hidden">{t(lang, 'app.name')}</h1>
+	<div class="homehead">
+		<header class="top">
+			<a class="brand mob" href={resolve('/[lang]', { lang }) + '/'} aria-label={t(lang, 'app.name')}>
+				<span class="logo"><Ui name="flask" w="fill" /></span><span class="bname">{t(lang, 'app.name')}</span>
+			</a>
+			<div class="search" role="search">
+				<Ui name="magnifying-glass" />
+				<label class="visually-hidden" for="q">{t(lang, 'search.label')}</label>
+				<input id="q" type="search" bind:this={box} bind:value={search.q} placeholder={t(lang, 'search.placeholder')} autocomplete="off" enterkeyhint="search" aria-keyshortcuts="/ Control+K" />
+				{#if search.q}
+					<button class="iconbtn sm" type="button" onclick={() => ((search.q = ''), box.focus())} aria-label={t(lang, 'search.clear')}><Ui name="x" /></button>
+				{:else}<kbd>{mac ? '⌘' : 'Ctrl'} K</kbd>{/if}
+			</div>
+			<button class="iconbtn on-card camera" type="button" onclick={() => cameraInput.click()} aria-label={t(lang, 'home.camera')}><Ui name="camera" /></button>
+			<button class="btn openbtn" type="button" onclick={() => fileInput.click()} aria-label={t(lang, 'home.open')}><Ui name="folder-open" w="fill" /><span>{t(lang, 'home.open')}</span></button>
+		</header>
+		<div class="tabswrap">
+			<div class="tabs" role="group" aria-label={t(lang, 'cat.filter')} bind:this={tabs}>
+				{#each TABS as c (c.id)}
+					<button class="tab" class:on={active === c.id} type="button" aria-pressed={active === c.id} onclick={() => pickTab(c.id)}>
+						<Ui name={ICONS[c.id]} w={active === c.id ? 'fill' : 'regular'} /><span>{c[lang]}</span>
+					</button>
+				{/each}
+			</div>
+			<div class="tabsmore"><button class="iconbtn" type="button" onclick={more} aria-label={t(lang, 'cat.more')}><Ui name={lang === 'ar' ? 'caret-left' : 'caret-right'} w="bold" /></button></div>
 		</div>
-	{/if}
+	</div>
 
-	<!-- Roadmap Stage 1.5: the tools marked "featured" in the site config, while not searching. -->
-	{#if featured.length && active === 'all' && !search.q.trim() && !dropped.length}
-		<section class="group featured" aria-labelledby="featured-h">
-			<h2 id="featured-h"><Icon name="star" />{t(lang, 'home.featured')}</h2>
-			<ul class="grid">
-				{#each featured as e (e.id)}
-					<li>
-						<ToolCard
-							tool={e.tool}
-							{lang}
-							name={e[lang].name}
-							desc={e[lang].desc}
-							category={e.category}
-							runsOn={e.runsOn}
-							available={e.runsOn === 'device' || caps.has(e.id)}
-							{deleteMin}
-							idPrefix="featured-"
-						/>
-					</li>
-				{/each}
-			</ul>
-		</section>
-	{/if}
+	<input bind:this={fileInput} class="visually-hidden" type="file" multiple tabindex="-1" aria-hidden="true" onchange={(e) => picked(e.currentTarget)} data-testid="home-file-input" />
+	<input bind:this={cameraInput} class="visually-hidden" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" onchange={(e) => picked(e.currentTarget, true)} data-testid="home-camera-input" />
 
-	{#each groups as g (g.c)}
-		<section class="group" aria-labelledby="cat-{g.c}">
-			<h2 id="cat-{g.c}"><Icon name={g.c} />{t(lang, `cat.${g.c}`)}</h2>
-			<ul class="grid">
-				{#each g.list as e (e.id)}
-					<li>
-						<ToolCard
-							tool={e.tool}
-							{lang}
-							name={e[lang].name}
-							desc={e[lang].desc}
-							category={e.category}
-							runsOn={e.runsOn}
-							available={e.runsOn === 'device' || caps.has(e.id)}
-							{deleteMin}
-						/>
-					</li>
-				{/each}
-			</ul>
-		</section>
+	{#if q}
+		{#if found.length}
+			{#if hits.length}
+				<p class="found" role="status">{t(lang, 'search.hits', { n: hits.length, q })}</p>
+				<div class="hits">
+					{#each hits as e (e.id)}
+						<a class="hit card" href={at(e.id)} aria-label={e[lang].name}>
+							<Tile id={e.id} />
+							<span class="grow"><strong>{e[lang].name}</strong><small>{e[lang].desc}</small></span>
+							<Ui name={lang === 'ar' ? 'arrow-left' : 'arrow-right'} />
+						</a>
+					{/each}
+				</div>
+			{/if}
+			{#if near.length}
+				<p class="found">{t(lang, 'search.near')}</p>
+				<div class="results card">{#each near as e (e.id)}<ToolCell id={e.id} {lang} off={!usable(e.id)} />{/each}</div>
+			{/if}
+		{:else}
+			<section class="empty">
+				<Ui name="magnifying-glass" w="duotone" />
+				<p role="status">{t(lang, 'search.none')}</p>
+			</section>
+		{/if}
 	{:else}
-		<p class="none" role="status">{t(lang, 'search.none')}</p>
-	{/each}
+		{#if given.length}
+			<section class="suggest card" aria-label={t(lang, 'home.suggested')} aria-live="polite">
+				<div class="sfile">
+					<FilePreview file={given[0]} width={96} />
+					<div class="grow">
+						<strong class="fname">{given.length === 1 ? given[0].name : t(lang, 'home.nFiles', { n: given.length })}</strong>
+						<div class="muted">{formatSize(lang, given.reduce((n, f) => n + f.size, 0))}</div>
+					</div>
+					<button class="iconbtn" type="button" onclick={() => (given = [])} aria-label={t(lang, 'home.clear')}><Ui name="x" /></button>
+				</div>
+				<div>
+					<h2 class="sh">{t(lang, given.length === 1 ? 'home.what' : 'home.whatMany')}</h2>
+					{#if unknown || !suggestions.length}<p class="none" role="status">{t(lang, 'home.noMatch', { types })}</p>{/if}
+					<div class="sugs">
+						{#each suggestions.slice(0, LEAD) as e (e.id)}<ToolCell id={e.id} {lang} big onpick={() => handOff(given)} />{/each}
+					</div>
+				</div>
+			</section>
+		{:else if active === 'all'}
+			<section class="hero">
+				<button class="drop" type="button" onclick={() => fileInput.click()}>
+					<span class="dropart"><Ui name="files" w="duotone" /></span>
+					<span class="droptx"><strong>{t(lang, 'home.drop')}</strong><span>{t(lang, 'home.dropHint')}</span></span>
+				</button>
+				<div class="feat card" role="region" aria-label={t(lang, 'home.featured')}>
+					<h2 class="sh">{t(lang, 'home.featured')}</h2>
+					<div class="featgrid">
+						{#each MOST_USED.filter((m) => on.has(m.id) && usable(m.id)) as m (m.id)}<ToolCell id={m.id} {lang} label={m[lang]} big />{/each}
+					</div>
+				</div>
+			</section>
+		{:else}
+			<p class="found">{t(lang, 'home.count', { name: TABS.find((c) => c.id === active)![lang], n: count })}</p>
+		{/if}
 
-	<!-- The owner's business call to action, from the site config (roadmap Stage 3 B3). -->
-	{#if cfg.cta.enabled && cfg.cta[lang].trim() && safeLink(cfg.cta.link)}
-		<aside class="cta" aria-label={t(lang, 'site.cta')}>
-			<p>{cfg.cta[lang]}</p>
-			<a class="btn btn-primary" href={safeLink(cfg.cta.link)} rel={cfg.cta.link.startsWith('/') ? undefined : 'noopener'}>{t(lang, 'site.ctaGo')}</a>
-		</aside>
+		{#if given.length && groups.length}<p class="found">{t(lang, 'home.alsoTake')}</p>{/if}
+		<div class="shelves">
+			{#each groups as g (g.id)}
+				<section class="shelf card" data-g={g.id} data-n={g.tools.length} aria-labelledby="g-{g.id}">
+					<h2 class="sh" id="g-{g.id}">{g[lang]}</h2>
+					<div class="cells">{#each g.tools as x (x.id)}<ToolCell id={x.id} {lang} onpick={given.length ? () => handOff(given) : undefined} />{/each}</div>
+				</section>
+			{/each}
+			{#if missing.length}
+				<section class="shelf card pcshelf" data-g="missing" data-n={missing.length} aria-labelledby="g-missing">
+					<h2 class="sh" id="g-missing">{t(lang, android ? 'home.pc' : 'home.later')}</h2>
+					<p class="pcnote"><Ui name="desktop" /><span>{t(lang, android ? 'home.pcNote' : IS_APP ? 'home.laterNote' : 'tool.serverOnly')}</span></p>
+					<div class="cells">{#each missing as x (x.id)}<ToolCell id={x.id} {lang} off />{/each}</div>
+				</section>
+			{/if}
+		</div>
 	{/if}
 </div>
 
 <style>
-	.cta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-3);
-		padding: var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
-		font-weight: 600;
+	.home.over {
+		outline: 3px dashed var(--brand);
+		outline-offset: -10px;
+		border-radius: 28px;
 	}
-	/* The homepage may use up to ~1800px (other pages keep the usual width). */
-	.body {
-		max-width: 112.5rem;
-		padding-block: var(--space-3) var(--space-12);
+	.camera {
+		display: none;
+	}
+	/* Touch screens without a mouse have a rear camera worth a button. */
+	@media (pointer: coarse) and (hover: none) {
+		.camera {
+			display: grid;
+			margin-inline-start: auto;
+		}
+		.camera + .btn {
+			margin-inline-start: 0;
+		}
+	}
+	.sugs {
 		display: grid;
-		gap: var(--space-4);
+		grid-template-columns: repeat(auto-fill, minmax(var(--pitch), 1fr));
 	}
-	/* One row right under the header bar; it scrolls sideways when it doesn't fit (roadmap Stage 1.2). */
-	.chips {
-		display: flex;
-		gap: var(--space-2);
-		overflow-x: auto;
-		margin-inline: calc(-1 * clamp(var(--space-4), 3vw, 3.5rem));
-		padding: var(--space-2) clamp(var(--space-4), 3vw, 3.5rem);
-		scrollbar-width: thin;
+	.sfile {
+		align-self: start;
 	}
-	.chips button {
+	.sfile > :global(.fpre) {
+		width: 76px;
 		flex: none;
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-height: var(--tap);
-		padding: 0 var(--space-3);
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		background: var(--surface);
-		cursor: pointer;
-		font-weight: 600;
-		font-size: 0.92rem;
-		white-space: nowrap;
-	}
-	.chips button:hover {
-		border-color: var(--accent);
-	}
-	.chips button[aria-pressed='true'] {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--on-accent);
-	}
-	.count {
-		min-width: 1.6em;
-		padding: 0 0.4em;
-		border-radius: 999px;
-		background: var(--bg);
-		color: var(--muted);
-		font-size: 0.8rem;
-		text-align: center;
-	}
-	[aria-pressed='true'] .count {
-		background: rgb(255 255 255 / 0.2);
-		color: inherit;
-	}
-	.group h2 {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		font-size: 1rem;
-		margin-bottom: var(--space-2);
-	}
-	/* Roadmap Stage 1.4: 2 columns on phones, 4 on tablets, 6 at 1280px, 7–8 at 1920px. */
-	.grid {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--space-2);
-	}
-	@media (min-width: 640px) {
-		.grid {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
-		}
-	}
-	@media (min-width: 1280px) {
-		.grid {
-			grid-template-columns: repeat(6, minmax(0, 1fr));
-		}
-	}
-	@media (min-width: 1600px) {
-		.grid {
-			grid-template-columns: repeat(7, minmax(0, 1fr));
-		}
-	}
-	@media (min-width: 1880px) {
-		.grid {
-			grid-template-columns: repeat(8, minmax(0, 1fr));
-		}
 	}
 	.none {
-		text-align: center;
-		color: var(--muted);
-		padding: var(--space-8) 0;
+		margin: 6px;
+		color: var(--ink2);
+	}
+	.empty :global(.ui) {
+		width: 64px;
+		height: 64px;
+		color: var(--brand-line);
+	}
+	input[type='search']::-webkit-search-cancel-button {
+		display: none;
 	}
 </style>

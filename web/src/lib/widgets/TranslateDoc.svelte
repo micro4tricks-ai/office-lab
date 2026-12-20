@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import FileField from '../components/FileField.svelte';
 	import Icon from '../components/Icon.svelte';
 	import ProgressBar from '../components/ProgressBar.svelte';
 	import { errorVars, serverCapabilities } from '../config';
@@ -105,7 +106,7 @@
 </script>
 
 <div class="w-panel">
-	<div class="tabs" role="tablist">
+	<div class="x-tabs" role="tablist">
 		<button role="tab" type="button" aria-selected={mode === 'file'} onclick={() => (mode = 'file')}>{t(lang, 'tr.file')}</button>
 		<button role="tab" type="button" aria-selected={mode === 'text'} onclick={() => (mode = 'text')}>{t(lang, 'tr.text')}</button>
 	</div>
@@ -125,15 +126,15 @@
 			</select>
 		</label>
 	</div>
-	<p class="hint">
+	<p class="x-hint">
 		{#if engine === 'pro'}{t(lang, 'tr.proNote')}{:else if chrome}{t(lang, 'tr.chromeNote')}{:else if freeOk}{t(lang, 'tr.mtNote')}{:else}{t(lang, 'tr.noFree')}{/if}
 	</p>
 
 	{#if mode === 'file'}
-		<label class="w-field">
-			<span>{t(lang, 'tr.pick')} ({accept.replaceAll('.', '').replaceAll(',', '، ')})</span>
-			<input type="file" {accept} onchange={pick} data-testid="tr-file" />
-		</label>
+		<div class="w-field">
+			<span>{t(lang, 'tr.pick')} <span dir="ltr">({accept.replaceAll('.', '').replaceAll(',', ', ')})</span></span>
+			<FileField {lang} aria-label={t(lang, 'tr.pick')} {accept} onchange={pick} data-testid="tr-file" />
+		</div>
 	{:else}
 		<label class="w-field"><span>{t(lang, 'tr.input')}</span><textarea rows="6" dir="auto" bind:value={input} data-testid="tr-input"></textarea></label>
 	{/if}
@@ -152,26 +153,26 @@
 </div>
 
 {#if result}
-	<div class="w-panel done" data-testid="tr-result">
+	<div class="w-panel x-done" data-testid="tr-result">
 		<p>{t(lang, 'tr.done')}</p>
 		<button class="btn btn-primary" type="button" onclick={() => downloadFile(result!)}><Icon name="download" />{t(lang, 'result.download')} ({result.name})</button>
-		<p class="hint">{t(lang, 'tr.review')}</p>
+		<p class="x-hint">{t(lang, 'tr.review')}</p>
 	</div>
 {/if}
 {#if output}
-	<div class="w-panel done">
+	<div class="w-panel x-done">
 		<label class="w-field"><span>{t(lang, 'tr.output')}</span><textarea rows="6" dir="auto" readonly data-testid="tr-output">{output}</textarea></label>
 		<CopyButton {lang} text={output} />
 	</div>
 {/if}
 
 <style>
-	.tabs {
+	.x-tabs {
 		display: flex;
 		gap: var(--space-2);
 		margin-bottom: var(--space-3);
 	}
-	.tabs button {
+	.x-tabs button {
 		min-height: var(--tap);
 		padding: 0 var(--space-4);
 		border: 1px solid var(--border);
@@ -181,7 +182,7 @@
 		font: inherit;
 		cursor: pointer;
 	}
-	.tabs button[aria-selected='true'] {
+	.x-tabs button[aria-selected='true'] {
 		background: var(--accent);
 		border-color: var(--accent);
 		color: var(--on-accent);
@@ -204,7 +205,7 @@
 		min-width: var(--tap);
 		font-size: 1.2rem;
 	}
-	.hint {
+	.x-hint {
 		margin: var(--space-2) 0;
 		color: var(--muted);
 		font-size: 0.9rem;
@@ -212,13 +213,13 @@
 	.err {
 		color: var(--danger);
 	}
-	.done {
+	.x-done {
 		margin-top: var(--space-4);
 		display: grid;
 		gap: var(--space-3);
 		justify-items: start;
 	}
-	.done p {
+	.x-done p {
 		margin: 0;
 	}
 </style>

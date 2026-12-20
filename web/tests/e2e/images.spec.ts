@@ -20,14 +20,14 @@ async function convert(page: Page, tool: string, files: string[], setOptions?: (
 	await page.goto(`en/${tool}/`);
 	await page.getByTestId('file-input').setInputFiles(files.map(fx));
 	if (setOptions) await setOptions(page);
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 90_000 });
 }
 
 /** Clicks a result's download button and returns the file's bytes. */
 async function grab(page: Page, name: string | RegExp) {
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: typeof name === 'string' ? `Download ${name}` : name }).first().click();
+	await page.getByRole('button', { name: typeof name === 'string' ? `Save ${name}` : name }).first().click();
 	const file = await dl;
 	return { name: file.suggestedFilename(), bytes: readFileSync((await file.path())!) };
 }
@@ -41,7 +41,7 @@ test.describe('image tools', () => {
 		// One ZIP instead of 11 downloads: Chromium stops a page's programmatic downloads after ten.
 		// Entries keep the input order (duplicate names become "photo (2).png"…).
 		const dl = page.waitForEvent('download');
-		await page.getByRole('button', { name: 'Download all (ZIP)' }).click();
+		await page.getByRole('button', { name: 'Save all (ZIP)' }).click();
 		const entries = Object.entries(unzipSync(readFileSync((await (await dl).path())!)));
 		expect(entries).toHaveLength(ALL_INPUTS.length);
 		for (const [i, f] of ALL_INPUTS.entries()) {
@@ -62,7 +62,7 @@ test.describe('image tools', () => {
 		test(`${tool} writes ${ext}`, async ({ page }) => {
 			const input = tool === 'heic-to-jpg' ? 'photo.heic' : 'alpha.png';
 			await convert(page, tool, [input]);
-			const out = await grab(page, /^Download /);
+			const out = await grab(page, /^Save (?!all)/);
 			expect(out.name).toBe(input.replace(/\.\w+$/, `.${ext}`));
 			expect(check(out.bytes)).toBe(true);
 		});
@@ -75,7 +75,7 @@ test.describe('image tools', () => {
 		const out = await grab(page, 'photo.jpg');
 		expect(starts(out.bytes, magic.jpg)).toBe(true);
 		expect(out.bytes.length).toBeLessThan(readFileSync(fx('photo.bmp')).length);
-		await expect(page.locator('.pct.down')).toBeVisible();
+		await expect(page.locator('.saved').filter({ hasText: /\d+% smaller/ })).toBeVisible();
 	});
 
 	test('resize by pixels and to a target size in KB', async ({ page }) => {
@@ -127,22 +127,22 @@ test.describe('image tools', () => {
 		await page.goto('en/watermark-image/');
 		await page.getByTestId('file-input').setInputFiles(fx('photo.jpg'));
 		await page.getByLabel('Watermark').selectOption('logo');
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.getByRole('alert')).toHaveText('Choose the logo image first.');
 		await page.getByLabel('Logo image').setInputFiles(fx('logo.svg'));
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 60_000 });
 	});
 
 	test('favicon pack has every file', async ({ page }) => {
 		await convert(page, 'favicon-generator', ['alpha.png']);
 		for (const name of ['favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'android-chrome-192x192.png', 'android-chrome-512x512.png', 'site.webmanifest', 'favicon-snippet.html']) {
-			await expect(page.getByRole('button', { name: `Download ${name}` })).toBeVisible();
+			await expect(page.getByRole('button', { name: `Save ${name}` })).toBeVisible();
 		}
 		expect(starts((await grab(page, 'favicon.ico')).bytes, magic.ico)).toBe(true);
 		expect(pngSize((await grab(page, 'android-chrome-512x512.png')).bytes)).toEqual([512, 512]);
 		const dl = page.waitForEvent('download');
-		await page.getByRole('button', { name: 'Download all (ZIP)' }).click();
+		await page.getByRole('button', { name: 'Save all (ZIP)' }).click();
 		expect((await dl).suggestedFilename()).toBe('office-lab.zip');
 	});
 
@@ -156,7 +156,7 @@ test.describe('image tools', () => {
 	test('a broken image gives a clear Arabic error', async ({ page }) => {
 		await page.goto('ar/convert-to-png/');
 		await page.getByTestId('file-input').setInputFiles([fx('broken.jpg'), fx('photo.jpg')]);
-		await page.getByRole('button', { name: 'تحويل', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 60_000 });
 		await expect(page.getByRole('alert')).toContainText('الملف تالف');
 	});
@@ -181,9 +181,9 @@ test('20-image batch on a slow phone keeps the page responsive', async ({ page }
 		}).observe({ type: 'longtask', buffered: false });
 	});
 	const started = Date.now();
-	await page.getByRole('button', { name: 'تحويل', exact: true }).click();
+	await page.getByTestId('run').click();
 	// The page must still react while the workers are busy.
-	await page.getByRole('button', { name: /الوضع/ }).click();
+	await expect(page.getByRole('button', { name: 'إلغاء' })).toBeInViewport({ timeout: 2000 });
 	await expect(page.locator('[data-status="done"]')).toHaveCount(20, { timeout: 150_000 });
 	const longest = await page.evaluate(() => (window as unknown as { longest: number }).longest);
 	console.log(`20 images in ${Date.now() - started} ms; longest main-thread task ${Math.round(longest)} ms (4x CPU throttling)`);

@@ -1,13 +1,17 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import DropZone from '#lib/components/DropZone.svelte';
-	import Icon from '#lib/components/Icon.svelte';
+	import Tile from '#lib/components/Tile.svelte';
+	import Ui from '#lib/components/Ui.svelte';
 	import OptionsForm from '#lib/components/OptionsForm.svelte';
 	import ProgressBar from '#lib/components/ProgressBar.svelte';
 	import ResultList, { type Item } from '#lib/components/ResultList.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import { errorVars, serverCapabilities } from '#lib/config.ts';
 	import { takeHandoff } from '#lib/handoff.ts';
+	import { saveAll } from '#lib/save.ts';
+	import { keepResults } from '#lib/recent.svelte.ts';
+	import { GROUPS, short } from '#lib/tools-ui.ts';
 	import { formatSize, t } from '#lib/i18n/index.ts';
 	import {
 		accepts,
@@ -23,7 +27,7 @@
 		type RunStep
 	} from '#lib/pipeline.ts';
 	import { formatList, toolById } from '#lib/registry/tools.ts';
-	import { CATEGORIES, ConvertError, type FileData, type OptionSpec, type Options, type Tool } from '#lib/registry/types.ts';
+	import { ConvertError, type FileData, type OptionSpec, type Options, type Tool } from '#lib/registry/types.ts';
 	import { prepare } from '#lib/workers/prepare.ts';
 	import { acceptOf, createRunner } from '#lib/workers/runner.svelte.ts';
 	import type { PageProps } from './$types';
@@ -55,13 +59,32 @@
 		caps = await serverCapabilities();
 	});
 
+	/** Tools worth a tap as the next step: the everyday ones that take what comes out now. */
+	const EVERYDAY = ['merge-pdf', 'compress-pdf', 'pdf-page-numbers', 'watermark-pdf', 'protect-pdf', 'ocr-pdf', 'image-to-pdf', 'compress-image', 'resize-image', 'convert-to-jpg', 'remove-background', 'clean-data', 'remove-duplicates', 'excel-to-csv', 'pdf-to-image'];
 	const usable = (tool: Tool) => tool.runtime === 'browser' || caps.has(tool.id);
 	const plain = $derived(steps.map((s) => ({ tool: s.tool.id, options: s.options })));
 	const problem = $derived(steps.length ? chainError(plain) : null);
 	const mismatchAt = $derived(problem?.startsWith('mismatch:') ? Number(problem.split(':')[1]) : -1);
 	const choices = $derived(nextTools(plain).filter(usable));
+	const quick = $derived(EVERYDAY.filter((id) => choices.some((x) => x.id === id) && !steps.some((s) => s.tool.id === id)).slice(0, 9));
 	const first = $derived(steps[0]?.tool);
 	const shown = (s: UiStep) => (s.tool.options ?? []).filter((o: OptionSpec) => !o.when || o.when.in.includes(s.options[o.when.id] as string));
+
+	/** The builder and the run, shown once a chain is open. */
+	let open = $state(false);
+	let workArea = $state<HTMLElement>();
+	async function show() {
+		open = true;
+		await tick();
+		workArea?.scrollIntoView({ block: 'start' });
+	}
+	function blank() {
+		steps = [];
+		name = '';
+		items = [];
+		savedOk = false;
+		show();
+	}
 
 	function load(chain: Chain) {
 		steps = chain.steps.map((s) => {
@@ -71,12 +94,16 @@
 		name = chain.name[lang];
 		items = [];
 		savedOk = false;
+		show();
 	}
 
 	function add(e: Event) {
 		const select = e.currentTarget as HTMLSelectElement;
-		const tool = toolById(select.value);
+		addTool(select.value);
 		select.value = '';
+	}
+	function addTool(id: string) {
+		const tool = toolById(id);
 		if (!tool) return;
 		steps.push({ uid: ++uid, tool, options: defaults(tool) });
 		savedOk = false;
@@ -148,6 +175,7 @@
 				}
 			);
 			row.status = 'done';
+			keepResults(steps.at(-1)!.tool.id, row.outputs);
 		} catch (e) {
 			row.status = 'error';
 			row.error = e instanceof ConvertError ? e.code : 'unknown';
@@ -164,309 +192,228 @@
 
 <Seo {lang} title="{t(lang, 'pipe.title')} — {t(lang, 'app.name')}" desc={t(lang, 'pipe.desc')} path="pipelines/" />
 
-<div class="container page">
-	<header class="head">
-		<h1>{t(lang, 'pipe.title')}</h1>
-		<p class="desc">{t(lang, 'pipe.lead')}</p>
-		<p class="badge"><Icon name="shield" size={16} />{t(lang, 'tool.privacy')}</p>
+<div class="page">
+	<header class="phead">
+		<h1 class="h1">{t(lang, 'pipe.title')}</h1>
+		<button class="btn" type="button" onclick={blank}><Ui name="plus" w="bold" />{t(lang, 'pipe.new')}</button>
 	</header>
+	<p class="muted lead">{t(lang, 'pipe.lead')}</p>
 
-	<section aria-labelledby="ready">
-		<h2 id="ready">{t(lang, 'pipe.ready')}</h2>
-		<div class="chains">
-			{#each PRESETS as c (c.id)}
-				<button class="chain" type="button" onclick={() => load(c)}>
-					<Icon name="chain" size={18} />
-					<span>{c.name[lang]}</span>
-				</button>
-			{/each}
-		</div>
-		{#if saved.length}
-			<h2>{t(lang, 'pipe.saved')}</h2>
-			<div class="chains">
-				{#each saved as c (c.id)}
-					<span class="saved">
-						<button class="chain" type="button" onclick={() => load(c)}>
-							<Icon name="chain" size={18} />
-							<span dir="auto">{c.name[lang]}</span>
-						</button>
-						<button class="icon-btn" type="button" onclick={() => forget(c.id)} aria-label={t(lang, 'pipe.delete', { name: c.name[lang] })}>
-							<Icon name="x" size={18} />
-						</button>
-					</span>
-				{/each}
-			</div>
-		{/if}
-	</section>
-
-	<section aria-labelledby="steps" class="builder">
-		<h2 id="steps">{t(lang, 'pipe.steps')}</h2>
-		{#if !steps.length}<p class="muted">{t(lang, 'pipe.empty')}</p>{/if}
-		<ol class="steps">
-			{#each steps as s, i (s.uid)}
-				<li class="step" class:bad={mismatchAt === i}>
-					<div class="step-head">
-						<span class="num">{i + 1}</span>
-						<h3>{s.tool.i18n[lang].title}</h3>
-						<span class="fmt" dir="ltr">{formatList(s.tool.from, 3).join(' · ')}{#if s.tool.to.length} → {formatList(s.tool.to).join(' · ')}{/if}</span>
-						<span class="tools">
-							<button class="icon-btn" type="button" disabled={busy || i === 0} onclick={() => move(i, -1)} aria-label={t(lang, 'pipe.up', { n: i + 1 })}><Icon name="up" size={18} /></button>
-							<button class="icon-btn" type="button" disabled={busy || i === steps.length - 1} onclick={() => move(i, 1)} aria-label={t(lang, 'pipe.down', { n: i + 1 })}><Icon name="down" size={18} /></button>
-							<button class="icon-btn" type="button" disabled={busy} onclick={() => steps.splice(i, 1)} aria-label={t(lang, 'pipe.remove', { n: i + 1 })}><Icon name="x" size={18} /></button>
-						</span>
-					</div>
-					{#if mismatchAt === i}<p class="err" role="alert">{t(lang, 'pipe.mismatch', { n: i + 1 })}</p>{/if}
-					{#if shown(s).length}
-						<OptionsForm
-							{lang}
-							specs={shown(s)}
-							bind:options={s.options}
-							missing={missing?.step === i ? missing.id : null}
-							disabled={busy}
-							legend={t(lang, 'tool.options')}
-							prefix="s{s.uid}-"
-						/>
-					{/if}
-				</li>
-			{/each}
-		</ol>
-		<label class="add">
-			<span>{t(lang, steps.length ? 'pipe.add' : 'pipe.addFirst')}</span>
-			<select onchange={add} disabled={busy} data-testid="add-step">
-				<option value="">{t(lang, 'pipe.pick')}</option>
-				{#each CATEGORIES as c (c)}
-					{@const list = choices.filter((x) => x.category === c)}
-					{#if list.length}
-						<optgroup label={t(lang, `cat.${c}`)}>
-							{#each list as tool (tool.id)}<option value={tool.id}>{tool.i18n[lang].title}</option>{/each}
-						</optgroup>
-					{/if}
-				{/each}
-			</select>
-		</label>
-		{#if steps.length && !problem}
-			<div class="save">
-				<label>
-					<span>{t(lang, 'pipe.name')}</span>
-					<input type="text" dir="auto" bind:value={name} oninput={() => (savedOk = false)} />
-				</label>
-				<button class="btn" type="button" onclick={save}>{t(lang, 'pipe.save')}</button>
-				{#if savedOk}<span class="ok" role="status">{t(lang, 'pipe.savedOk')}</span>{/if}
-			</div>
-		{/if}
-	</section>
-
-	{#if first && !problem}
-		<section class="run">
-			{#if !items.length}
-				{#if files.length}
-					<ul class="files">
-						{#each files as f, i (i)}
-							<li class:bad={!accepts(first, f)}>
-								<span dir="auto">{f.name}</span>
-								<span class="muted">{formatSize(lang, f.size)}</span>
-								<button class="icon-btn" type="button" onclick={() => files.splice(i, 1)} aria-label={t(lang, 'drop.remove', { name: f.name })}><Icon name="x" size={18} /></button>
-							</li>
-						{/each}
-					</ul>
-					<div class="bar">
-						<button class="btn btn-primary big" type="button" onclick={run} disabled={busy || !files.some((f) => accepts(first, f))}>{t(lang, 'pipe.run')}</button>
-						<button class="btn" type="button" onclick={() => (files = [])}>{t(lang, 'pipe.clear')}</button>
-					</div>
-				{:else}
-					<DropZone {lang} accept={acceptOf(first)} formats={formatList(first.from).join(lang === 'ar' ? '، ' : ', ')} maxMB={first.maxMB} onfiles={(f) => (files = f)} />
-				{/if}
-			{:else}
-				{#if busy}
-					<p role="status">{t(lang, 'pipe.running', { n: stepNow + 1, total: steps.length, name: steps[stepNow]?.tool.i18n[lang].title ?? '' })}</p>
-					<ProgressBar value={ratio} label={t(lang, 'pipe.run')} />
-				{/if}
-				<ResultList {lang} {items} maxMB={first.maxMB} vars={errorVars()} />
-				{#if !busy}<div class="bar"><button class="btn" type="button" onclick={again}>{t(lang, 'tool.again')}</button></div>{/if}
+	{#snippet chainCard(c: Chain, own: boolean)}
+		<div class="chain card">
+			<button class="pickchain" type="button" onclick={() => load(c)} aria-label={c.name[lang]}>
+				<span class="h2" dir="auto">{c.name[lang]}</span>
+				<span class="steps">
+					{#each c.steps as s, i (i)}
+						{#if i}<span class="arw"><Ui name="arrow-left" w="bold" /></span>{/if}
+						<span class="step"><Tile id={s.tool} /><span>{short(s.tool, lang)}</span></span>
+					{/each}
+				</span>
+				<span class="btn soft"><Ui name="play" w="fill" />{t(lang, 'pipe.use')}</span>
+			</button>
+			{#if own}
+				<button class="iconbtn del" type="button" onclick={() => forget(c.id)} aria-label={t(lang, 'pipe.delete', { name: c.name[lang] })}><Ui name="trash" /></button>
 			{/if}
-		</section>
+		</div>
+	{/snippet}
+
+	{#if saved.length}
+		<h2 class="day">{t(lang, 'pipe.saved')}</h2>
+		<div class="chgrid">{#each saved as c (c.id)}{@render chainCard(c, true)}{/each}</div>
+		<h2 class="day">{t(lang, 'pipe.ready')}</h2>
+	{/if}
+	<div class="chgrid">{#each PRESETS as c (c.id)}{@render chainCard(c, false)}{/each}</div>
+
+	{#if open}
+		<div class="builder" bind:this={workArea}>
+			<section class="card pad stack" aria-labelledby="steps">
+				<h2 class="h2" id="steps">{t(lang, 'pipe.steps')}</h2>
+				{#if !steps.length}<p class="muted">{t(lang, 'pipe.empty')}</p>{/if}
+				<ol class="blist">
+					{#each steps as s, i (s.uid)}
+						<li class="bitem" class:bad={mismatchAt === i}>
+							<div class="bhead">
+								<span class="ordn">{i + 1}</span>
+								<Tile id={s.tool.id} size="s" />
+								<h3 class="grow">{s.tool.i18n[lang].title}</h3>
+								<span class="acts3">
+									<button class="iconbtn sm" type="button" disabled={busy || i === 0} onclick={() => move(i, -1)} aria-label={t(lang, 'pipe.up', { n: i + 1 })}><Ui name="arrow-up" /></button>
+									<button class="iconbtn sm" type="button" disabled={busy || i === steps.length - 1} onclick={() => move(i, 1)} aria-label={t(lang, 'pipe.down', { n: i + 1 })}><Ui name="arrow-down" /></button>
+									<button class="iconbtn sm" type="button" disabled={busy} onclick={() => steps.splice(i, 1)} aria-label={t(lang, 'pipe.remove', { n: i + 1 })}><Ui name="x" /></button>
+								</span>
+							</div>
+							{#if mismatchAt === i}<p class="errtx" role="alert"><Ui name="warning-circle" w="fill" />{t(lang, 'pipe.mismatch', { n: i + 1 })}</p>{/if}
+							{#if shown(s).length}
+								<OptionsForm {lang} specs={shown(s)} bind:options={s.options} missing={missing?.step === i ? missing.id : null} disabled={busy} legend={t(lang, 'tool.options')} prefix="s{s.uid}-" />
+							{/if}
+						</li>
+					{/each}
+				</ol>
+				<div class="field">
+					<label class="label" for="add-step">{t(lang, steps.length ? 'pipe.add' : 'pipe.addFirst')}</label>
+					{#if quick.length}
+						<div class="pickgrid">
+							{#each quick as id (id)}
+								<button class="tool" type="button" disabled={busy} onclick={() => addTool(id)} aria-label="{t(lang, 'pipe.add')}: {toolById(id)!.i18n[lang].title}"><Tile {id} /><span class="tname">{short(id, lang)}</span></button>
+							{/each}
+						</div>
+					{/if}
+					<select id="add-step" class="input" onchange={add} disabled={busy} data-testid="add-step">
+						<option value="">{t(lang, 'pipe.pick')}</option>
+						{#each GROUPS as g (g.id)}
+							{@const list = g.tools.filter((x) => choices.some((c) => c.id === x.id))}
+							{#if list.length}
+								<optgroup label={g[lang]}>{#each list as x (x.id)}<option value={x.id}>{toolById(x.id)!.i18n[lang].title}</option>{/each}</optgroup>
+							{/if}
+						{/each}
+					</select>
+				</div>
+			</section>
+
+			<div class="stack">
+				{#if first && !problem}
+					<section class="card pad stack run">
+						{#if !items.length}
+							{#if files.length}
+								<ul class="given">
+									{#each files as f, i (i)}
+										<li class:bad={!accepts(first, f)}>
+											<span class="fname grow">{f.name}</span><span class="muted">{formatSize(lang, f.size)}</span>
+											<button class="iconbtn sm" type="button" onclick={() => files.splice(i, 1)} aria-label={t(lang, 'drop.remove', { name: f.name })}><Ui name="x" /></button>
+										</li>
+									{/each}
+								</ul>
+								<button class="btn big wide" type="button" onclick={run} disabled={busy || !files.some((f) => accepts(first, f))}><Ui name="play" w="fill" />{t(lang, 'pipe.run')}</button>
+								<button class="btn ghost wide" type="button" onclick={() => (files = [])}>{t(lang, 'pipe.clear')}</button>
+							{:else}
+								<DropZone {lang} accept={acceptOf(first)} formats={formatList(first.from).join(lang === 'ar' ? '، ' : ', ')} maxMB={first.maxMB} onfiles={(f) => (files = f)} />
+							{/if}
+						{:else}
+							{#if busy}
+								<p role="status">{t(lang, 'pipe.running', { n: stepNow + 1, total: steps.length, name: steps[stepNow]?.tool.i18n[lang].title ?? '' })}</p>
+								<ProgressBar value={ratio} label={t(lang, 'pipe.run')} />
+							{/if}
+							<ResultList {lang} {items} maxMB={first.maxMB} vars={errorVars()} />
+							{#if !busy}
+								{#if items[0].outputs.length > 1}<button class="btn big wide" type="button" onclick={() => saveAll(lang, items[0].outputs)}><Ui name="floppy-disk" w="fill" />{t(lang, 'result.downloadAll')}</button>{/if}
+								<button class="btn ghost wide" type="button" onclick={again}>{t(lang, 'tool.again')}</button>
+							{/if}
+						{/if}
+					</section>
+					<section class="card pad stack">
+						<div class="field">
+							<label class="label" for="chain-name">{t(lang, 'pipe.name')}</label>
+							<div class="input"><input id="chain-name" type="text" dir="auto" bind:value={name} oninput={() => (savedOk = false)} /></div>
+						</div>
+						<button class="btn soft wide" type="button" onclick={save}><Ui name="floppy-disk" />{t(lang, 'pipe.save')}</button>
+						{#if savedOk}<span class="okay" role="status">{t(lang, 'pipe.savedOk')}</span>{/if}
+					</section>
+				{/if}
+			</div>
+		</div>
 	{/if}
 </div>
 
 <style>
-	.page {
-		max-width: 68rem;
-		padding-block: var(--space-6) var(--space-12);
-		display: grid;
-		gap: var(--space-8);
-	}
-	.head {
-		display: grid;
-		gap: var(--space-2);
-		justify-items: start;
-	}
-	h1 {
-		font-size: clamp(1.6rem, 5vw, 2.2rem);
-		font-weight: 800;
-	}
-	h2 {
-		font-size: 1.2rem;
-		margin-block: var(--space-2) var(--space-3);
-	}
-	h3 {
-		font-size: 1.05rem;
-		margin: 0;
-	}
-	.desc,
-	.muted {
-		color: var(--muted);
-	}
-	.chains {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
+	.lead {
+		margin: -6px 4px 14px;
 	}
 	.chain {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-height: var(--tap);
-		padding: var(--space-2) var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
-		color: var(--text);
-		font: inherit;
-		font-weight: 600;
+		position: relative;
+		padding: 0;
+	}
+	.pickchain {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+		width: 100%;
+		height: 100%;
+		padding: 18px;
+		border-radius: inherit;
 		text-align: start;
-		cursor: pointer;
 	}
-	.chain:hover {
-		border-color: var(--accent);
+	.pickchain .h2 {
+		padding-inline-end: 44px;
 	}
-	.saved {
-		display: inline-flex;
-		align-items: center;
+	.pickchain .btn {
+		margin-top: auto;
 	}
-	.builder,
-	.run {
-		display: grid;
-		gap: var(--space-4);
+	.pickchain:hover {
+		box-shadow: var(--sh-raise);
 	}
-	.steps {
+	.del {
+		position: absolute;
+		inset-block-start: 6px;
+		inset-inline-end: 6px;
+	}
+	.builder {
+		margin-top: 20px;
+		scroll-margin-top: 14px;
+		grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+	}
+	@media (max-width: 1023.98px) {
+		.builder {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	.blist,
+	.given {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: grid;
-		gap: var(--space-4);
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
 	}
-	.step {
+	.bitem {
 		display: grid;
-		gap: var(--space-3);
-		padding: var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface-2);
+		grid-template-columns: minmax(0, 1fr);
+		gap: 14px;
+		padding: 12px 14px;
+		border-radius: var(--r-md);
+		box-shadow: inset 0 0 0 1.5px var(--line);
 	}
-	.step.bad {
-		border-color: var(--danger);
+	.bitem.bad {
+		box-shadow: inset 0 0 0 2px var(--err);
 	}
-	.step-head {
+	.bhead {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-2) var(--space-3);
+		gap: 12px;
 	}
-	.num {
-		display: grid;
-		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--on-accent);
+	.bhead h3 {
+		font-size: var(--fs-md);
+		font-weight: 600;
+	}
+	.ordn {
+		min-width: 1.2em;
 		font-weight: 700;
-	}
-	.fmt {
 		color: var(--muted);
-		font-size: 0.85rem;
 	}
-	.tools {
-		display: inline-flex;
-		margin-inline-start: auto;
-	}
-	.add,
-	.save label {
-		display: grid;
-		gap: var(--space-1);
-		font-weight: 600;
-	}
-	.add select,
-	.save input {
-		min-height: var(--tap);
-		padding: 0 var(--space-3);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--bg);
-		font: inherit;
-		max-width: 28rem;
-	}
-	.save {
+	.acts3 {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: end;
-		gap: var(--space-3);
 	}
-	.ok {
-		color: var(--accent-strong);
-		font-weight: 600;
-	}
-	.err {
-		color: var(--danger);
-		margin: 0;
-	}
-	.files {
-		list-style: none;
-		margin: 0;
-		padding: var(--space-3) var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
-		display: grid;
-		gap: var(--space-1);
-	}
-	.files li {
+	.given li {
 		display: flex;
 		align-items: center;
-		gap: var(--space-3);
-		overflow-wrap: anywhere;
+		gap: 10px;
 	}
-	.files li > span:first-child {
-		flex: 1;
+	.given li.bad {
+		color: var(--err);
 	}
-	.files li.bad {
-		color: var(--danger);
+	.okay {
+		color: var(--ok);
+		font-weight: 600;
+		text-align: center;
 	}
-	.icon-btn {
-		display: inline-grid;
-		place-items: center;
-		min-width: var(--tap);
-		min-height: var(--tap);
+	select.input {
+		width: 100%;
 		border: 0;
-		border-radius: 999px;
-		background: transparent;
-		color: var(--muted);
-		cursor: pointer;
 	}
-	.icon-btn:hover:not(:disabled) {
-		color: var(--text);
-		background: var(--surface);
-	}
-	.icon-btn:disabled {
-		opacity: 0.35;
-		cursor: default;
-	}
-	.bar {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
-	}
-	.big {
-		min-width: 10rem;
+	select option,
+	select optgroup {
+		background: var(--card);
+		color: var(--ink);
 	}
 </style>

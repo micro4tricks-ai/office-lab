@@ -12,21 +12,21 @@ async function run(page: Page, tool: string, files: (string | { name: string; mi
 	await page.goto(`en/${tool}/`);
 	await page.getByTestId('file-input').setInputFiles(files as string[]);
 	if (setOptions) await setOptions(page);
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 120_000 });
 }
 
 /** Downloads one result (by file name) or, with no name, the only/first result. */
 async function grab(page: Page, name?: string) {
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: name ? `Download ${name}` : /^Download (?!all)/ }).first().click();
+	await page.getByRole('button', { name: name ? `Save ${name}` : /^Save (?!all)/ }).first().click();
 	const file = await dl;
 	return { name: file.suggestedFilename(), bytes: readFileSync((await file.path())!) };
 }
 
 async function grabZip(page: Page) {
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: 'Download all (ZIP)' }).click();
+	await page.getByRole('button', { name: 'Save all (ZIP)' }).click();
 	return Object.entries(unzipSync(readFileSync((await (await dl).path())!)));
 }
 
@@ -37,7 +37,7 @@ test.describe('pdf tools', () => {
 		await page.goto('en/merge-pdf/');
 		await page.getByTestId('file-input').setInputFiles([pdf('text3.pdf'), pdf('photo.pdf')]);
 		await page.getByRole('button', { name: 'Move photo.pdf up' }).click();
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		const doc = await open((await grab(page)).bytes);
 		expect(doc.getPageCount()).toBe(4);
 		expect(doc.getPage(0).getWidth()).toBe(720); // photo.pdf moved first
@@ -46,8 +46,8 @@ test.describe('pdf tools', () => {
 	test('merge needs at least two files', async ({ page }) => {
 		await page.goto('en/merge-pdf/');
 		await page.getByTestId('file-input').setInputFiles([pdf('text3.pdf')]);
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
-		await expect(page.getByRole('alert')).toContainText('at least 2');
+		await page.getByTestId('run').click();
+		await expect(page.getByRole('alert')).toContainText('At least 2');
 	});
 
 	test('split by ranges', async ({ page }) => {
@@ -181,8 +181,8 @@ test('merging a 200-page PDF keeps the page responsive', async ({ page }, info) 
 		new PerformanceObserver((l) => l.getEntries().forEach((e) => (w.longest = Math.max(w.longest, e.duration)))).observe({ type: 'longtask' });
 	});
 	const t0 = Date.now();
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
-	await page.getByRole('button', { name: /mode/ }).click(); // the page still reacts while merging
+	await page.getByTestId('run').click();
+	await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); // the page still draws while merging
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 150_000 });
 	const longest = await page.evaluate(() => (window as unknown as { longest: number }).longest);
 	console.log(`200+3 pages merged in ${Date.now() - t0} ms; longest main-thread task ${Math.round(longest)} ms`);
@@ -222,7 +222,7 @@ test.describe('interactive pdf editors', () => {
 		await page.getByRole('button', { name: 'Delete Page 2' }).click();
 		await page.getByRole('button', { name: 'Move Page 3 earlier' }).click();
 		await page.getByRole('button', { name: 'Rotate Page 1 right' }).click();
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		const doc = await open((await grab(page)).bytes);
 		expect(doc.getPageCount()).toBe(2);
 		expect(doc.getPages().map((p) => p.getRotation().angle)).toEqual([0, 90]);
@@ -251,9 +251,9 @@ test.describe('interactive pdf editors', () => {
 
 		// Nudge the date with the keyboard.
 		await page.getByTestId('placed-item').last().press('ArrowUp');
-		await page.getByRole('button', { name: 'تحويل', exact: true }).click();
+		await page.getByTestId('run').click();
 		const dl = page.waitForEvent('download');
-		await page.getByRole('button', { name: /^تنزيل/ }).click();
+		await page.getByRole('button', { name: /^حفظ text3/ }).click();
 		const counts = await imagesPerPage(readFileSync((await (await dl).path())!));
 		expect(counts).toEqual([3, 1, 1]); // drawn + typed + date on page 1; typed on every page
 	});
@@ -267,7 +267,7 @@ test.describe('interactive pdf editors', () => {
 			await page.getByLabel('agree').check();
 			await page.getByLabel('kind').selectOption('Visit');
 			if (!flatten) await page.getByLabel('Flatten (values can no longer be edited)').uncheck();
-			await page.getByRole('button', { name: 'Convert', exact: true }).click();
+			await page.getByTestId('run').click();
 			return (await grab(page)).bytes;
 		};
 		const flat = await fill(true);
@@ -295,7 +295,7 @@ test.describe('interactive pdf editors', () => {
 		await page.goto('en/edit-pdf/');
 		await page.getByTestId('file-input').setInputFiles(pdf('text3.pdf'));
 		await expect(page.getByRole('img', { name: 'Page 1 of 3' })).toBeVisible({ timeout: 30_000 });
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.getByRole('alert')).toHaveText('Add at least one item first.');
 
 		await page.getByRole('button', { name: 'Text', exact: true }).click();
@@ -305,7 +305,7 @@ test.describe('interactive pdf editors', () => {
 		await page.getByTestId('place-image').setInputFiles(fx('images/logo.svg'));
 		// The image loads asynchronously: wait until it is on page 2 before converting.
 		await expect(page.getByTestId('placed-item')).toHaveCount(1);
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		expect(await imagesPerPage((await grab(page)).bytes)).toEqual([1, 1, 0]);
 	});
 });

@@ -25,7 +25,7 @@ test.describe('server tools', () => {
 
 	async function grab(page: Page) {
 		const dl = page.waitForEvent('download');
-		await page.getByRole('button', { name: /^Download (?!all)/ }).first().click();
+		await page.getByRole('button', { name: /^Save (?!all)/ }).first().click();
 		const file = await dl;
 		return { name: file.suggestedFilename(), bytes: readFileSync((await file.path())!) };
 	}
@@ -45,7 +45,7 @@ test.describe('server tools', () => {
 		await page.goto('en/media-convert/');
 		await page.getByTestId('file-input').setInputFiles(fx('voice.ogg'));
 		await page.getByLabel('Convert to').selectOption('mp3');
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 150_000 });
 		expect((await grab(page)).name).toBe('voice.mp3');
 	});
@@ -55,7 +55,7 @@ test.describe('server tools', () => {
 		await page.getByTestId('file-input').setInputFiles(fx('photo.pdf'));
 		await page.getByLabel('Method').selectOption('target');
 		await page.getByLabel('Target size').fill('0.3');
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 150_000 });
 		const out = await grab(page);
 		expect(out.bytes.length).toBeLessThanOrEqual(0.3 * 1024 * 1024);

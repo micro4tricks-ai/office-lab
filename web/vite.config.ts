@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 // '/office-lab' on GitHub Pages, '' on the VPS.
@@ -27,12 +28,16 @@ export default defineConfig({
 	],
 	// Phones keep old WebViews (no Map.getOrInsertComputed etc.): the apps carry pdf.js's own build for them.
 	resolve: {
-		alias: app
+		alias: [
+			// Mermaid's optional ELK layout is EPL-2.0, which can't be combined with the AGPL; its own layout is used.
+			{ find: /^elkjs\/lib\/.*$/, replacement: fileURLToPath(new URL('./src/lib/markdown/no-elk.ts', import.meta.url)) },
+			...(app
 			? [
 					{ find: 'pdfjs-dist/build/pdf.worker.mjs', replacement: 'pdfjs-dist/legacy/build/pdf.worker.mjs' },
 					{ find: /^pdfjs-dist$/, replacement: 'pdfjs-dist/legacy/build/pdf.mjs' }
 				]
-			: []
+			: [])
+		]
 	},
 	// Workers code-split their lazy codecs, which needs ES-module workers.
 	worker: { format: 'es' },

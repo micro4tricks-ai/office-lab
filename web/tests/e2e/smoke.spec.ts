@@ -10,26 +10,30 @@ test('root sends visitors to Arabic', async ({ page }) => {
 	await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
 
-test('home works in both languages', async ({ page }) => {
+test('home works in both languages, switched in Settings and remembered', async ({ page }) => {
 	await page.goto('ar/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('المعمل');
-	await page.getByRole('link', { name: 'Switch to English' }).click();
+	await page.goto('ar/settings/');
+	await page.getByRole('link', { name: 'English' }).click();
+	await expect(page).toHaveURL(/\/en\/settings\/$/);
+	await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+	await page.goto('./');
 	await expect(page).toHaveURL(/\/en\/$/);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Office Lab');
-	await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 });
 
-test('search filters the tool grid', async ({ page }) => {
+test('search finds tools by name first, then close ones', async ({ page }) => {
 	await page.goto('en/');
 	await page.getByRole('searchbox').fill('html');
 	await expect(page.getByRole('link', { name: /Text to HTML/ })).toBeVisible();
 	await page.getByRole('searchbox').fill('zzzz');
 	await expect(page.getByRole('status')).toBeVisible();
+	await page.getByRole('button', { name: 'Clear the search' }).click();
+	await expect(page.getByRole('region', { name: 'Most used' })).toBeVisible();
 });
 
 test('search: "/" focuses it, Arabic spellings and the other language match', async ({ page }) => {
-	await page.goto('ar/');
-	await page.locator('main').click({ position: { x: 5, y: 5 } });
+	await page.goto('ar/', { waitUntil: 'networkidle' }); // the key works once the page's scripts run
 	await page.keyboard.press('/');
 	await expect(page.getByRole('searchbox')).toBeFocused();
 	await page.keyboard.type('اضافه صوره'); // «إضافة … صورة» written without hamza and with ه
@@ -38,49 +42,54 @@ test('search: "/" focuses it, Arabic spellings and the other language match', as
 	await expect(page.getByRole('link', { name: 'دمج ملفات PDF' })).toBeVisible();
 });
 
-test('homepage: compact grid and the "Most used" row', async ({ page }) => {
-	await page.goto('en/');
-	const most = page.getByRole('region', { name: 'Most used' });
-	await expect(most.getByRole('link')).toHaveCount(8);
-	const card = page.getByRole('link', { name: 'Unlock PDF' });
-	const box = (await card.boundingBox())!;
-	expect(box.height).toBeLessThanOrEqual(64);
-	await card.focus();
-	await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText('password');
+test('every tool is on Home once, with its own icon that loads', async ({ page }) => {
+	await page.goto('en/', { waitUntil: 'networkidle' });
+	const cells = page.locator('.shelves [data-tool]');
+	await expect(cells).toHaveCount(114);
+	const broken = await page.locator('.shelves [data-tool] img').evaluateAll(async (imgs) => {
+		const bad: string[] = [];
+		for (const i of imgs as HTMLImageElement[]) {
+			await i.decode().catch(() => bad.push(i.src));
+		}
+		return bad;
+	});
+	expect(broken).toEqual([]);
+	const srcs = await page.locator('.shelves [data-tool] img').evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
+	expect(new Set(srcs).size).toBe(114);
+	await page.getByRole('button', { name: 'PDF', exact: true }).click();
+	await expect(cells).toHaveCount(43);
 });
 
 test('give a file first: suggestions, then the tool opens with it loaded', async ({ page }) => {
-	await page.goto('en/');
-	await page.getByTestId('home-file-input').setInputFiles([fixture('pdf/text3.pdf'), fixture('pdf/text3.pdf')]);
+	await page.goto('en/', { waitUntil: 'networkidle' });
 	const suggested = page.getByRole('region', { name: 'Suggested tools for your file' });
+	await page.getByTestId('home-file-input').setInputFiles([fixture('pdf/text3.pdf'), fixture('pdf/text3.pdf')]);
 	await expect(suggested.getByRole('link').first()).toHaveAccessibleName('Merge PDF');
 	await page.getByTestId('home-file-input').setInputFiles(fixture('pdf/text3.pdf'));
 	await expect(suggested.getByRole('link').first()).toHaveAccessibleName('Compress PDF');
 	await suggested.getByRole('link', { name: 'Compress PDF' }).click();
 	await expect(page).toHaveURL(/\/en\/compress-pdf\/$/);
 	await expect(page.getByText('text3.pdf')).toBeVisible(); // no second file picker
-	await page.goto('en/');
+	await page.getByRole('link', { name: 'Back' }).click();
 	await page.getByTestId('home-file-input').setInputFiles({ name: 'data.xyz', mimeType: '', buffer: Buffer.from('x') });
 	await expect(page.getByRole('status')).toContainText('XYZ');
 });
 
 test('suggestions for an image, an Excel file and a mixed set', async ({ page }) => {
-	await page.goto('en/');
+	await page.goto('en/', { waitUntil: 'networkidle' });
 	const input = page.getByTestId('home-file-input');
-	const first = page.getByRole('region', { name: 'Suggested tools for your file' }).getByRole('link').first();
+	const links = page.getByRole('region', { name: 'Suggested tools for your file' }).getByRole('link');
 	await input.setInputFiles(fixture('pdf/photo-src.jpg'));
-	await expect(first).toHaveAccessibleName('Compress images');
+	await expect(links.first()).toHaveAccessibleName('Compress images');
 	await input.setInputFiles(fixture('data/sales.xlsx'));
-	await expect(first).toHaveAccessibleName('Excel to CSV'); // Excel to PDF first when a server is there
+	await expect(links.first()).toHaveAccessibleName('Excel to CSV'); // Excel to PDF first when a server is there
 	await input.setInputFiles([fixture('pdf/text3.pdf'), fixture('pdf/photo-src.jpg')]);
-	const names = await page.getByRole('region', { name: 'Suggested tools for your file' }).getByRole('link').allInnerTexts();
-	expect(names.length).toBeGreaterThan(0);
-	expect(names).not.toContain('Merge PDF');
-	expect(names).toContain('Create a ZIP');
+	await expect(links.filter({ hasText: 'Make a ZIP' }).or(page.locator('.suggest [data-tool="create-zip"]'))).toHaveCount(1);
+	await expect(page.locator('.suggest [data-tool="merge-pdf"]')).toHaveCount(0);
 });
 
 test('phones: "Take photo" opens the rear camera; scan to PDF and extract text come first', async ({ page, isMobile }) => {
-	await page.goto('en/');
+	await page.goto('en/', { waitUntil: 'networkidle' });
 	const cam = page.getByRole('button', { name: 'Take photo' });
 	if (!isMobile) {
 		await expect(cam).toBeHidden(); // computers with a mouse have no camera button
@@ -94,37 +103,114 @@ test('phones: "Take photo" opens the rear camera; scan to PDF and extract text c
 	await expect(links.nth(1)).toHaveAccessibleName('Image to text (OCR)');
 });
 
-test('theme toggle switches and persists', async ({ page }) => {
-	await page.goto('en/', { waitUntil: 'networkidle' }); // the button works once the page's scripts run
-	await page.getByRole('button', { name: 'Dark mode' }).click();
+test('appearance: dark is remembered, "System" follows the device', async ({ page }) => {
+	await page.goto('en/settings/', { waitUntil: 'networkidle' });
+	await page.getByRole('radio', { name: 'Dark' }).click();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	await page.reload();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await page.getByRole('radio', { name: 'System' }).click();
+	await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+});
+
+test('My files: a result is kept, opened again in another tool, and deleted', async ({ page }) => {
+	await page.goto('en/rotate-pdf/');
+	await page.getByTestId('file-input').setInputFiles(fixture('pdf/text3.pdf'));
+	await page.getByTestId('run').click();
+	await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 30_000 });
+	await expect(async () => {
+		await page.goto('en/files/');
+		await expect(page.getByTestId('my-file')).toHaveCount(1, { timeout: 2000 });
+	}).toPass();
+	await page.getByTestId('my-file').getByRole('button', { name: /^Open/ }).click();
+	await page.getByRole('dialog').getByRole('link', { name: 'Compress PDF' }).click();
+	await expect(page).toHaveURL(/\/en\/compress-pdf\/$/);
+	await expect(page.getByTestId('run')).toBeEnabled();
+	await page.goto('en/files/');
+	await page.getByTestId('my-file').getByRole('button', { name: /^Delete/ }).click();
+	await expect(page.getByRole('heading', { name: 'No files yet' })).toBeVisible();
+});
+
+test('My files can be switched off', async ({ page }) => {
+	await page.goto('en/settings/', { waitUntil: 'networkidle' });
+	await page.getByRole('switch', { name: /Keep my results/ }).click();
+	await page.goto('en/txt-to-html/');
+	await page.getByTestId('file-input').setInputFiles(fixture('sample.txt'));
+	await page.getByTestId('run').click();
+	await expect(page.locator('[data-status="done"]')).toHaveCount(1);
+	await page.goto('en/files/');
+	await expect(page.getByText('Keeping results is off')).toBeVisible();
+});
+
+test('cancel stops the work and keeps the files', async ({ page }) => {
+	await page.goto('en/compress-image/');
+	const jpg = fixture('pdf/photo-src.jpg');
+	await page.getByTestId('file-input').setInputFiles(Array(12).fill(jpg));
+	await page.getByTestId('run').click();
+	await page.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByTestId('run')).toBeEnabled();
+	await expect(page.locator('[data-status="working"]')).toHaveCount(0);
+	await page.getByTestId('run').click();
+	await expect(page.locator('[data-status="done"]')).toHaveCount(12, { timeout: 30_000 });
+});
+
+/** DESIGN.md §6: at every size nothing is cut sideways and the main button is on the screen. */
+const SIZES = [[360, 800], [800, 360], [768, 1024], [1024, 768], [1280, 800], [1366, 768], [1920, 1080], [2560, 1440]] as const;
+for (const lang of ['ar', 'en']) {
+	test(`layout at every size (${lang})`, async ({ page }) => {
+		const sideways = () =>
+			page.evaluate(() => {
+				const m = document.querySelector('.main')!;
+				return m.scrollWidth - m.clientWidth;
+			});
+		await page.goto(`${lang}/`);
+		for (const [width, height] of SIZES) {
+			await page.setViewportSize({ width, height });
+			await expect.poll(sideways, `home ${width}×${height}`).toBeLessThanOrEqual(1);
+		}
+		for (const tool of ['compress-pdf', 'watermark-pdf', 'sign-pdf', 'merge-pdf']) {
+			await page.goto(`${lang}/${tool}/`);
+			await page.getByTestId('file-input').setInputFiles(fixture('pdf/text3.pdf'));
+			for (const [width, height] of SIZES) {
+				await page.setViewportSize({ width, height });
+				await expect.poll(sideways, `${tool} ${width}×${height}`).toBeLessThanOrEqual(1);
+				await expect(page.getByTestId('run'), `${tool} ${width}×${height}`).toBeInViewport({ ratio: 1 });
+			}
+		}
+	});
+}
+
+test('Home shows at least 50 tools at 1920×1080 without scrolling', async ({ page }) => {
+	test.skip(process.env.APP_SHELL === 'android', 'a phone’s window has its own size');
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	await page.goto('ar/', { waitUntil: 'networkidle' });
+	const n = await page.locator('.shelves [data-tool]').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().bottom <= innerHeight).length);
+	expect(n).toBeGreaterThanOrEqual(50);
 });
 
 test('txt-to-html converts, downloads, and zips', async ({ page }) => {
 	await page.goto('ar/txt-to-html/');
 	await page.getByTestId('file-input').setInputFiles([fixture('sample.txt'), fixture('wrong.pdf')]);
 	await expect(page.getByRole('alert')).toContainText('نوع الملف غير مدعوم');
-	await page.getByRole('button', { name: 'تحويل', exact: true }).click();
+	await page.getByTestId('run').click();
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: /تنزيل sample\.html/ }).click();
+	await page.getByRole('button', { name: /حفظ sample\.html/ }).click();
 	const file = await dl;
 	expect(file.suggestedFilename()).toBe('sample.html');
-	await page.getByRole('button', { name: 'تحويل ملفات أخرى' }).click();
+	await page.getByRole('button', { name: 'ملفات أخرى' }).click();
 	await expect(page.getByRole('button', { name: 'اختر ملفات' })).toBeVisible();
 });
 
 test('download all as ZIP with two outputs', async ({ page }) => {
 	await page.goto('en/txt-to-html/');
 	await page.getByTestId('file-input').setInputFiles([fixture('sample.txt'), fixture('sample.txt')]);
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: 'Download all (ZIP)' }).click();
+	await page.getByRole('button', { name: 'Save all (ZIP)' }).click();
 	expect((await dl).suggestedFilename()).toBe('office-lab.zip');
 });
 
-for (const path of ['ar/', 'en/', 'ar/txt-to-html/']) {
+for (const path of ['ar/', 'en/', 'ar/txt-to-html/', 'ar/files/', 'ar/pipelines/', 'ar/settings/', 'ar/scan/', 'en/licenses/']) {
 	test(`no serious a11y violations on ${path}`, async ({ page }) => {
 		await page.goto(path);
 		const { violations } = await new AxeBuilder({ page }).analyze();

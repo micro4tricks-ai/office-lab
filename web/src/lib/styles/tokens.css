@@ -1,0 +1,149 @@
+/* Office Lab «المعمل» — design tokens. Light is the default; [data-theme=dark] on <html> switches.
+   Sizes that hold text are in rem so the whole interface follows the system text size (tested at 200%). */
+:root{
+  color-scheme:light;
+  /* surfaces */
+  --bg:#eceff3;            /* page behind the cards */
+  --card:#ffffff;          /* cards, rail, bars, fields */
+  --sunk:#f3f5f8;          /* wells inside a card: preview stage, inputs on cards */
+  --line:#dfe4ea;          /* hairlines, field borders */
+  --line-strong:#8a97a3;   /* borders that must be seen on their own (3:1) */
+  /* text */
+  --ink:#15222c;           /* titles and main text */
+  --ink2:#33424e;          /* secondary text, labels */
+  --muted:#53616d;         /* helper text, placeholders (5.9:1 on card, 5.1:1 on page) */
+  /* brand: lab-glass teal */
+  --brand:#0c5f5b; --on-brand:#ffffff;
+  --brand-tint:#dcedeb;    /* selected nav pill, hover wash */
+  --brand-wash:#f0f7f6;
+  --brand-line:#8dbdb8;
+  --brand-ink:#0c5f5b;     /* brand used as text on card */
+  /* status */
+  --ok:#17794a; --ok-tint:#e3f4ea;
+  --warn:#8a4b00; --warn-tint:#fff1dc;
+  --err:#b3261e; --err-tint:#fdecea; --on-err:#ffffff;
+  --info:#0055a6; --info-tint:#e8f3ff;
+  /* scanner chrome (always dark, in both themes) */
+  --cam:#10161b; --cam-2:#1b242b; --cam-ink:#f2f6f9; --cam-muted:#b9c5cf; --cam-accent:#5fe0d1;
+  --scrim:rgba(11,20,28,.46);
+  /* paper drawings (document previews) */
+  --paper:#ffffff; --paper-line:#c9d2db; --paper-ink:#5d6b78; --desk:#c9b79c;
+
+  /* type: Readex Pro for Arabic and Latin */
+  --font:'Readex Pro Variable','Readex Pro',system-ui,'Segoe UI',sans-serif;
+  --fs-xs:.72rem;   /* 11.5  nav labels, tiny meta */
+  --fs-sm:.8rem;    /* 12.8  tool labels, helper text */
+  --fs-md:.875rem;  /* 14    body, buttons */
+  --fs-lg:1rem;     /* 16    card titles, inputs */
+  --fs-xl:1.1875rem;/* 19    page titles */
+  --fs-2xl:1.5rem;  /* 24    result headline */
+  --fs-3xl:2rem;    /* 32    big numbers */
+  --lh:1.5; --lh-tight:1.3;
+
+  /* space (4-px steps) */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:32px; --s8:40px;
+  /* radii */
+  --r-sm:10px;   /* thumbnails, small chips */
+  --r-md:14px;   /* inputs, option cards, notes */
+  --r-lg:20px;   /* cards */
+  --r-xl:26px;   /* sheets and dialogs */
+  --r-pill:999px;/* buttons, search, tabs */
+  --r-tile:27%;  /* icon tiles */
+  /* shadows */
+  --sh-card:0 1px 2px rgba(11,26,42,.05);
+  --sh-raise:0 2px 4px rgba(11,26,42,.06),0 10px 24px -10px rgba(11,26,42,.22);
+  --sh-float:0 4px 10px rgba(11,26,42,.10),0 24px 48px -16px rgba(11,26,42,.34);
+  --sh-tile:0 1px 1px rgba(11,26,42,.08),inset 0 1px 0 rgba(255,255,255,.28);
+  /* motion */
+  --t-fast:.12s; --t:.2s; --t-slow:.32s; --ease:cubic-bezier(.2,.7,.2,1);
+  /* sizes */
+  --touch:48px; --ctl:46px; --rail:84px; --icon:58px; --icon-big:66px;
+  --pitch:95px; /* width of one Home icon cell */
+}
+[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0b1115; --card:#151e25; --sunk:#0f171c; --line:#27343e; --line-strong:#6f7f8c;
+  --ink:#e7edf2; --ink2:#c9d3db; --muted:#a3b0bb;
+  --brand:#62cdc1; --on-brand:#05211e; --brand-tint:#173b39; --brand-wash:#12211f; --brand-line:#2f6b66; --brand-ink:#7ad8cd;
+  --ok:#7dd3a0; --ok-tint:#143024;
+  --warn:#f0b56a; --warn-tint:#33240f;
+  --err:#ffb4ab; --err-tint:#3a1b18; --on-err:#3b0906;
+  --info:#8cc2ff; --info-tint:#15273a;
+  --scrim:rgba(0,0,0,.6);
+  --paper:#e9edf1; --paper-line:#b4bfca; --paper-ink:#52606c; --desk:#5a4f41;
+  --sh-card:0 1px 2px rgba(0,0,0,.3);
+  --sh-raise:0 2px 4px rgba(0,0,0,.3),0 10px 24px -10px rgba(0,0,0,.6);
+  --sh-float:0 4px 10px rgba(0,0,0,.4),0 24px 48px -16px rgba(0,0,0,.8);
+  --sh-tile:0 1px 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2);
+}
+/* tablet and small windows: touch sizes */
+@media (max-width:1023.98px){:root{--ctl:48px;--rail:76px;--pitch:82px;--icon:54px;--icon-big:58px}}
+/* phone */
+@media (max-width:599.98px){:root{--icon:56px;--icon-big:58px;--pitch:calc(36px + 2.75rem)}}
+
+/* short windows (landscape phones, split screen): smaller icons so more tools fit */
+@media (max-height:500px){:root{--rail:68px;--icon:44px;--icon-big:44px;--pitch:76px}}
+
+/* Tool colour families. Put .hue-<name> on the tool page (or any element) to get the tool's own colours:
+   --h1/--h2 tile gradient, --h-deep solid for the main button (white text passes 4.5:1), --h-tint page wash,
+   --h-soft filled shapes, --h-line borders, --h-ink coloured text on card or tint. */
+.hue-red{--h1:#ee6e63;--h2:#d84e46;--h-deep:#9b1f1d;--h-on:#fff;--h-tint:#ffedea;--h-soft:#ffd6cf;--h-line:#f0a9a0;--h-ink:#831a18}
+.hue-amber{--h1:#db8323;--h2:#c56700;--h-deep:#8b3a00;--h-on:#fff;--h-tint:#fff0e4;--h-soft:#fcdcc1;--h-line:#e3b38a;--h-ink:#763100}
+.hue-green{--h1:#53b272;--h2:#2a9b56;--h-deep:#00692d;--h-on:#fff;--h-tint:#eaf8ed;--h-soft:#ceecd4;--h-line:#9dcba8;--h-ink:#005826}
+.hue-teal{--h1:#00b2ba;--h2:#009ba4;--h-deep:#006871;--h-on:#fff;--h-tint:#e4f8f9;--h-soft:#c2ecee;--h-line:#88cbcf;--h-ink:#00585f}
+.hue-blue{--h1:#4c9ff6;--h2:#2285e3;--h-deep:#0055a6;--h-on:#fff;--h-tint:#e8f5ff;--h-soft:#cbe6ff;--h-line:#98c2f1;--h-ink:#00478c}
+.hue-orange{--h1:#ea753f;--h2:#d45607;--h-deep:#982900;--h-on:#fff;--h-tint:#ffeee6;--h-soft:#ffd8c6;--h-line:#edad91;--h-ink:#802200}
+.hue-rose{--h1:#e46f9b;--h2:#cd5083;--h-deep:#922355;--h-on:#fff;--h-tint:#ffedf3;--h-soft:#ffd5e3;--h-line:#e9a8bd;--h-ink:#7b1d47}
+.hue-slate{--h1:#849ebf;--h2:#6a85a9;--h-deep:#3f5775;--h-on:#fff;--h-tint:#eff4fa;--h-soft:#dae4f0;--h-line:#b1bfd2;--h-ink:#354963}
+.hue-ink{--h1:#49a6d9;--h2:#168dc4;--h-deep:#005d8c;--h-on:#fff;--h-tint:#e8f6ff;--h-soft:#cbe8fa;--h-line:#98c5e0;--h-ink:#004e76}
+.hue-brown{--h1:#c98b6b;--h2:#b2714e;--h-deep:#7c4526;--h-on:#fff;--h-tint:#fcf1eb;--h-soft:#f5ddd2;--h-line:#d8b5a4;--h-ink:#693a20}
+[data-theme=dark] .hue-red{--h-deep:#fda297;--h-on:#290b09;--h-tint:#231918;--h-soft:#502824;--h-line:#894841;--h-ink:#ffbdb5}
+[data-theme=dark] .hue-amber{--h-deep:#edaf78;--h-on:#241000;--h-tint:#211a15;--h-soft:#4a2e15;--h-line:#7f5228;--h-ink:#f5c7a0}
+[data-theme=dark] .hue-green{--h-deep:#91cfa1;--h-on:#061b0c;--h-tint:#171e19;--h-soft:#213d29;--h-line:#3b6a49;--h-ink:#b2debc}
+[data-theme=dark] .hue-teal{--h-deep:#73cfd4;--h-on:#001b1d;--h-tint:#151e1e;--h-soft:#0f3d3f;--h-line:#1d6a6e;--h-ink:#9fdee1}
+[data-theme=dark] .hue-blue{--h-deep:#8cc2ff;--h-on:#04172b;--h-tint:#171c23;--h-soft:#1e3752;--h-line:#37608c;--h-ink:#add5ff}
+[data-theme=dark] .hue-orange{--h-deep:#f9a683;--h-on:#280d03;--h-tint:#221916;--h-soft:#4f2a1a;--h-line:#874b31;--h-ink:#ffc1a7}
+[data-theme=dark] .hue-rose{--h-deep:#f5a1bd;--h-on:#260c16;--h-tint:#22191c;--h-soft:#4d2835;--h-line:#84485d;--h-ink:#fbbdd1}
+[data-theme=dark] .hue-slate{--h-deep:#adc0d7;--h-on:#11161e;--h-tint:#1a1c1e;--h-soft:#2e3641;--h-line:#515f70;--h-ink:#c5d2e4}
+[data-theme=dark] .hue-ink{--h-deep:#8cc6ea;--h-on:#041824;--h-tint:#171d20;--h-soft:#1e3949;--h-line:#37637d;--h-ink:#aed8f2}
+[data-theme=dark] .hue-brown{--h-deep:#dfb39c;--h-on:#20120b;--h-tint:#1f1b18;--h-soft:#443027;--h-line:#755545;--h-ink:#eac9b9}
+
+/* The same dark colours when the app follows the system (generated from the rules above). */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+  color-scheme:dark;
+  --bg:#0b1115; --card:#151e25; --sunk:#0f171c; --line:#27343e; --line-strong:#6f7f8c;
+  --ink:#e7edf2; --ink2:#c9d3db; --muted:#a3b0bb;
+  --brand:#62cdc1; --on-brand:#05211e; --brand-tint:#173b39; --brand-wash:#12211f; --brand-line:#2f6b66; --brand-ink:#7ad8cd;
+  --ok:#7dd3a0; --ok-tint:#143024;
+  --warn:#f0b56a; --warn-tint:#33240f;
+  --err:#ffb4ab; --err-tint:#3a1b18; --on-err:#3b0906;
+  --info:#8cc2ff; --info-tint:#15273a;
+  --scrim:rgba(0,0,0,.6);
+  --paper:#e9edf1; --paper-line:#b4bfca; --paper-ink:#52606c; --desk:#5a4f41;
+  --sh-card:0 1px 2px rgba(0,0,0,.3);
+  --sh-raise:0 2px 4px rgba(0,0,0,.3),0 10px 24px -10px rgba(0,0,0,.6);
+  --sh-float:0 4px 10px rgba(0,0,0,.4),0 24px 48px -16px rgba(0,0,0,.8);
+  --sh-tile:0 1px 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2);
+}
+  :root:not([data-theme=light]) .hue-red{--h-deep:#fda297;--h-on:#290b09;--h-tint:#231918;--h-soft:#502824;--h-line:#894841;--h-ink:#ffbdb5}
+  :root:not([data-theme=light]) .hue-amber{--h-deep:#edaf78;--h-on:#241000;--h-tint:#211a15;--h-soft:#4a2e15;--h-line:#7f5228;--h-ink:#f5c7a0}
+  :root:not([data-theme=light]) .hue-green{--h-deep:#91cfa1;--h-on:#061b0c;--h-tint:#171e19;--h-soft:#213d29;--h-line:#3b6a49;--h-ink:#b2debc}
+  :root:not([data-theme=light]) .hue-teal{--h-deep:#73cfd4;--h-on:#001b1d;--h-tint:#151e1e;--h-soft:#0f3d3f;--h-line:#1d6a6e;--h-ink:#9fdee1}
+  :root:not([data-theme=light]) .hue-blue{--h-deep:#8cc2ff;--h-on:#04172b;--h-tint:#171c23;--h-soft:#1e3752;--h-line:#37608c;--h-ink:#add5ff}
+  :root:not([data-theme=light]) .hue-orange{--h-deep:#f9a683;--h-on:#280d03;--h-tint:#221916;--h-soft:#4f2a1a;--h-line:#874b31;--h-ink:#ffc1a7}
+  :root:not([data-theme=light]) .hue-rose{--h-deep:#f5a1bd;--h-on:#260c16;--h-tint:#22191c;--h-soft:#4d2835;--h-line:#84485d;--h-ink:#fbbdd1}
+  :root:not([data-theme=light]) .hue-slate{--h-deep:#adc0d7;--h-on:#11161e;--h-tint:#1a1c1e;--h-soft:#2e3641;--h-line:#515f70;--h-ink:#c5d2e4}
+  :root:not([data-theme=light]) .hue-ink{--h-deep:#8cc6ea;--h-on:#041824;--h-tint:#171d20;--h-soft:#1e3949;--h-line:#37637d;--h-ink:#aed8f2}
+  :root:not([data-theme=light]) .hue-brown{--h-deep:#dfb39c;--h-on:#20120b;--h-tint:#1f1b18;--h-soft:#443027;--h-line:#755545;--h-ink:#eac9b9}
+}
+
+/* Older names still used by the editors, widgets and the dashboard. Inside a tool page they take the tool's colour. */
+:root,.hue{
+  --surface:var(--card); --surface-2:var(--sunk); --text:var(--ink); --border:var(--line);
+  --accent:var(--h-deep,var(--brand)); --accent-strong:var(--h-ink,var(--brand-ink)); --accent-soft:var(--h-soft,var(--brand-tint)); --on-accent:var(--h-on,var(--on-brand));
+  --danger:var(--err); --danger-soft:var(--err-tint); --focus:var(--brand);
+  --radius:var(--r-lg); --radius-sm:var(--r-md); --shadow:var(--sh-card);
+  --space-1:.25rem; --space-2:.5rem; --space-3:.75rem; --space-4:1rem; --space-6:1.5rem; --space-8:2rem; --space-12:3rem;
+  --maxw:106rem; --tap:var(--touch);
+}

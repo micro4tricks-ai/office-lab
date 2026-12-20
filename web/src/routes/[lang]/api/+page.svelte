@@ -29,7 +29,7 @@
 
 <Seo {lang} title="{t(lang, 'api.title')} — {t(lang, 'app.name')}" desc={t(lang, 'api.desc')} path="api/" />
 
-<article class="container prose">
+<article class="page textpage prose">
 	<h1>{t(lang, 'api.title')}</h1>
 	<p class="lead">{t(lang, 'api.lead')}</p>
 

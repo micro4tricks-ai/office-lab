@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '../i18n';
-	import { gregorianLong, gregorianToHijri, hijriLong, hijriToGregorian } from '../office/hijri';
+	import { HIJRI_MONTHS, gregorianLong, gregorianToHijri, hijriLong, hijriToGregorian } from '../office/hijri';
 	import type { Lang } from '../registry/types';
 
 	let { lang }: { lang: Lang } = $props();
@@ -20,11 +20,7 @@
 	});
 	const fromHijri = $derived(hijriToGregorian({ y: Number(hy), m: Number(hm), d: Number(hd) }));
 
-	const months = Array.from({ length: 12 }, (_, i) =>
-		new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura' : 'en-u-ca-islamic-umalqura', { month: 'long', timeZone: 'UTC' }).format(
-			hijriToGregorian({ y: 1446, m: i + 1, d: 10 })!
-		)
-	);
+	const months = $derived(HIJRI_MONTHS[lang]);
 </script>
 
 <div class="cols">

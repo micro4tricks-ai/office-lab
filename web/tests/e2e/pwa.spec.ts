@@ -45,8 +45,8 @@ test('"all tools offline" saves every browser tool', async ({ page, context }, i
 	await page.goto('ar/txt-to-html/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('نص إلى HTML');
 	await page.getByTestId('file-input').setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('مرحبا') });
-	await page.getByRole('button', { name: 'تحويل', exact: true }).click();
-	await expect(page.getByRole('button', { name: /تنزيل a\.html/ })).toBeVisible();
+	await page.getByTestId('run').click();
+	await expect(page.getByRole('button', { name: /حفظ a\.html/ })).toBeVisible();
 	await context.setOffline(false);
 });
 

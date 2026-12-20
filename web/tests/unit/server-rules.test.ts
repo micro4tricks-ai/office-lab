@@ -14,8 +14,8 @@ describe('server rules wording (Stage 3 A4)', () => {
 	});
 
 	it('device tools say "runs on your device", server tools "deleted automatically"', () => {
-		expect(t('en', 'tool.privacy')).toBe('Runs on your device');
-		expect(t('ar', 'tool.privacy')).toBe('يعمل على جهازك');
+		expect(t('en', 'tool.privacy')).toBe('On your device, offline');
+		expect(t('ar', 'tool.privacy')).toBe('على جهازك، دون إنترنت');
 		expect(t('ar', 'tool.serverDelete', { min: minutes('ar', 10) })).toContain('يُحذف الملف تلقائيًا خلال 10 دقائق');
 		expect(t('en', 'tool.serverDelete', { min: minutes('en', 10) })).toContain('deleted automatically within 10 minutes');
 	});

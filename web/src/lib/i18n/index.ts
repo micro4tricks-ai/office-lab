@@ -20,17 +20,25 @@ export function minutes(lang: Lang, n: number) {
 
 export const isLang = (s: string | undefined): s is Lang => s === 'ar' || s === 'en';
 
-/** Byte count → "12.3 KB" with the language's digits. */
+/** Byte count → "12.3 KB" digits as in the rest of the interface. */
 export function formatSize(lang: Lang, bytes: number) {
-	const units = lang === 'ar' ? ['بايت', 'ك.ب', 'م.ب', 'ج.ب'] : ['B', 'KB', 'MB', 'GB'];
+	const units = lang === 'ar' ? ['بايت', 'كيلوبايت', 'ميغابايت', 'غيغابايت'] : ['B', 'KB', 'MB', 'GB'];
 	let i = 0;
 	let n = bytes;
 	while (n >= 1024 && i < units.length - 1) {
 		n /= 1024;
 		i++;
 	}
-	const num = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en', {
+	const num = new Intl.NumberFormat('en', {
 		maximumFractionDigits: i === 0 ? 0 : 1
 	}).format(n);
 	return `${num} ${units[i]}`;
+}
+
+/** "3 pages" / «3 صفحات», with Arabic's number agreement. */
+export function pageCount(lang: Lang, n: number) {
+	if (lang === 'en') return n === 1 ? '1 page' : `${n} pages`;
+	if (n === 1) return 'صفحة واحدة';
+	if (n === 2) return 'صفحتان';
+	return n % 100 >= 3 && n % 100 <= 10 ? `${n} صفحات` : `${n} صفحة`;
 }

@@ -10,11 +10,11 @@ async function run(page: Page, tool: string, file: string, setOptions?: () => Pr
 	await page.getByTestId('file-input').setInputFiles(fx(file));
 	if (setOptions) await setOptions();
 	const t0 = Date.now();
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 240_000 });
 	const seconds = (Date.now() - t0) / 1000;
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: /^Download (?!all)/ }).first().click();
+	await page.getByRole('button', { name: /^Save (?!all)/ }).first().click();
 	const d = await dl;
 	const bytes = readFileSync((await d.path())!);
 	if (process.env.DUMP) writeFileSync(`${process.env.DUMP}/${d.suggestedFilename()}`, bytes);
@@ -60,7 +60,7 @@ test.describe('on-device image AI', () => {
 		await page.goto('en/remove-background/');
 		await page.getByTestId('file-input').setInputFiles(fx('portrait.jpg'));
 		await page.getByLabel('What is in the picture').selectOption('any');
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.getByText('This option needs a browser with WebGPU')).toBeVisible({ timeout: 30_000 });
 	});
 

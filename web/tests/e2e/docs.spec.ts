@@ -8,11 +8,11 @@ const fx = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, import
 async function run(page: Page, tool: string, file: string) {
 	await page.goto(`en/${tool}/`);
 	await page.getByTestId('file-input').setInputFiles(fx(file));
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 60_000 });
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1);
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: /^Download (?!all)/ }).first().click();
+	await page.getByRole('button', { name: /^Save (?!all)/ }).first().click();
 	const d = await dl;
 	return { name: d.suggestedFilename(), bytes: readFileSync((await d.path())!) };
 }
@@ -49,19 +49,19 @@ test.describe('spreadsheet chores through the UI', () => {
 			{ name: 'jan.csv', mimeType: 'text/csv', buffer: Buffer.from('الاسم,الموبايل\nأحمد,0100\n') },
 			{ name: 'feb.csv', mimeType: 'text/csv', buffer: Buffer.from('الاسم,الموبايل\nسارة,0122\n') }
 		]);
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 60_000 });
 		let dl = page.waitForEvent('download');
-		await page.getByRole('button', { name: 'Download merged.xlsx' }).click();
+		await page.getByRole('button', { name: 'Save merged.xlsx' }).click();
 		const merged = readFileSync((await (await dl).path())!);
 		expect(merged.subarray(0, 2).toString()).toBe('PK');
 
 		await page.goto('en/excel-to-vcard/');
 		await page.getByTestId('file-input').setInputFiles({ name: 'merged.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: merged });
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 60_000 });
 		dl = page.waitForEvent('download');
-		await page.getByRole('button', { name: 'Download merged.vcf' }).click();
+		await page.getByRole('button', { name: 'Save merged.vcf' }).click();
 		const vcf = readFileSync((await (await dl).path())!, 'utf8');
 		expect(vcf.match(/BEGIN:VCARD/g)).toHaveLength(2);
 		expect(vcf).toContain('FN:سارة');

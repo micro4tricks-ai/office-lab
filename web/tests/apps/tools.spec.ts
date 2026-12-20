@@ -26,10 +26,10 @@ for (const [tool, file, starts] of [
 			.getByTestId('file-input')
 			.setInputFiles(file === VCF ? { name: 'contacts.vcf', mimeType: 'text/vcard', buffer: Buffer.from(VCF) } : fx(file));
 		if (tool === 'split-excel') await page.getByLabel('Split by').selectOption('rows');
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 90_000 });
 		const dl = page.waitForEvent('download');
-		await page.getByRole('button', { name: /^Download (?!all)/ }).first().click();
+		await page.getByRole('button', { name: /^Save (?!all)/ }).first().click();
 		expect(readFileSync((await (await dl).path())!).toString('utf8')).toMatch(starts);
 	});
 }

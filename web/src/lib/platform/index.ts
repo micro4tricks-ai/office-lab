@@ -37,14 +37,28 @@ const base64 = (blob: Blob) =>
 /** A multiple of 3 bytes, so each piece is whole base64; small enough for the bridge to copy. */
 const PIECE = 3 * 256 * 1024;
 
-/** Android's WebView ignores `download` links: write to Documents/Office Lab, in pieces. */
+/** "name.pdf", or "name (2).pdf" when there already is one: saving never replaces a file. */
+export async function freeName(name: string, taken: (name: string) => Promise<boolean>): Promise<string> {
+	const dot = name.lastIndexOf('.');
+	const [stem, end] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+	let free = name;
+	for (let n = 2; await taken(free); n++) free = `${stem} (${n})${end}`;
+	return free;
+}
+
+/**
+ * Android's WebView ignores `download` links: write to Documents/Office Lab, in pieces, under a
+ * temporary name. The file gets its own name once it is whole, so nobody opens half a file.
+ */
 async function saveOnAndroid(blob: Blob, name: string) {
+	const fs = <T = unknown>(method: string, options: object) => capacitor()!.nativePromise<T>('Filesystem', method, options);
+	const at = (file: string) => ({ path: `Office Lab/${file}`, directory: 'DOCUMENTS' });
 	const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') || 'file';
-	const file = { path: `Office Lab/${safe}`, directory: 'DOCUMENTS' };
-	const fs = capacitor()!;
-	await fs.nativePromise('Filesystem', 'writeFile', { ...file, data: await base64(blob.slice(0, PIECE)), recursive: true });
-	for (let at = PIECE; at < blob.size; at += PIECE)
-		await fs.nativePromise('Filesystem', 'appendFile', { ...file, data: await base64(blob.slice(at, at + PIECE)) });
+	const final = await freeName(safe, (n) => fs('stat', at(n)).then(() => true, () => false));
+	const part = at(`${final}.part`);
+	await fs('writeFile', { ...part, data: await base64(blob.slice(0, PIECE)), recursive: true });
+	for (let i = PIECE; i < blob.size; i += PIECE) await fs('appendFile', { ...part, data: await base64(blob.slice(i, i + PIECE)) });
+	await fs('rename', { from: part.path, to: at(final).path, directory: 'DOCUMENTS', toDirectory: 'DOCUMENTS' });
 }
 
 export async function saveFile(blob: Blob, name: string): Promise<void> {

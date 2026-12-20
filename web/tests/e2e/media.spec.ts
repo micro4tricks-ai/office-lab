@@ -9,11 +9,11 @@ async function run(page: Page, tool: string, file: string, setOptions?: () => Pr
 	await page.goto(`en/${tool}/`);
 	await page.getByTestId('file-input').setInputFiles(fx(file));
 	if (setOptions) await setOptions();
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 90_000 });
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1);
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: /^Download (?!all)/ }).first().click();
+	await page.getByRole('button', { name: /^Save (?!all)/ }).first().click();
 	const d = await dl;
 	return { name: d.suggestedFilename(), bytes: readFileSync((await d.path())!) };
 }

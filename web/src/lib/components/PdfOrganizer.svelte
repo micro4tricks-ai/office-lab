@@ -2,6 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { t } from '../i18n';
 	import type { FileData, Lang, PagePlan } from '../registry/types';
+	import { toSide } from '../side';
 	import Icon from './Icon.svelte';
 
 	let {
@@ -78,11 +79,13 @@
 </script>
 
 <section class="organizer" aria-labelledby="org-title">
+	<div class="x-tools" {@attach toSide}>
 	<div class="head">
 		<h2 id="org-title">{t(lang, 'org.title')}</h2>
 		<button class="btn" type="button" onclick={reset} disabled={loading}>{t(lang, 'org.reset')}</button>
 	</div>
 	<p class="hint">{t(lang, 'org.hint')}</p>
+	</div>
 	<p class="visually-hidden" aria-live="polite">{live}</p>
 
 	{#if loading}
@@ -93,7 +96,7 @@
 		<p class="err" role="alert">{t(lang, 'org.empty')}</p>
 	{/if}
 
-	<ol class="grid">
+	<ol class="x-grid">
 		{#each cards as c, i (c.key)}
 			<li
 				class:dragging={dragKey === c.key}
@@ -110,7 +113,7 @@
 				<div class="thumb">
 					<img src={c.url} alt={label(c)} style="transform: rotate({c.rotate}deg)" draggable="false" />
 				</div>
-				<span class="num">{label(c)}</span>
+				<span class="x-num">{label(c)}</span>
 				<div class="tools">
 					<button type="button" onclick={() => move(i, -1)} disabled={i === 0} aria-label={t(lang, 'org.earlier', { page: label(c) })}>
 						<Icon name={lang === 'ar' ? 'right' : 'left'} size={18} />
@@ -138,14 +141,16 @@
 <style>
 	.organizer {
 		display: grid;
-		gap: var(--space-3);
-		padding: var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
+		gap: var(--s3);
+		padding: 0 16px 16px;
+	}
+	.x-tools {
+		display: grid;
+		gap: var(--s3);
 	}
 	.head {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: center;
 		gap: var(--space-3);
@@ -160,7 +165,7 @@
 	.err {
 		color: var(--danger);
 	}
-	.grid {
+	.x-grid {
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -173,9 +178,9 @@
 		gap: var(--space-1);
 		justify-items: center;
 		padding: var(--space-2);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--bg);
+		border-radius: var(--r-md);
+		background: var(--card);
+		box-shadow: inset 0 0 0 1.5px var(--line);
 		cursor: grab;
 	}
 	li.dragging {
@@ -195,7 +200,7 @@
 		background: #fff;
 		transition: transform 0.2s;
 	}
-	.num {
+	.x-num {
 		font-size: 0.85rem;
 		font-weight: 600;
 	}
@@ -219,6 +224,9 @@
 			width: var(--tap);
 			height: var(--tap);
 		}
+	}
+	.tools button:focus-visible {
+		outline: 2.5px solid var(--accent);
 	}
 	.tools button:hover:not(:disabled) {
 		background: var(--surface-2);

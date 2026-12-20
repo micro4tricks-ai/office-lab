@@ -15,6 +15,12 @@ State + next step: `docs/PROGRESS.md`. `docs/BUILD_PROMPT.md` is the original we
 - All UI strings in `web/src/lib/i18n/{ar,en}.json` (same keys — a unit test checks it).
 - Run the tests before claiming anything works. Commit per task, push at phase end.
 
+## Design
+- `DESIGN.md` is binding (chosen by the owner 2026-12-20): coloured tool icons, white cards, one main button. Tool groups and short names: `web/src/lib/tools-ui.json`.
+- New tool = registry entry + `tools-ui.json` + `static/tool-icons/<id>.svg` (a unit test checks). New interface icon = `<Ui name>` then `node scripts/ui-icons.mjs`. New dependency = `node scripts/licenses.mjs` (the app's Licences screen).
+- Owner's rules: the VAT rate is typed, never suggested; no text-only tool lists; no long category list at the side.
+- The website is published by hand only (`pages.yml`), so merging does not change it.
+
 ## Apps
 - `apps/desktop` = Electron (Windows, Linux); `apps/android` = Capacitor. Both load `web/build-app` (`APP=1 npm run build`: no service worker, CSP in the page).
 - Platform differences only in `web/src/lib/platform/`.

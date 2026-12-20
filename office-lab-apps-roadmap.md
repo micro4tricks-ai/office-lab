@@ -170,7 +170,7 @@ A complete scanner, as good as the well-known scanning apps, fully offline.
 ## Progress
 
 - [x] Stage 0: Audit and proof of concept
-- [ ] Stage 1: New design with Fable
+- [x] Stage 1: New design with Fable
 - [ ] Stage 2: Scanner
 - [ ] Stage 3: Windows and Linux apps
 - [ ] Stage 4: Android app

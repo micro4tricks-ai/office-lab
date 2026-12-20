@@ -11,7 +11,7 @@ async function toPdf(page: Page, lang: 'ar' | 'en', file: string, me = '') {
 	await page.getByRole('button', { name: lang === 'ar' ? 'تحويل' : 'Convert', exact: true }).click();
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 60_000 });
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: /^(Download|تنزيل) (?!all|الكل)/ }).first().click();
+	await page.getByRole('button', { name: /^(Save|حفظ) (?!all|الكل)/ }).first().click();
 	const d = await dl;
 	const bytes = readFileSync((await d.path())!);
 	// DUMP=<folder> keeps the PDFs to look at.
@@ -56,7 +56,7 @@ test.describe('WhatsApp chat to PDF', () => {
 	test('a text file that is not a chat is refused', async ({ page }) => {
 		await page.goto('en/whatsapp-to-pdf/');
 		await page.getByTestId('file-input').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('just some notes') });
-		await page.getByRole('button', { name: 'Convert', exact: true }).click();
+		await page.getByTestId('run').click();
 		await expect(page.getByText("This file type isn't supported by this tool.")).toBeVisible({ timeout: 30_000 });
 	});
 });

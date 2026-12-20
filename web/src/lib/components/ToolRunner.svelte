@@ -1,22 +1,31 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { takeHandoff } from '../handoff';
-	import { t } from '../i18n';
+	import { fileIcon } from '../file-icon';
+	import { formatSize, pageCount, t } from '../i18n';
 	import { formatList } from '../registry/tools';
 	import type { FormValues, Lang, OptionSpec, Options, PagePlan, Placement, Tool } from '../registry/types';
 	import { ConvertError } from '../registry/types';
 	import { prepare } from '../workers/prepare';
 	import { acceptOf, createRunner, validate } from '../workers/runner.svelte';
 	import { serverInfo } from '../config';
+	import { keepResults, loadRecent, recent, recentFile, type Recent } from '../recent.svelte';
+	import { saveAll } from '../save';
 	import { reportRun } from '../stats';
+	import { takes } from '../suggest';
+	import { actionOf } from '../tools-ui';
+	import DonePanel from './DonePanel.svelte';
 	import DropZone from './DropZone.svelte';
+	import FilePreview from './FilePreview.svelte';
 	import OptionsForm from './OptionsForm.svelte';
 	import PdfOrganizer from './PdfOrganizer.svelte';
 	import PdfForm from './PdfForm.svelte';
 	import PdfPlacer from './PdfPlacer.svelte';
 	import ResultList, { type Item } from './ResultList.svelte';
+	import Ui from './Ui.svelte';
 
-	let { tool, lang }: { tool: Tool; lang: Lang } = $props();
+	/** A file tool from start to end: choose, set, run, result. `stage` is the big pane, `side` the options. */
+	let { tool, lang, cta = $bindable(false) }: { tool: Tool; lang: Lang; cta?: boolean } = $props();
 
 	const runner = createRunner();
 	onDestroy(runner.dispose);
@@ -30,17 +39,32 @@
 	let missing = $state<string | null>(null);
 	let countError = $state(false);
 	let editorError = $state<string | null>(null);
+	let pages = $state<number | null>(null);
+	let more = $state<HTMLInputElement>();
 
+	const comma = $derived(lang === 'ar' ? '، ' : ', ');
 	const pending = $derived(items.some((i) => i.status === 'waiting'));
-	const finished = $derived(items.length > 0 && items.every((i) => i.status === 'done' || i.status === 'error'));
+	const finished = $derived(!busy && items.length > 0 && items.every((i) => i.status === 'done' || i.status === 'error'));
+	const only = $derived(items.length === 1 ? items[0] : null);
+	/** Several files can be given: show them as cards, in order. */
+	const many = $derived(!tool.editor && (items.length > 1 || !!tool.combine));
 	const formats = $derived(formatList(tool.from).join(lang === 'ar' ? '، ' : ', '));
 	const shown = (o: OptionSpec) => !o.when || o.when.in.includes(options[o.when.id] as string);
 	const visible = $derived((tool.options ?? []).filter(shown));
+	const progress = $derived(items.length ? items.reduce((n, i) => n + (i.status === 'done' || i.status === 'error' ? 1 : i.progress), 0) / items.length : 0);
+	const outputs = $derived(items.flatMap((i) => i.outputs));
+	const reopen = $derived(recent.list.filter((r) => takes(tool.from, { name: r.name, type: r.type } as File)).slice(0, 5));
+
+	// On a phone the main button is pinned to the bottom edge while there is something to run.
+	$effect(() => {
+		cta = items.length > 0 && !finished;
+	});
 
 	// Server tools: the limits are the server's own (they can change without a rebuild).
 	let maxMB = $state(untrack(() => tool.maxMB));
 	let limitVars = $state<Record<string, number>>({});
 	onMount(async () => {
+		loadRecent();
 		if (tool.runtime !== 'server') return;
 		const s = await serverInfo();
 		if (s.tools.has(tool.id)) {
@@ -49,7 +73,7 @@
 		}
 	});
 
-	// Files sent here from the Share menu (or another page).
+	// Files sent here from Home, "My files", another tool's result or the Share menu.
 	onMount(() => {
 		const shared = takeHandoff();
 		if (shared.length) add(shared);
@@ -57,6 +81,7 @@
 
 	function add(files: File[]) {
 		if (!tool.batch) items = [];
+		pages = null;
 		for (const file of tool.batch ? files : files.slice(0, 1)) {
 			const err = validate(tool, file, maxMB);
 			items.push({
@@ -69,6 +94,9 @@
 			});
 		}
 	}
+	async function addRecent(r: Recent) {
+		add([await recentFile(r)]);
+	}
 
 	/** Editors get previews (and other helper runs) from the same worker pool. */
 	const runEngine = async (engine: string, file: File, opts: Record<string, string | number>) =>
@@ -76,6 +104,13 @@
 	const preview = (file: File, opts: Record<string, string | number>) => runEngine('pdf-thumbs', file, opts);
 	/** The one file an editor works on (editor tools take a single file). */
 	const editing = $derived(tool.editor ? items.find((i) => i.status === 'waiting') : undefined);
+
+	let cancelled = false;
+	function cancel() {
+		cancelled = true;
+		runner.dispose();
+		for (const i of items) if (i.status === 'working') Object.assign(i, { status: 'waiting', progress: 0 });
+	}
 
 	/** Unexpected failures go to the console so a bug report can include them. */
 	function errorCode(e: unknown) {
@@ -87,14 +122,16 @@
 	/** Device runs are counted for the dashboard (server version only; server runs count there). */
 	const counted = (ok: boolean, started: number) => tool.runtime === 'browser' && reportRun(tool.id, ok, performance.now() - started);
 
-	async function runOne(item: Item) {
+	async function work(item: Item, job: (progress: (r: number) => void) => Promise<Item['outputs']>) {
 		item.status = 'working';
 		const started = performance.now();
 		try {
-			item.outputs = await runner.run(tool, item.file, { ...options, uiLang: lang }, (r) => (item.progress = r));
+			item.outputs = await job((r) => (item.progress = r));
 			item.status = 'done';
 			counted(true, started);
+			keepResults(tool.id, item.outputs);
 		} catch (e) {
+			if (cancelled) return;
 			item.status = 'error';
 			item.error = errorCode(e);
 			counted(false, started);
@@ -107,33 +144,35 @@
 		if (i < 0 || j < 0 || j >= items.length) return;
 		[items[i], items[j]] = [items[j], items[i]];
 	}
+	let dragId = $state<number | null>(null);
+	function dropOn(target: number) {
+		const from = items.findIndex((x) => x.id === dragId);
+		const to = items.findIndex((x) => x.id === target);
+		dragId = null;
+		if (from < 0 || to < 0 || from === to) return;
+		const [it] = items.splice(from, 1);
+		items.splice(to, 0, it);
+	}
 
 	/** Combine tools: every waiting file goes into one job; its result replaces the list. */
 	async function convertCombined(min: number, max = Infinity) {
 		const inputs = items.filter((i) => i.status === 'waiting');
 		countError = inputs.length < min || inputs.length > max;
 		if (countError) return;
-		const job: Item = {
-			id: ++seq,
-			file: inputs[0].file,
-			label: t(lang, 'result.combined', { n: inputs.length }),
-			inputSize: inputs.reduce((s, i) => s + i.file.size, 0),
-			status: 'working',
-			progress: 0,
-			outputs: []
-		};
-		items = [job];
-		const row = items[0];
-		const started = performance.now();
-		try {
-			row.outputs = await runner.runAll(tool, inputs.map((i) => i.file), { ...options, uiLang: lang }, (r) => (row.progress = r));
-			row.status = 'done';
-			counted(true, started);
-		} catch (e) {
-			row.status = 'error';
-			row.error = errorCode(e);
-			counted(false, started);
-		}
+		const before = items;
+		items = [
+			{
+				id: ++seq,
+				file: inputs[0].file,
+				label: t(lang, 'result.combined', { n: inputs.length }),
+				inputSize: inputs.reduce((s, i) => s + i.file.size, 0),
+				status: 'working',
+				progress: 0,
+				outputs: []
+			}
+		];
+		await work(items[0], (p) => runner.runAll(tool, inputs.map((i) => i.file), { ...options, uiLang: lang }, p));
+		if (cancelled) items = before;
 	}
 
 	async function convert() {
@@ -152,104 +191,345 @@
 			return;
 		}
 		busy = true;
-		if (tool.combine) {
-			await convertCombined(tool.combine.min, tool.combine.max);
-			busy = false;
-			return;
-		}
+		cancelled = false;
+		if (tool.combine) await convertCombined(tool.combine.min, tool.combine.max);
 		// The runner queues these and runs as many at once as it has workers.
-		await Promise.all(items.filter((i) => i.status === 'waiting').map(runOne));
+		else
+			await Promise.all(
+				items.filter((i) => i.status === 'waiting').map((i) => work(i, (p) => runner.run(tool, i.file, { ...options, uiLang: lang }, p)))
+			);
 		busy = false;
 	}
 
 	function reset() {
 		items = [];
 	}
+	/** Same files, other settings. */
+	function retry() {
+		for (const i of items) if (!validate(tool, i.file, maxMB)) Object.assign(i, { status: 'waiting', progress: 0, outputs: [], error: undefined });
+	}
 </script>
 
-<div class="runner">
-	{#if items.length === 0}
-		<DropZone
-			{lang}
-			accept={acceptOf(tool)}
-			{formats}
-			{maxMB}
-			multiple={tool.batch}
-			onfiles={add}
-		/>
-	{:else}
-		{#if editing && tool.editor === 'organize'}
-			{#key editing.id}
-				<PdfOrganizer {lang} file={editing.file} {preview} bind:plan={options.plan as PagePlan[] | null} />
-			{/key}
-		{:else if editing && tool.editor === 'place'}
-			{#key editing.id}
-				<PdfPlacer
-					{lang}
-					file={editing.file}
-					mode={tool.params?.mode === 'sign' || tool.params?.mode === 'redact' ? tool.params.mode : 'annotate'}
-					{preview}
-					bind:placements={options.items as Placement[] | null}
-				/>
-			{/key}
-		{/if}
-		{#if editing && tool.editor === 'form'}
-			{#key editing.id}
-				<PdfForm {lang} file={editing.file} run={runEngine} bind:values={options.fields as FormValues | null} />
-			{/key}
-		{/if}
-		{#if editorError}<p class="err" role="alert">{editorError}</p>{/if}
-		{#if visible.length && !finished}
-			<OptionsForm {lang} specs={visible} bind:options {missing} disabled={busy} legend={t(lang, 'tool.options')} />
-		{/if}
-
-		{#if tool.combine && pending}
-			<p class="hint" class:err={countError} role={countError ? 'alert' : undefined}>
-				{t(lang, 'tool.combineHint', { n: tool.combine.min })}
-			</p>
-		{/if}
-		<ResultList
-			{lang}
-			{items}
-			{maxMB}
-			vars={limitVars}
-			onremove={busy ? undefined : (id) => (items = items.filter((i) => i.id !== id))}
-			onmove={tool.combine && !busy ? move : undefined}
-		/>
-
-		<div class="bar">
-			{#if pending || busy}
-				<button class="btn btn-primary big" type="button" onclick={convert} disabled={busy}>
-					{t(lang, busy ? 'tool.converting' : 'tool.convert')}
-				</button>
-			{/if}
-			{#if !busy}
-				<button class="btn" type="button" onclick={reset}>{t(lang, 'tool.again')}</button>
-			{/if}
+{#snippet filebar(item: Item)}
+	<div class="filebar">
+		<span class="ftype"><Ui name={fileIcon(item.file)} w="fill" /></span>
+		<div class="grow">
+			<strong class="fname">{item.file.name}</strong>
+			<div class="fmeta">{#if pages}{pageCount(lang, pages)}{comma}{/if}{formatSize(lang, item.file.size)}</div>
 		</div>
+		{#if !busy}<button class="btn ghost chg" type="button" onclick={reset} aria-label={t(lang, 'tool.change')}><Ui name="arrows-clockwise" /><span>{t(lang, 'tool.change')}</span></button>{/if}
+	</div>
+{/snippet}
+
+{#snippet running()}
+	<div class="prog card" role="status">
+		<div class="pct num">{Math.round(progress * 100)}%</div>
+		<strong>{t(lang, 'tool.converting')}</strong>
+		<div class="bar" style="--p:{Math.max(3, progress * 100)}%"><i></i></div>
+		{#if items.length > 1}<span class="muted">{t(lang, 'tool.ofFiles', { n: items.filter((i) => i.status === 'done').length, total: items.length })}</span>{/if}
+	</div>
+{/snippet}
+
+<div class="work" class:one={finished && only?.status === 'error'}>
+	<section class="stage card">
+		{#if !items.length}
+			<DropZone {lang} id={tool.id} accept={acceptOf(tool)} {formats} {maxMB} multiple={tool.batch} onfiles={add} />
+		{:else if finished && only?.status === 'done'}
+			<DonePanel {lang} {tool} item={only} />
+		{:else if finished && only?.status === 'error'}
+			{@render filebar(only)}
+			<div class="problem" data-status="error">
+				<span class="badge big" class:warn={only.error === 'too-big' || only.error === 'wrong-type'}>
+					<Ui name={only.error === 'password' || only.error === 'drm' ? 'lock-key' : 'warning'} w="fill" />
+				</span>
+				<h2 class="h1">{t(lang, 'error.title')}</h2>
+				<p role="alert">{t(lang, `err.${only.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</p>
+				<div class="acts">
+					<button class="btn act big" type="button" onclick={reset}>{t(lang, 'tool.other')}</button>
+					{#if !validate(tool, only.file, maxMB)}<button class="btn line big" type="button" onclick={retry}><Ui name="arrow-counter-clockwise" />{t(lang, 'tool.retry')}</button>{/if}
+				</div>
+			</div>
+		{:else if finished}
+			<div class="scrolls"><ResultList {lang} {items} {maxMB} vars={limitVars} /></div>
+		{:else if many}
+			<div class="filebar">
+				<div class="grow">
+					<strong>{t(lang, tool.combine ? 'tool.order' : 'tool.files', { n: items.length })}</strong>
+					<div class="fmeta" class:bad={countError} role={countError ? 'alert' : undefined}>
+						{tool.combine ? t(lang, 'tool.combineHint', { n: tool.combine.min }) : formatSize(lang, items.reduce((n, i) => n + i.file.size, 0))}
+					</div>
+				</div>
+				{#if !busy}<button class="btn act-soft hidep" type="button" onclick={() => more?.click()}><Ui name="plus" w="bold" />{t(lang, 'tool.add')}</button>{/if}
+			</div>
+			<div class="flist" class:dim={busy}>
+				{#each items as item, i (item.id)}
+					<!-- svelte-ignore a11y_no_static_element_interactions -- dragging is a shortcut; the arrows do the same -->
+					<div
+						class="fcard"
+						class:drag={dragId === item.id}
+						class:wrong={item.status === 'error'}
+						data-status={item.status}
+						draggable={!!tool.combine && !busy}
+						ondragstart={() => (dragId = item.id)}
+						ondragend={() => (dragId = null)}
+						ondragover={(e) => e.preventDefault()}
+						ondrop={(e) => {
+							if (dragId === null) return;
+							e.preventDefault();
+							e.stopPropagation();
+							dropOn(item.id);
+						}}
+					>
+						<span class="ord">{i + 1}</span>
+						<span class="paper"><FilePreview file={item.file} width={160} /></span>
+						<div class="ftx">
+							<div class="fn fname">{item.file.name}</div>
+							<div class="fmeta">
+								{#if item.status === 'error'}<span class="bad" role="alert">{t(lang, `err.${item.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</span>
+								{:else}{formatSize(lang, item.file.size)}{/if}
+							</div>
+						</div>
+						<div class="mv">
+							{#if tool.combine && item.status === 'waiting'}
+								<button class="iconbtn sm" type="button" disabled={busy || i === 0} onclick={() => move(item.id, -1)} aria-label={t(lang, 'drop.up', { name: item.file.name })}><Ui name="arrow-up" /></button>
+								<button class="iconbtn sm" type="button" disabled={busy || i === items.length - 1} onclick={() => move(item.id, 1)} aria-label={t(lang, 'drop.down', { name: item.file.name })}><Ui name="arrow-down" /></button>
+							{/if}
+							{#if !busy}<button class="iconbtn sm rm" type="button" onclick={() => (items = items.filter((x) => x.id !== item.id))} aria-label={t(lang, 'drop.remove', { name: item.file.name })}><Ui name="x" /></button>{/if}
+						</div>
+					</div>
+				{/each}
+				{#if !busy}<button class="fcard add" type="button" onclick={() => more?.click()}><Ui name="plus-circle" /><span>{t(lang, 'tool.addMore')}</span></button>{/if}
+			</div>
+			{#if busy}<div class="over">{@render running()}</div>{/if}
+		{:else if editing || (busy && tool.editor)}
+			{@render filebar(items[0])}
+			<div class="scrolls editor">
+				{#if editing && tool.editor === 'organize'}
+					{#key editing.id}<PdfOrganizer {lang} file={editing.file} {preview} bind:plan={options.plan as PagePlan[] | null} />{/key}
+				{:else if editing && tool.editor === 'place'}
+					{#key editing.id}
+						<PdfPlacer
+							{lang}
+							file={editing.file}
+							mode={tool.params?.mode === 'sign' || tool.params?.mode === 'redact' ? tool.params.mode : 'annotate'}
+							{preview}
+							bind:placements={options.items as Placement[] | null}
+						/>
+					{/key}
+				{:else if editing && tool.editor === 'form'}
+					{#key editing.id}<PdfForm {lang} file={editing.file} run={runEngine} bind:values={options.fields as FormValues | null} />{/key}
+				{/if}
+			</div>
+			{#if busy}<div class="over">{@render running()}</div>{/if}
+		{:else}
+			{@render filebar(items[0])}
+			<div class="stagein" data-status={items[0].status}>
+				<div class="big" class:dim={busy}><FilePreview file={items[0].file} width={720} onpages={(n) => (pages = n)} /></div>
+				{#if busy}<div class="over">{@render running()}</div>{/if}
+			</div>
+		{/if}
+	</section>
+
+	{#if !(finished && only?.status === 'error')}
+		<aside class="side card">
+			{#if !items.length}
+				{#if reopen.length}
+					<h2 class="h2">{t(lang, 'tool.recent')}</h2>
+					<div class="recent">
+						{#each reopen as r (r.id)}
+							<button class="rfile" type="button" onclick={() => addRecent(r)}>
+								<span class="ftype"><Ui name={fileIcon(r)} w="fill" /></span>
+								<span class="grow"><strong class="fname">{r.name}</strong><small>{formatSize(lang, r.size)}</small></span>
+							</button>
+						{/each}
+					</div>
+				{/if}
+				<h2 class="h2">{t(lang, 'tool.how')}</h2>
+				<ol class="how">
+					{#each [1, 2, 3] as const as n (n)}
+						<li><span class="num">{n}</span><span>{t(lang, `tool.how${n}`)}</span></li>
+					{/each}
+				</ol>
+				<div class="note ok"><Ui name="shield-check" w="fill" /><div class="ntx"><strong>{t(lang, 'tool.privacy')}</strong><p>{t(lang, 'tool.private')}</p></div></div>
+			{:else if finished}
+				{#if only}
+					<div class="preview"><FilePreview file={only.outputs.length ? new File([only.outputs[0].bytes as Uint8Array<ArrayBuffer>], only.outputs[0].name, { type: only.outputs[0].type }) : only.file} width={380} /><span class="muted">{t(lang, 'done.preview')}</span></div>
+				{:else if outputs.length > 1}
+					<button class="btn act big wide" type="button" onclick={() => saveAll(lang, outputs)}><Ui name="floppy-disk" w="fill" />{t(lang, 'result.downloadAll')}</button>
+				{/if}
+				{#if visible.length && !tool.combine && !tool.editor}<button class="btn act-soft wide" type="button" onclick={retry}><Ui name="sliders-horizontal" />{t(lang, 'tool.settings')}</button>{/if}
+				<button class="btn ghost wide" type="button" onclick={reset}><Ui name="plus" />{t(lang, 'tool.again')}</button>
+			{:else}
+				<div class="opts">
+				{#if tool.editor}<div id="side-slot"></div>{/if}
+				{#if tool.combine}
+					<div class="sum">
+						<div><b class="num">{items.length}</b><span>{t(lang, 'tool.sumFiles')}</span></div>
+						<div><b>{formatSize(lang, items.reduce((n, i) => n + i.file.size, 0))}</b><span>{t(lang, 'tool.sumSize')}</span></div>
+					</div>
+				{/if}
+				{#if visible.length}
+					<OptionsForm {lang} specs={visible} bind:options {missing} disabled={busy} legend={t(lang, 'tool.options')} />
+				{:else if !tool.editor && !tool.combine}
+					<p class="help">{t(lang, 'tool.noOptions')}</p>
+				{/if}
+				{#if editorError}<p class="errtx" role="alert"><Ui name="warning-circle" w="fill" />{editorError}</p>{/if}
+				</div>
+				<div class="cta">
+					{#if busy}
+						<button class="btn line big wide" type="button" onclick={cancel}><Ui name="x" w="bold" />{t(lang, 'tool.cancel')}</button>
+					{:else}
+						<button class="btn act big wide" type="button" onclick={convert} disabled={!pending} data-testid="run">{actionOf(tool.id, lang)}</button>
+					{/if}
+				</div>
+			{/if}
+		</aside>
 	{/if}
+	<input
+		bind:this={more}
+		class="visually-hidden"
+		type="file"
+		multiple
+		accept={acceptOf(tool)}
+		tabindex="-1"
+		aria-hidden="true"
+		onchange={(e) => {
+			add([...(e.currentTarget.files ?? [])]);
+			e.currentTarget.value = '';
+		}}
+	/>
 </div>
 
 <style>
-	.runner {
-		display: grid;
-		gap: var(--space-6);
+	.stagein > .big {
+		/* The whole page fits the pane, whatever its shape. */
+		position: absolute;
+		inset: 22px;
 	}
-	.err {
-		color: var(--danger);
-		font-size: 0.875rem;
+	.stagein .big > :global(.fpre) {
+		position: absolute;
+		inset: 0;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 	}
-	.hint {
-		color: var(--muted);
-		font-size: 0.9rem;
-		margin: 0;
-	}
-	.bar {
+	/* The options scroll; the main button under them stays on the screen. */
+	.opts {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-3);
+		flex-direction: column;
+		gap: var(--s4);
+		flex: 0 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		margin: -4px -8px;
+		padding: 4px 8px 22px;
+		/* Options that run under the main button fade out instead of being cut. */
+		mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
 	}
-	.big {
-		min-width: 10rem;
+	.side:has(.opts) {
+		overflow: hidden;
+	}
+	.how {
+		display: grid;
+		gap: 14px;
+		margin: 0 0 4px;
+		padding: 0;
+		list-style: none;
+	}
+	.how li {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		color: var(--ink2);
+		font-weight: 500;
+	}
+	.how .num {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: var(--h-soft, var(--brand-tint));
+		color: var(--h-ink, var(--brand-ink));
+		font-weight: 700;
+	}
+	.cta {
+		flex: none;
+	}
+	.stagein .big :global(.sheet) {
+		width: min(46%, 220px);
+		font-size: 16px;
+	}
+	.over {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		padding: 20px;
+		z-index: 3;
+	}
+	.dim {
+		opacity: 0.3;
+	}
+	.sum {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.sum b {
+		font-size: var(--fs-lg);
+	}
+	.scrolls {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+	}
+	.fcard .paper {
+		max-width: 100px;
+		box-shadow: none;
+		background: none;
+	}
+	.fcard.wrong {
+		background: var(--err-tint);
+		box-shadow: inset 0 0 0 1.5px var(--err);
+	}
+	.fcard[draggable='true'] {
+		cursor: grab;
+	}
+	.bad {
+		color: var(--err) !important;
+		font-weight: 500;
+	}
+	.badge.big {
+		padding: 0;
+	}
+	.preview > :global(.fpre) {
+		width: min(60%, 190px);
+		max-height: 240px;
+	}
+	.preview :global(img) {
+		max-height: 240px;
+	}
+	.problem .acts {
+		justify-content: center;
+		margin-top: 8px;
+	}
+	@media (max-height: 500px) {
+		.stagein > .big {
+			inset: 8px;
+		}
+	}
+	@media (max-width: 599.98px) {
+		.stagein {
+			height: 280px;
+		}
+		.opts {
+			overflow: visible;
+			padding-bottom: 4px;
+			mask-image: none;
+		}
+		.side:has(.opts) {
+			overflow: visible;
+		}
+		.scrolls {
+			overflow: visible;
+		}
 	}
 </style>

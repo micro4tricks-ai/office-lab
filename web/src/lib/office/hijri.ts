@@ -32,11 +32,18 @@ export function hijriToGregorian(h: HDate): Date | null {
 	return null;
 }
 
-export const hijriLong = (date: Date, lang: 'ar' | 'en') =>
-	new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura' : 'en-u-ca-islamic-umalqura', {
-		dateStyle: 'full',
-		timeZone: 'UTC'
-	}).format(date);
+/** Our own names: some Android WebViews know the calendar but not its month names (they say "September"). */
+export const HIJRI_MONTHS = {
+	ar: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
+	en: ['Muharram', 'Safar', 'Rabiʻ I', 'Rabiʻ II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaʻban', 'Ramadan', 'Shawwal', 'Dhuʻl-Qiʻdah', 'Dhuʻl-Hijjah']
+};
+
+export function hijriLong(date: Date, lang: 'ar' | 'en') {
+	const { y, m, d } = gregorianToHijri(date);
+	const day = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en', { weekday: 'long', timeZone: 'UTC' }).format(date);
+	const month = HIJRI_MONTHS[lang][m - 1];
+	return lang === 'ar' ? `${day}، ${d} ${month} ${y} هـ` : `${day}, ${month} ${d}, ${y} AH`;
+}
 
 export const gregorianLong = (date: Date, lang: 'ar' | 'en') =>
-	new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'full', timeZone: 'UTC' }).format(date);
+	new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { dateStyle: 'full', timeZone: 'UTC' }).format(date);

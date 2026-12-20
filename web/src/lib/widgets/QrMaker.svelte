@@ -7,7 +7,7 @@
 	let { lang }: { lang: Lang } = $props();
 
 	let kind = $state<'text' | 'wifi' | 'contact'>('text');
-	let text = $state('https://micro4tricks-ai.github.io/office-lab/');
+	let text = $state('https://example.com');
 	let ssid = $state('');
 	let password = $state('');
 	let security = $state<'WPA' | 'WEP' | 'nopass'>('WPA');
@@ -91,7 +91,7 @@
 		</details>
 	</div>
 
-	<div class="w-panel result">
+	<div class="w-panel x-result">
 		{#if result.error}
 			<p class="err" role="alert">{t(lang, 'w.qr.tooLong')}</p>
 		{:else if result.svg}
@@ -112,7 +112,7 @@
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 		gap: var(--space-4);
 	}
-	.result {
+	.x-result {
 		justify-items: center;
 		align-content: start;
 	}

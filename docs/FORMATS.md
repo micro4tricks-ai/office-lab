@@ -25,7 +25,7 @@
 | `pdf-to-image` PDF to images | PDF → JPG / PNG / WEBP | browser | Each page becomes a JPG, PNG or WebP at the resolution you pick. |
 | `extract-pdf-images` Extract images from PDF | PDF → PNG / JPG | browser | Save every picture inside the file as its own image. |
 | `pdf-to-text` PDF to text | PDF → TXT | browser | Get the file’s text as a TXT. (Scanned files need OCR.) |
-| `compress-pdf` Compress PDF | PDF → PDF | browser | Shrink the file by recompressing the photos inside. For stronger results use the server version. |
+| `compress-pdf` Compress PDF | PDF → PDF | browser | Shrink the file by recompressing the photos inside. Text stays sharp. |
 | `compare-pdf` Compare two PDFs | PDF ×2 → HTML | browser | See what changed in the text between two versions, page by page. |
 | `protect-pdf` Protect PDF | PDF → PDF | browser | Lock the file with a password (AES-256); nobody opens it without one. |
 | `unlock-pdf` Unlock PDF | PDF → PDF | browser | Remove the password and print/copy limits from a file whose password you know. |
