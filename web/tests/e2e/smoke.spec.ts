@@ -121,10 +121,21 @@ test('My files: a result is kept, opened again in another tool, and deleted', as
 	await page.getByTestId('file-input').setInputFiles(fixture('pdf/text3.pdf'));
 	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 30_000 });
-	await expect(async () => {
-		await page.goto('en/files/');
-		await expect(page.getByTestId('my-file')).toHaveCount(1, { timeout: 2000 });
-	}).toPass();
+	// The copy is written just after the result shows: leaving in that very moment would lose it.
+	const kept = () =>
+		page.evaluate(async () => {
+			if (!(await indexedDB.databases()).some((d) => d.name === 'office-lab-files')) return 0;
+			return new Promise<number>((done) => {
+				const open = indexedDB.open('office-lab-files');
+				open.onsuccess = () => {
+					const n = open.result.transaction('list').objectStore('list').count();
+					n.onsuccess = () => (open.result.close(), done(n.result));
+				};
+			});
+		});
+	await expect.poll(kept, { timeout: 30_000 }).toBe(1);
+	await page.goto('en/files/');
+	await expect(page.getByTestId('my-file')).toHaveCount(1, { timeout: 20_000 });
 	await page.getByTestId('my-file').getByRole('button', { name: /^Open/ }).click();
 	await page.getByRole('dialog').getByRole('link', { name: 'Compress PDF' }).click();
 	await expect(page).toHaveURL(/\/en\/compress-pdf\/$/);
