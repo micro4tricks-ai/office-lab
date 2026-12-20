@@ -81,10 +81,10 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-2);
-		padding: var(--space-2) var(--space-3);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--surface);
+		padding: 12px 14px;
+		border-radius: var(--r-md);
+		background: var(--sunk);
+		color: var(--ink2);
 	}
 	.label {
 		font-weight: 700;

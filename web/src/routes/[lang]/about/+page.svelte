@@ -17,7 +17,7 @@
 
 <Seo {lang} title="{t(lang, 'about.title')} — {t(lang, 'app.name')}" desc={t(lang, 'about.desc')} path="about/" />
 
-<article class="container prose">
+<article class="page textpage prose">
 	<h1>{t(lang, 'about.title')}</h1>
 	<p class="lead">{t(lang, 'about.lead')}</p>
 	<p>{t(lang, 'about.counts', { all: n(tools.length), local: n(tools.length - server), server: n(server) })}</p>

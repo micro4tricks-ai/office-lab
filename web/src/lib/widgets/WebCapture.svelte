@@ -71,7 +71,7 @@
 	{#if error}
 		<p class="err" role="alert">{error}</p>
 	{:else if result}
-		<div class="w-panel result" data-testid="web-result">
+		<div class="w-panel x-result" data-testid="web-result">
 			{#if preview}<img src={preview} alt={t(lang, 'w.web.preview')} />{/if}
 			<div class="w-row">
 				<button class="btn btn-primary" type="button" onclick={() => downloadFile(result!)}>{t(lang, 'result.download')} ({result.name})</button>
@@ -96,7 +96,7 @@
 	.err {
 		color: var(--danger);
 	}
-	.result img {
+	.x-result img {
 		max-width: 100%;
 		max-height: 60vh;
 		object-fit: contain;

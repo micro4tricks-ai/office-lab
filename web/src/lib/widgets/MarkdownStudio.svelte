@@ -123,7 +123,7 @@
 </script>
 
 <div class="studio">
-	<div class="bar" role="toolbar" aria-label={t(lang, 'md.tools')}>
+	<div class="x-bar" role="toolbar" aria-label={t(lang, 'md.tools')}>
 		<label class="btn small">
 			<Icon name="upload" size={18} />{t(lang, 'md.open')}
 			<input class="visually-hidden" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" onchange={openFile} />
@@ -148,29 +148,29 @@
 	<details class="settings" open>
 		<summary>{t(lang, 'md.settings')}</summary>
 		<div class="grid">
-			<label class="field"><span>{t(lang, 'md.template')}</span>
+			<label class="x-field"><span>{t(lang, 'md.template')}</span>
 				<select bind:value={opts.template}>
 					{#each templates as tp}<option value={tp}>{t(lang, `md.tpl.${tp}`)}</option>{/each}
 				</select>
 			</label>
-			<label class="field"><span>{t(lang, 'md.font')}</span>
+			<label class="x-field"><span>{t(lang, 'md.font')}</span>
 				<select bind:value={opts.font}>
 					{#each fonts as f}<option value={f}>{t(lang, `md.font.${f}`)}</option>{/each}
 				</select>
 			</label>
-			<label class="field"><span>{t(lang, 'md.paper')}</span>
+			<label class="x-field"><span>{t(lang, 'md.paper')}</span>
 				<select bind:value={opts.paper}><option value="A4">A4</option><option value="Letter">Letter</option></select>
 			</label>
-			<label class="field"><span>{t(lang, 'md.header')}</span><input type="text" dir="auto" bind:value={opts.header} /></label>
-			<label class="field"><span>{t(lang, 'md.footer')}</span><input type="text" dir="auto" bind:value={opts.footer} /></label>
-			<label class="field"><span>{t(lang, 'md.accent')}</span><input type="color" bind:value={opts.accent} /></label>
+			<label class="x-field"><span>{t(lang, 'md.header')}</span><input type="text" dir="auto" bind:value={opts.header} /></label>
+			<label class="x-field"><span>{t(lang, 'md.footer')}</span><input type="text" dir="auto" bind:value={opts.footer} /></label>
+			<label class="x-field"><span>{t(lang, 'md.accent')}</span><input type="color" bind:value={opts.accent} /></label>
 			<label class="check"><input type="checkbox" bind:checked={opts.toc} />{t(lang, 'md.toc')}</label>
 			<label class="check"><input type="checkbox" bind:checked={opts.pageNumbers} />{t(lang, 'md.numbers')}</label>
 			<label class="check"><input type="checkbox" bind:checked={opts.arabicDigits} />{t(lang, 'md.arabicDigits')}</label>
 		</div>
 	</details>
 
-	<div class="tabs" role="tablist" aria-label={t(lang, 'md.view')}>
+	<div class="x-tabs" role="tablist" aria-label={t(lang, 'md.view')}>
 		<button role="tab" type="button" aria-selected={tab === 'edit'} onclick={() => (tab = 'edit')}>{t(lang, 'md.edit')}</button>
 		<button role="tab" type="button" aria-selected={tab === 'preview'} onclick={() => (tab = 'preview')}>{t(lang, 'md.preview')}</button>
 	</div>
@@ -180,7 +180,7 @@
 			<span class="visually-hidden">{t(lang, 'md.edit')}</span>
 			<textarea bind:value={src} dir="auto" spellcheck="false" data-testid="md-source"></textarea>
 		</label>
-		<div class="pane preview">
+		<div class="pane x-preview">
 			<div class="preview-head">
 				<span>{t(lang, 'md.preview')}</span>
 				<label class="check small">
@@ -191,7 +191,7 @@
 			<iframe title={t(lang, 'md.preview')} {srcdoc} sandbox="allow-scripts allow-same-origin allow-modals" data-testid="md-preview"></iframe>
 		</div>
 	</div>
-	<p class="hint">{t(lang, 'md.hint')}</p>
+	<p class="x-hint">{t(lang, 'md.hint')}</p>
 </div>
 
 <style>
@@ -203,7 +203,7 @@
 		display: grid;
 		gap: var(--space-4);
 	}
-	.bar {
+	.x-bar {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
@@ -220,7 +220,7 @@
 		outline-offset: 2px;
 	}
 	.settings {
-		border: 1px solid var(--border);
+		box-shadow: var(--sh-card);
 		border-radius: var(--radius);
 		background: var(--surface);
 		padding: var(--space-3) var(--space-4);
@@ -238,20 +238,20 @@
 		gap: var(--space-3);
 		margin-top: var(--space-3);
 	}
-	.field {
+	.x-field {
 		display: grid;
 		gap: var(--space-1);
 		font-size: 0.9rem;
 	}
-	.field select,
-	.field input[type='text'] {
+	.x-field select,
+	.x-field input[type='text'] {
 		min-height: var(--tap);
 		padding: 0 var(--space-3);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--bg);
+		border: 1.5px solid var(--line-strong);
+		border-radius: var(--r-md);
+		background: var(--card);
 	}
-	.field input[type='color'] {
+	.x-field input[type='color'] {
 		height: var(--tap);
 		width: 100%;
 		border: 1px solid var(--border);
@@ -274,7 +274,7 @@
 		min-height: 0;
 		font-size: 0.85rem;
 	}
-	.tabs {
+	.x-tabs {
 		display: none;
 	}
 	.panes {
@@ -285,7 +285,7 @@
 	}
 	.pane {
 		display: grid;
-		border: 1px solid var(--border);
+		box-shadow: var(--sh-card);
 		border-radius: var(--radius);
 		overflow: hidden;
 		background: var(--surface);
@@ -301,7 +301,7 @@
 		/* Cairo, not a monospace font: those have no Arabic and break the letters apart. */
 		font: 1rem/1.8 var(--font);
 	}
-	.preview {
+	.x-preview {
 		grid-template-rows: auto 1fr;
 	}
 	.preview-head {
@@ -321,16 +321,16 @@
 		border: 0;
 		background: #f1f0ec;
 	}
-	.hint {
+	.x-hint {
 		color: var(--muted);
 		font-size: 0.9rem;
 	}
 	@media (max-width: 860px) {
-		.tabs {
+		.x-tabs {
 			display: flex;
 			gap: var(--space-2);
 		}
-		.tabs button {
+		.x-tabs button {
 			flex: 1;
 			min-height: var(--tap);
 			border: 1px solid var(--border);
@@ -339,7 +339,7 @@
 			font-weight: 600;
 			cursor: pointer;
 		}
-		.tabs button[aria-selected='true'] {
+		.x-tabs button[aria-selected='true'] {
 			background: var(--accent);
 			border-color: var(--accent);
 			color: var(--on-accent);
@@ -347,7 +347,7 @@
 		.panes {
 			grid-template-columns: 1fr;
 		}
-		.panes[data-tab='edit'] .preview,
+		.panes[data-tab='edit'] .x-preview,
 		.panes[data-tab='preview'] .editor {
 			display: none;
 		}

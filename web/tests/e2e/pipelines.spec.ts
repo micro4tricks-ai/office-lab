@@ -7,7 +7,7 @@ const fx = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, import
 
 async function grab(page: Page) {
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: /^(Download|تنزيل) (?!all|الكل)/ }).first().click();
+	await page.getByRole('button', { name: /^(Save|حفظ) (?!all|الكل)/ }).first().click();
 	const file = await dl;
 	return { name: file.suggestedFilename(), bytes: readFileSync((await file.path())!) };
 }
@@ -33,11 +33,12 @@ test.describe('tool chains', () => {
 
 	test('build a chain, save it, and run it after a reload', async ({ page }) => {
 		await page.goto('en/pipelines/', { waitUntil: 'networkidle' }); // buttons work once the scripts run
+		await page.getByRole('button', { name: 'New chain' }).click();
 		await page.getByTestId('add-step').selectOption('merge-pdf');
 		await page.getByTestId('add-step').selectOption('pdf-page-numbers');
 		await page.getByLabel('Chain name').fill('Merge and number');
 		await page.getByRole('button', { name: 'Save the chain' }).click();
-		await expect(page.getByText('Saved in this browser.')).toBeVisible();
+		await expect(page.getByText('Saved on this device.')).toBeVisible();
 
 		await page.reload();
 		await page.getByRole('button', { name: 'Merge and number', exact: true }).click();

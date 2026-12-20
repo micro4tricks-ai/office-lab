@@ -3,6 +3,7 @@
 	import { exportInk, imageToPng, loadSignatureFonts, pngSize, textPng, type FontKey } from '../editors/ink';
 	import { t } from '../i18n';
 	import type { FileData, Lang, Placement } from '../registry/types';
+	import { toSide } from '../side';
 	import Icon from './Icon.svelte';
 	import SavedAssets from './SavedAssets.svelte';
 	import { saveAsset, type AssetKind } from '../assets.svelte';
@@ -256,6 +257,7 @@
 </script>
 
 <section class="placer" aria-labelledby="place-title">
+	<div class="x-tools" {@attach toSide}>
 	<h2 id="place-title">{t(lang, mode === 'sign' ? 'place.signTitle' : mode === 'redact' ? 'place.redactTitle' : 'place.annotateTitle')}</h2>
 
 	<div class="toolbar" role="toolbar" aria-label={t(lang, 'place.add')}>
@@ -290,10 +292,10 @@
 
 	{#if panel === 'draw'}
 		<div class="panel">
-			<p class="hint">{t(lang, 'place.drawHint')}</p>
+			<p class="x-hint">{t(lang, 'place.drawHint')}</p>
 			<canvas
 				bind:this={pad}
-				class="pad"
+				class="x-pad"
 				width="900"
 				height="300"
 				aria-label={t(lang, 'place.pad')}
@@ -302,8 +304,8 @@
 				onpointerup={() => (drawing = false)}
 				data-testid="sign-pad"
 			></canvas>
-			<div class="row">
-				<label class="field"><span>{t(lang, 'place.color')}</span><input type="color" bind:value={color} /></label>
+			<div class="x-row">
+				<label class="x-field"><span>{t(lang, 'place.color')}</span><input type="color" bind:value={color} /></label>
 				<button class="btn" type="button" onclick={padClear}>{t(lang, 'place.clear')}</button>
 				<button class="btn btn-primary" type="button" onclick={() => padDone()} disabled={!inked}>{t(lang, 'place.use')}</button>
 				<button class="btn" type="button" onclick={() => padDone(true)} disabled={!inked}>{t(lang, 'place.useSave')}</button>
@@ -311,13 +313,13 @@
 		</div>
 	{:else if panel === 'type' || panel === 'text'}
 		<div class="panel">
-			<div class="row">
-				<label class="field grow">
+			<div class="x-row">
+				<label class="x-field grow">
 					<span>{t(lang, panel === 'type' ? 'place.yourName' : 'place.yourText')}</span>
 					<input type="text" dir="auto" bind:value={typed} onkeydown={(e) => e.key === 'Enter' && (panel === 'type' ? addTyped() : addText())} />
 				</label>
 				{#if panel === 'type'}
-					<label class="field">
+					<label class="x-field">
 						<span>{t(lang, 'place.font')}</span>
 						<select bind:value={font}>
 							<option value="ruqaa">رقعة — Ruqaa</option>
@@ -326,14 +328,14 @@
 						</select>
 					</label>
 				{:else}
-					<label class="field">
+					<label class="x-field">
 						<span>{t(lang, 'place.size')}</span>
 						<select bind:value={textSize}>
 							{#each [10, 12, 14, 18, 24, 32] as s}<option value={s}>{s} pt</option>{/each}
 						</select>
 					</label>
 				{/if}
-				<label class="field"><span>{t(lang, 'place.color')}</span><input type="color" bind:value={color} /></label>
+				<label class="x-field"><span>{t(lang, 'place.color')}</span><input type="color" bind:value={color} /></label>
 			</div>
 			{#if panel === 'type' && typed.trim()}
 				<p class="sample" style="font-family: {font === 'ruqaa' ? '"Aref Ruqaa"' : font === 'script' ? '"Dancing Script"' : 'inherit'}; color: {color}" dir="auto">{typed}</p>
@@ -343,13 +345,14 @@
 			</button>
 		</div>
 	{/if}
+	</div>
 
 	{#if loading}
 		<p role="status">{t(lang, 'org.loading')}</p>
 	{:else if failed}
 		<p class="err" role="alert">{t(lang, 'err.corrupted')}</p>
 	{:else}
-		<div class="pager">
+		<div class="x-pager">
 			<button class="icon" type="button" onclick={() => go(current - 1)} disabled={current === 0} aria-label={t(lang, 'place.prev')}>
 				<Icon name={lang === 'ar' ? 'right' : 'left'} />
 			</button>
@@ -361,16 +364,16 @@
 
 		<div class="stage-wrap">
 			<div
-				class="stage"
+				class="x-stage"
 				bind:this={stage}
-				style="aspect-ratio: {page.w} / {page.h}"
+				style="aspect-ratio: {page.w} / {page.h}; --ratio: {page.w / page.h}"
 				onpointermove={onDrag}
 				onpointerup={endDrag}
 				onpointercancel={endDrag}
 				role="presentation"
 				onpointerdown={() => (selected = null)}
 			>
-				{#if pageUrls[current]}<img class="page" src={pageUrls[current]} alt={t(lang, 'place.pageOf', { n: current + 1, total: sizes.length })} draggable="false" />{/if}
+				{#if pageUrls[current]}<img class="x-page" src={pageUrls[current]} alt={t(lang, 'place.pageOf', { n: current + 1, total: sizes.length })} draggable="false" />{/if}
 				{#each shown as item (item.id)}
 					<div
 						class="item"
@@ -395,7 +398,7 @@
 		</div>
 
 		{#if sel}
-			<div class="row selbar">
+			<div class="x-row selbar">
 				<label class="check">
 					<input
 						type="checkbox"
@@ -407,24 +410,28 @@
 				<button class="btn" type="button" onclick={() => remove(sel.id)}><Icon name="x" />{t(lang, 'place.remove')}</button>
 			</div>
 		{/if}
-		<p class="hint">{items.length ? t(lang, 'place.count', { n: items.length }) : t(lang, mode === 'redact' ? 'place.redactEmpty' : 'place.empty')}</p>
+		<p class="x-hint">{items.length ? t(lang, 'place.count', { n: items.length }) : t(lang, mode === 'redact' ? 'place.redactEmpty' : 'place.empty')}</p>
 	{/if}
 </section>
 
 <style>
 	.placer {
 		display: grid;
-		gap: var(--space-3);
-		padding: var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
+		gap: var(--s3);
+		padding: 0 16px 16px;
+	}
+	.x-tools {
+		display: grid;
+		gap: var(--s3);
+	}
+	.x-tools .btn {
+		padding-inline: 15px;
 	}
 	h2 {
 		font-size: 1.1rem;
 	}
 	.toolbar,
-	.row {
+	.x-row {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
@@ -448,7 +455,7 @@
 		border-radius: var(--radius-sm);
 		background: var(--bg);
 	}
-	.pad {
+	.x-pad {
 		width: 100%;
 		aspect-ratio: 3 / 1;
 		background: #fff;
@@ -457,23 +464,23 @@
 		touch-action: none;
 		cursor: crosshair;
 	}
-	.field {
+	.x-field {
 		display: grid;
 		gap: var(--space-1);
 		font-size: 0.9rem;
 	}
-	.field.grow {
+	.x-field.grow {
 		flex: 1 1 12rem;
 	}
-	.field input[type='text'],
-	.field select {
+	.x-field input[type='text'],
+	.x-field select {
 		min-height: var(--tap);
 		padding: 0 var(--space-3);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
 		background: var(--surface);
 	}
-	.field input[type='color'] {
+	.x-field input[type='color'] {
 		width: 56px;
 		height: var(--tap);
 		padding: 2px;
@@ -484,14 +491,14 @@
 		font-size: 2.2rem;
 		line-height: 1.6;
 	}
-	.hint {
+	.x-hint {
 		color: var(--muted);
 		font-size: 0.9rem;
 	}
 	.err {
 		color: var(--danger);
 	}
-	.pager {
+	.x-pager {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -515,19 +522,20 @@
 	.stage-wrap {
 		display: grid;
 		place-items: center;
-		background: var(--surface-2);
-		border-radius: var(--radius-sm);
-		padding: var(--space-3);
+		background: var(--h-tint, var(--surface-2));
+		border-radius: var(--r-lg);
+		padding: 20px;
 	}
-	.stage {
+	.x-stage {
 		position: relative;
-		width: min(100%, 720px);
+		/* The whole page fits in the window, so nothing has to be scrolled to place an item. */
+		width: min(100%, 720px, max(280px, (100dvh - 300px) * var(--ratio)));
 		background: #fff;
 		box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
 		touch-action: none;
 		user-select: none;
 	}
-	.page {
+	.x-page {
 		display: block;
 		width: 100%;
 		height: 100%;

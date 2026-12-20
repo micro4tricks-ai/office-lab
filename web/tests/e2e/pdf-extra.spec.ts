@@ -16,11 +16,11 @@ async function run(page: Page, tool: string, file: string, set?: (p: Page) => Pr
 	await page.goto(`en/${tool}/`);
 	await page.getByTestId('file-input').setInputFiles(fx(file));
 	if (set) await set(page);
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 60_000 });
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1);
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: /^Download (?!all)/ }).click();
+	await page.getByRole('button', { name: /^Save (?!all)/ }).click();
 	return PDFDocument.load(readFileSync((await (await dl).path())!));
 }
 

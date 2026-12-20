@@ -1,0 +1,1045 @@
+{
+	"note": "Short Home labels for the 114 tools, by Home group. hue = icon tile colour family. desktopOnly = cannot run on a phone (needs the desktop app engines).",
+	"mostUsed": [
+		{
+			"id": "merge-pdf",
+			"ar": "دمج PDF",
+			"en": "Merge PDF"
+		},
+		{
+			"id": "split-pdf",
+			"ar": "تقسيم PDF",
+			"en": "Split PDF"
+		},
+		{
+			"id": "compress-pdf",
+			"ar": "ضغط PDF",
+			"en": "Compress PDF"
+		},
+		{
+			"id": "sign-pdf",
+			"ar": "توقيع PDF",
+			"en": "Sign PDF"
+		},
+		{
+			"id": "image-to-pdf",
+			"ar": "صور إلى PDF",
+			"en": "Images to PDF"
+		},
+		{
+			"id": "pdf-to-image",
+			"ar": "PDF إلى صور",
+			"en": "PDF to images"
+		},
+		{
+			"id": "ocr-pdf",
+			"ar": "استخراج النص",
+			"en": "Extract text"
+		},
+		{
+			"id": "compress-image",
+			"ar": "ضغط الصور",
+			"en": "Compress images"
+		},
+		{
+			"id": "pdf-to-word",
+			"ar": "PDF إلى Word",
+			"en": "PDF to Word"
+		},
+		{
+			"id": "word-to-pdf",
+			"ar": "Word إلى PDF",
+			"en": "Word to PDF"
+		},
+		{
+			"id": "protect-pdf",
+			"ar": "حماية PDF",
+			"en": "Protect PDF"
+		},
+		{
+			"id": "remove-background",
+			"ar": "إزالة الخلفية",
+			"en": "Remove background"
+		}
+	],
+	"categories": [
+		{
+			"id": "all",
+			"ar": "الكل",
+			"en": "All"
+		},
+		{
+			"id": "pdf",
+			"ar": "PDF",
+			"en": "PDF"
+		},
+		{
+			"id": "image",
+			"ar": "الصور",
+			"en": "Images"
+		},
+		{
+			"id": "data",
+			"ar": "الجداول",
+			"en": "Tables"
+		},
+		{
+			"id": "document",
+			"ar": "المستندات",
+			"en": "Documents"
+		},
+		{
+			"id": "ocr",
+			"ar": "استخراج النص",
+			"en": "OCR"
+		},
+		{
+			"id": "office",
+			"ar": "أدوات مكتبية",
+			"en": "Office"
+		},
+		{
+			"id": "files",
+			"ar": "الملفات",
+			"en": "Files"
+		},
+		{
+			"id": "media",
+			"ar": "الصوت والفيديو",
+			"en": "Media"
+		},
+		{
+			"id": "ebook",
+			"ar": "الكتب",
+			"en": "E-books"
+		}
+	],
+	"groups": [
+		{
+			"id": "pdf-pages",
+			"category": "pdf",
+			"ar": "ترتيب ودمج PDF",
+			"en": "Organise and merge PDF",
+			"tools": [
+				{
+					"id": "merge-pdf",
+					"ar": "دمج",
+					"en": "Merge",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "split-pdf",
+					"ar": "تقسيم",
+					"en": "Split",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "organize-pdf",
+					"ar": "ترتيب الصفحات",
+					"en": "Reorder pages",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "rotate-pdf",
+					"ar": "تدوير",
+					"en": "Rotate",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "extract-pdf-pages",
+					"ar": "استخراج صفحات",
+					"en": "Extract pages",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "delete-pdf-pages",
+					"ar": "حذف صفحات",
+					"en": "Delete pages",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "crop-pdf",
+					"ar": "قص الهوامش",
+					"en": "Crop margins",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-add-blank-pages",
+					"ar": "صفحات فارغة",
+					"en": "Blank pages",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-split-halves",
+					"ar": "قص إلى نصفين",
+					"en": "Split in halves",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-n-up",
+					"ar": "صفحات في ورقة",
+					"en": "Pages per sheet",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-booklet",
+					"ar": "كتيّب للطباعة",
+					"en": "Booklet",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-page-size",
+					"ar": "مقاس الصفحة",
+					"en": "Page size",
+					"hue": "red",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "pdf-edit",
+			"category": "pdf",
+			"ar": "تعديل وتوقيع PDF",
+			"en": "Edit and sign PDF",
+			"tools": [
+				{
+					"id": "sign-pdf",
+					"ar": "توقيع",
+					"en": "Sign",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "edit-pdf",
+					"ar": "إضافة نص وصورة",
+					"en": "Add text and image",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "fill-pdf-form",
+					"ar": "تعبئة نموذج",
+					"en": "Fill a form",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-page-numbers",
+					"ar": "ترقيم الصفحات",
+					"en": "Page numbers",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "watermark-pdf",
+					"ar": "علامة مائية",
+					"en": "Watermark",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-header-footer",
+					"ar": "رأس وتذييل",
+					"en": "Header and footer",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-letterhead",
+					"ar": "ورق الشركة",
+					"en": "Letterhead",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "redact-pdf",
+					"ar": "إخفاء معلومات",
+					"en": "Redact",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "compare-pdf",
+					"ar": "مقارنة ملفين",
+					"en": "Compare two",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-metadata",
+					"ar": "بيانات الملف",
+					"en": "File info",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-grayscale",
+					"ar": "أبيض وأسود",
+					"en": "Black and white",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "flatten-pdf",
+					"ar": "تثبيت المحتوى",
+					"en": "Flatten",
+					"hue": "ink",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "pdf-to",
+			"category": "pdf",
+			"ar": "تحويل إلى PDF",
+			"en": "Convert to PDF",
+			"tools": [
+				{
+					"id": "image-to-pdf",
+					"ar": "صور إلى PDF",
+					"en": "Images to PDF",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "word-to-pdf",
+					"ar": "Word إلى PDF",
+					"en": "Word to PDF",
+					"hue": "blue",
+					"desktopOnly": true
+				},
+				{
+					"id": "excel-to-pdf",
+					"ar": "Excel إلى PDF",
+					"en": "Excel to PDF",
+					"hue": "green",
+					"desktopOnly": true
+				},
+				{
+					"id": "powerpoint-to-pdf",
+					"ar": "PowerPoint إلى PDF",
+					"en": "PowerPoint to PDF",
+					"hue": "amber",
+					"desktopOnly": true
+				},
+				{
+					"id": "convert-to-pdf",
+					"ar": "أي ملف إلى PDF",
+					"en": "Any file to PDF",
+					"hue": "red",
+					"desktopOnly": true
+				},
+				{
+					"id": "html-to-pdf",
+					"ar": "HTML إلى PDF",
+					"en": "HTML to PDF",
+					"hue": "slate",
+					"desktopOnly": true
+				},
+				{
+					"id": "url-to-pdf",
+					"ar": "رابط إلى PDF",
+					"en": "Link to PDF",
+					"hue": "ink",
+					"desktopOnly": true
+				},
+				{
+					"id": "whatsapp-to-pdf",
+					"ar": "محادثة واتساب",
+					"en": "WhatsApp chat",
+					"hue": "green",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "pdf-from",
+			"category": "pdf",
+			"ar": "تحويل من PDF",
+			"en": "Convert from PDF",
+			"tools": [
+				{
+					"id": "pdf-to-image",
+					"ar": "PDF إلى صور",
+					"en": "PDF to images",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-to-word",
+					"ar": "PDF إلى Word",
+					"en": "PDF to Word",
+					"hue": "blue",
+					"desktopOnly": true
+				},
+				{
+					"id": "pdf-to-excel",
+					"ar": "PDF إلى Excel",
+					"en": "PDF to Excel",
+					"hue": "green",
+					"desktopOnly": true
+				},
+				{
+					"id": "pdf-to-text",
+					"ar": "استخراج النص",
+					"en": "Extract text",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "extract-pdf-images",
+					"ar": "استخراج الصور",
+					"en": "Extract images",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "pdf-to-pdfa",
+					"ar": "PDF/A للأرشفة",
+					"en": "PDF/A archive",
+					"hue": "red",
+					"desktopOnly": true
+				}
+			]
+		},
+		{
+			"id": "pdf-safe",
+			"category": "pdf",
+			"ar": "ضغط وحماية PDF",
+			"en": "Compress and protect PDF",
+			"tools": [
+				{
+					"id": "compress-pdf",
+					"ar": "ضغط",
+					"en": "Compress",
+					"hue": "red",
+					"desktopOnly": false
+				},
+				{
+					"id": "compress-pdf-strong",
+					"ar": "ضغط قوي",
+					"en": "Strong compress",
+					"hue": "red",
+					"desktopOnly": true
+				},
+				{
+					"id": "protect-pdf",
+					"ar": "حماية بكلمة مرور",
+					"en": "Password protect",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "unlock-pdf",
+					"ar": "فتح ملف محمي",
+					"en": "Unlock",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "repair-pdf",
+					"ar": "إصلاح ملف",
+					"en": "Repair",
+					"hue": "red",
+					"desktopOnly": true
+				}
+			]
+		},
+		{
+			"id": "img-conv",
+			"category": "image",
+			"ar": "تحويل الصور",
+			"en": "Convert images",
+			"tools": [
+				{
+					"id": "convert-to-jpg",
+					"ar": "إلى JPG",
+					"en": "To JPG",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "convert-to-png",
+					"ar": "إلى PNG",
+					"en": "To PNG",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "convert-to-webp",
+					"ar": "إلى WebP",
+					"en": "To WebP",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "convert-to-avif",
+					"ar": "إلى AVIF",
+					"en": "To AVIF",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "heic-to-jpg",
+					"ar": "HEIC إلى JPG",
+					"en": "HEIC to JPG",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "image-to-svg",
+					"ar": "إلى SVG",
+					"en": "To SVG",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "convert-to-ico",
+					"ar": "إلى أيقونة ICO",
+					"en": "To ICO icon",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "favicon-generator",
+					"ar": "أيقونات الموقع",
+					"en": "Site icons",
+					"hue": "teal",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "img-edit",
+			"category": "image",
+			"ar": "تعديل الصور",
+			"en": "Edit images",
+			"tools": [
+				{
+					"id": "compress-image",
+					"ar": "ضغط الصور",
+					"en": "Compress images",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "resize-image",
+					"ar": "تغيير الحجم",
+					"en": "Resize",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "crop-rotate-image",
+					"ar": "قص وتدوير",
+					"en": "Crop and rotate",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "remove-background",
+					"ar": "إزالة الخلفية",
+					"en": "Remove background",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "upscale-image",
+					"ar": "تكبير ذكي",
+					"en": "Smart upscale",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "watermark-image",
+					"ar": "علامة مائية",
+					"en": "Watermark",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "remove-image-metadata",
+					"ar": "حذف بيانات الصورة",
+					"en": "Remove photo info",
+					"hue": "teal",
+					"desktopOnly": false
+				},
+				{
+					"id": "url-to-image",
+					"ar": "لقطة لموقع",
+					"en": "Website screenshot",
+					"hue": "teal",
+					"desktopOnly": true
+				}
+			]
+		},
+		{
+			"id": "ocr",
+			"category": "ocr",
+			"ar": "استخراج النص (OCR)",
+			"en": "Text recognition (OCR)",
+			"tools": [
+				{
+					"id": "ocr-pdf",
+					"ar": "نص من PDF",
+					"en": "Text from PDF",
+					"hue": "orange",
+					"desktopOnly": false
+				},
+				{
+					"id": "ocr-image",
+					"ar": "نص من صورة",
+					"en": "Text from image",
+					"hue": "orange",
+					"desktopOnly": false
+				},
+				{
+					"id": "ocr-pdf-server",
+					"ar": "PDF كبير الحجم",
+					"en": "Large PDF",
+					"hue": "orange",
+					"desktopOnly": true
+				}
+			]
+		},
+		{
+			"id": "xl-conv",
+			"category": "data",
+			"ar": "تحويل Excel",
+			"en": "Convert Excel",
+			"tools": [
+				{
+					"id": "excel-to-csv",
+					"ar": "Excel إلى CSV",
+					"en": "Excel to CSV",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "excel-to-json",
+					"ar": "Excel إلى JSON",
+					"en": "Excel to JSON",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "excel-to-html",
+					"ar": "Excel إلى HTML",
+					"en": "Excel to HTML",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "excel-to-markdown",
+					"ar": "Excel إلى Markdown",
+					"en": "Excel to Markdown",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "excel-to-sql",
+					"ar": "Excel إلى SQL",
+					"en": "Excel to SQL",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "convert-to-excel",
+					"ar": "إلى Excel",
+					"en": "To Excel",
+					"hue": "green",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "xl-tidy",
+			"category": "data",
+			"ar": "تنظيم الجداول",
+			"en": "Tidy tables",
+			"tools": [
+				{
+					"id": "merge-excel",
+					"ar": "دمج الجداول",
+					"en": "Merge sheets",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "split-excel",
+					"ar": "تقسيم جدول",
+					"en": "Split a sheet",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "remove-duplicates",
+					"ar": "حذف المكرر",
+					"en": "Remove duplicates",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "clean-data",
+					"ar": "تنظيف البيانات",
+					"en": "Clean data",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "excel-to-vcard",
+					"ar": "Excel إلى جهات اتصال",
+					"en": "Excel to contacts",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "vcard-to-excel",
+					"ar": "جهات اتصال إلى Excel",
+					"en": "Contacts to Excel",
+					"hue": "blue",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "data-fmt",
+			"category": "data",
+			"ar": "صيغ البيانات",
+			"en": "Data formats",
+			"tools": [
+				{
+					"id": "convert-to-json",
+					"ar": "إلى JSON",
+					"en": "To JSON",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "convert-to-yaml",
+					"ar": "إلى YAML",
+					"en": "To YAML",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "convert-to-xml",
+					"ar": "إلى XML",
+					"en": "To XML",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "convert-to-toml",
+					"ar": "إلى TOML",
+					"en": "To TOML",
+					"hue": "slate",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "docs",
+			"category": "document",
+			"ar": "المستندات",
+			"en": "Documents",
+			"tools": [
+				{
+					"id": "translate-document",
+					"ar": "ترجمة مستند",
+					"en": "Translate document",
+					"hue": "blue",
+					"desktopOnly": false
+				},
+				{
+					"id": "document-convert",
+					"ar": "محوّل المستندات",
+					"en": "Document converter",
+					"hue": "blue",
+					"desktopOnly": true
+				},
+				{
+					"id": "markdown-to-pdf",
+					"ar": "Markdown إلى PDF",
+					"en": "Markdown to PDF",
+					"hue": "blue",
+					"desktopOnly": false
+				},
+				{
+					"id": "markdown-to-word",
+					"ar": "Markdown إلى Word",
+					"en": "Markdown to Word",
+					"hue": "blue",
+					"desktopOnly": false
+				},
+				{
+					"id": "markdown-to-html",
+					"ar": "Markdown إلى HTML",
+					"en": "Markdown to HTML",
+					"hue": "blue",
+					"desktopOnly": false
+				},
+				{
+					"id": "word-to-markdown",
+					"ar": "Word إلى Markdown",
+					"en": "Word to Markdown",
+					"hue": "blue",
+					"desktopOnly": false
+				},
+				{
+					"id": "word-to-html",
+					"ar": "Word إلى HTML",
+					"en": "Word to HTML",
+					"hue": "blue",
+					"desktopOnly": false
+				},
+				{
+					"id": "latex-to-word",
+					"ar": "LaTeX إلى Word",
+					"en": "LaTeX to Word",
+					"hue": "blue",
+					"desktopOnly": true
+				},
+				{
+					"id": "word-to-latex",
+					"ar": "Word إلى LaTeX",
+					"en": "Word to LaTeX",
+					"hue": "blue",
+					"desktopOnly": true
+				},
+				{
+					"id": "txt-to-html",
+					"ar": "نص إلى HTML",
+					"en": "Text to HTML",
+					"hue": "slate",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "office",
+			"category": "office",
+			"ar": "أدوات مكتبية",
+			"en": "Office helpers",
+			"tools": [
+				{
+					"id": "invoice-maker",
+					"ar": "إنشاء فاتورة",
+					"en": "Make an invoice",
+					"hue": "amber",
+					"desktopOnly": false
+				},
+				{
+					"id": "tafqeet",
+					"ar": "تفقيط المبالغ",
+					"en": "Amount in words",
+					"hue": "amber",
+					"desktopOnly": false
+				},
+				{
+					"id": "vat-calculator",
+					"ar": "حاسبة الضريبة",
+					"en": "VAT calculator",
+					"hue": "amber",
+					"desktopOnly": false
+				},
+				{
+					"id": "hijri-date",
+					"ar": "هجري وميلادي",
+					"en": "Hijri and Gregorian",
+					"hue": "green",
+					"desktopOnly": false
+				},
+				{
+					"id": "arabic-text",
+					"ar": "النص العربي",
+					"en": "Arabic text",
+					"hue": "ink",
+					"desktopOnly": false
+				},
+				{
+					"id": "qr-code",
+					"ar": "صانع QR",
+					"en": "QR maker",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "read-qr",
+					"ar": "قراءة QR",
+					"en": "Read QR",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "barcode",
+					"ar": "باركود",
+					"en": "Barcode",
+					"hue": "slate",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "files",
+			"category": "files",
+			"ar": "ملفات وأرشيف",
+			"en": "Files and archives",
+			"tools": [
+				{
+					"id": "create-zip",
+					"ar": "ضغط ZIP",
+					"en": "Create ZIP",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "extract-zip",
+					"ar": "فك ZIP",
+					"en": "Extract ZIP",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "batch-rename",
+					"ar": "إعادة تسمية",
+					"en": "Batch rename",
+					"hue": "slate",
+					"desktopOnly": false
+				},
+				{
+					"id": "password-generator",
+					"ar": "كلمات المرور",
+					"en": "Passwords",
+					"hue": "slate",
+					"desktopOnly": false
+				}
+			]
+		},
+		{
+			"id": "media",
+			"category": "media",
+			"ar": "الصوت والفيديو",
+			"en": "Audio and video",
+			"tools": [
+				{
+					"id": "video-to-mp4",
+					"ar": "فيديو إلى MP4",
+					"en": "Video to MP4",
+					"hue": "rose",
+					"desktopOnly": false
+				},
+				{
+					"id": "video-to-webm",
+					"ar": "فيديو إلى WebM",
+					"en": "Video to WebM",
+					"hue": "rose",
+					"desktopOnly": false
+				},
+				{
+					"id": "compress-video",
+					"ar": "ضغط الفيديو",
+					"en": "Compress video",
+					"hue": "rose",
+					"desktopOnly": false
+				},
+				{
+					"id": "trim-media",
+					"ar": "قص مقطع",
+					"en": "Trim a clip",
+					"hue": "rose",
+					"desktopOnly": false
+				},
+				{
+					"id": "video-to-mp3",
+					"ar": "صوت من فيديو",
+					"en": "Audio from video",
+					"hue": "rose",
+					"desktopOnly": false
+				},
+				{
+					"id": "mute-video",
+					"ar": "كتم الصوت",
+					"en": "Mute video",
+					"hue": "rose",
+					"desktopOnly": false
+				},
+				{
+					"id": "rotate-video",
+					"ar": "تدوير الفيديو",
+					"en": "Rotate video",
+					"hue": "rose",
+					"desktopOnly": false
+				},
+				{
+					"id": "video-to-gif",
+					"ar": "فيديو إلى GIF",
+					"en": "Video to GIF",
+					"hue": "rose",
+					"desktopOnly": false
+				},
+				{
+					"id": "convert-audio",
+					"ar": "تحويل الصوت",
+					"en": "Convert audio",
+					"hue": "rose",
+					"desktopOnly": false
+				},
+				{
+					"id": "media-convert",
+					"ar": "محوّل الوسائط",
+					"en": "Media converter",
+					"hue": "rose",
+					"desktopOnly": true
+				}
+			]
+		},
+		{
+			"id": "ebook",
+			"category": "ebook",
+			"ar": "الكتب الإلكترونية",
+			"en": "E-books",
+			"tools": [
+				{
+					"id": "ebook-convert",
+					"ar": "محوّل الكتب",
+					"en": "E-book converter",
+					"hue": "brown",
+					"desktopOnly": true
+				},
+				{
+					"id": "epub-to-pdf",
+					"ar": "EPUB إلى PDF",
+					"en": "EPUB to PDF",
+					"hue": "brown",
+					"desktopOnly": true
+				},
+				{
+					"id": "pdf-to-epub",
+					"ar": "PDF إلى EPUB",
+					"en": "PDF to EPUB",
+					"hue": "brown",
+					"desktopOnly": true
+				},
+				{
+					"id": "mobi-to-epub",
+					"ar": "Kindle إلى EPUB",
+					"en": "Kindle to EPUB",
+					"hue": "brown",
+					"desktopOnly": true
+				}
+			]
+		}
+	]
+}

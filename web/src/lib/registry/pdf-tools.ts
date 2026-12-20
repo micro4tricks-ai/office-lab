@@ -416,8 +416,8 @@ export const pdfTools: Tool[] = [
 			}
 		],
 		i18n: {
-			ar: { title: 'ضغط PDF', desc: 'صغّر حجم الملف بضغط الصور داخله. للضغط الأقوى استخدم نسخة الخادم.', keywords: ['ضغط pdf', 'compress', 'تصغير حجم'] },
-			en: { title: 'Compress PDF', desc: 'Shrink the file by recompressing the photos inside. For stronger results use the server version.', keywords: ['compress', 'reduce size', 'optimize'] }
+			ar: { title: 'ضغط PDF', desc: 'صغّر حجم الملف بضغط الصور داخله، ويبقى النص واضحًا.', keywords: ['ضغط pdf', 'compress', 'تصغير حجم'] },
+			en: { title: 'Compress PDF', desc: 'Shrink the file by recompressing the photos inside. Text stays sharp.', keywords: ['compress', 'reduce size', 'optimize'] }
 		}
 	}),
 	pdf({

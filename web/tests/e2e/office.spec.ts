@@ -70,7 +70,7 @@ test.describe('office widgets', () => {
 		await expect(page.getByTestId('vat-total')).toHaveText('1,145.00');
 		await page.getByTestId('vat-rate').fill('abc');
 		await expect(page.getByRole('alert')).toContainText('valid rate');
-		await page.getByTestId('vat-mode').selectOption('remove');
+		await page.getByTestId('vat-remove').click();
 		await page.getByTestId('vat-amount').fill('1150');
 		await page.getByTestId('vat-rate').fill('15');
 		await expect(page.getByTestId('vat-net')).toHaveText('1,000.00');

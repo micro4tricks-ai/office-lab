@@ -39,7 +39,7 @@
 	const id = (name: string) => 'field-' + name.replace(/[^\w-]/g, '_');
 </script>
 
-<section class="form" aria-labelledby="form-title">
+<section class="x-form" aria-labelledby="form-title">
 	<h2 id="form-title">{t(lang, 'form.title')}</h2>
 	{#if loading}
 		<p role="status">{t(lang, 'form.loading')}</p>
@@ -48,10 +48,10 @@
 	{:else if !fields.length}
 		<p class="err" role="alert">{t(lang, 'form.none')}</p>
 	{:else}
-		<p class="hint">{t(lang, 'form.hint', { n: fields.length })}</p>
+		<p class="x-hint">{t(lang, 'form.hint', { n: fields.length })}</p>
 		<div class="grid">
 			{#each fields as f (f.name)}
-				<div class="field">
+				<div class="x-field">
 					{#if f.type === 'checkbox'}
 						<label class="check">
 							<input type="checkbox" bind:checked={filled[f.name] as boolean} />
@@ -77,18 +77,15 @@
 </section>
 
 <style>
-	.form {
+	.x-form {
 		display: grid;
-		gap: var(--space-3);
-		padding: var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
+		gap: var(--s3);
+		padding: 0 16px 16px;
 	}
 	h2 {
 		font-size: 1.1rem;
 	}
-	.hint {
+	.x-hint {
 		color: var(--muted);
 		font-size: 0.9rem;
 	}
@@ -100,14 +97,14 @@
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
 		gap: var(--space-4);
 	}
-	.field {
+	.x-field {
 		display: grid;
 		gap: var(--space-1);
 		font-size: 0.95rem;
 	}
-	.field input[type='text'],
-	.field select,
-	.field textarea {
+	.x-field input[type='text'],
+	.x-field select,
+	.x-field textarea {
 		width: 100%;
 		min-height: var(--tap);
 		padding: var(--space-2) var(--space-3);

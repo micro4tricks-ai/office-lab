@@ -67,7 +67,7 @@
 		<label class="check"><input type="checkbox" bind:checked={use.symbols} />{t(lang, 'pw.symbols')} (!@#…)</label>
 		<label class="w-field"><span>{t(lang, 'pw.count')}</span><input type="number" min="1" max="50" dir="ltr" bind:value={count} /></label>
 	</div>
-	<p class="meter {strength}">{t(lang, `pw.${strength}`)} · <span dir="ltr">{bits} bits</span></p>
+	<p class="x-meter {strength}">{t(lang, `pw.${strength}`)} · <span dir="ltr">{bits} bits</span></p>
 </div>
 
 <div class="w-panel">
@@ -112,17 +112,17 @@
 		border-radius: var(--radius-sm);
 		flex: 1 1 14rem;
 	}
-	.meter {
+	.x-meter {
 		margin: 0;
 		font-weight: 700;
 	}
-	.meter.weak {
+	.x-meter.weak {
 		color: var(--danger);
 	}
-	.meter.good {
+	.x-meter.good {
 		color: var(--focus);
 	}
-	.meter.strong {
+	.x-meter.strong {
 		color: var(--ok);
 	}
 	.hint {

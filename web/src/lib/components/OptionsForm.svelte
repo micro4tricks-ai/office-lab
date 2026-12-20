@@ -4,6 +4,7 @@
 	import { prepare } from '../workers/prepare';
 	import type { AssetKind } from '../assets.svelte';
 	import SavedAssets from './SavedAssets.svelte';
+	import Ui from './Ui.svelte';
 
 	/**
 	 * The options of one tool (or one step of a chain). `specs` are the options to show (already
@@ -28,6 +29,9 @@
 		prefix?: string;
 	} = $props();
 
+	/** A few choices are shown as cards to tap; more than this stay a menu. */
+	const CARDS = 4;
+
 	/** Image options filled from a saved logo / stamp: its name, shown next to the file field. */
 	let fromSaved = $state<Record<string, string>>({});
 
@@ -45,188 +49,180 @@
 </script>
 
 <fieldset class="options" {disabled}>
-	<legend>{legend}</legend>
+	<legend class="visually-hidden">{legend}</legend>
 	{#each specs as opt (opt.id)}
-		<div class="field" class:wide={opt.type === 'range' || opt.type === 'text'}>
-			{#if opt.type === 'checkbox'}
-				<label class="check">
-					<input id="{prefix}{opt.id}" type="checkbox" bind:checked={options[opt.id] as boolean} />
-					<span>{opt.label[lang]}</span>
-				</label>
-			{:else}
-				<label for="{prefix}{opt.id}">
+		{@const id = prefix + opt.id}
+		{@const bad = missing === opt.id}
+		{#if opt.type === 'checkbox'}
+			<label class="sw" class:on={options[opt.id]}>
+				<span class="stx">{opt.label[lang]}</span>
+				<input {id} class="box" type="checkbox" role="switch" bind:checked={options[opt.id] as boolean} />
+				<span class="track" aria-hidden="true"></span>
+			</label>
+		{:else}
+			<div class="field">
+				<label class="label" for={id}>
 					{opt.label[lang]}
-					{#if opt.type === 'range'}
-						<output for="{prefix}{opt.id}" dir="ltr">{options[opt.id]}{opt.unit ?? ''}</output>
-					{/if}
+					{#if opt.type === 'range'}<output for={id} class="num">{options[opt.id]}{opt.unit ?? ''}</output>{/if}
 				</label>
-				{#if opt.type === 'select'}
-					<select id="{prefix}{opt.id}" bind:value={options[opt.id]}>
-						{#each opt.choices as c (c.value)}
-							<option value={c.value}>{c.label[lang]}</option>
-						{/each}
+				{#if opt.type === 'select' && opt.choices.length <= CARDS}
+					<!-- The menu stays for the keyboard and screen readers; the cards are the same choice to tap. -->
+					<div class="cards">
+						<select {id} class="visually-hidden" bind:value={options[opt.id]}>
+							{#each opt.choices as c (c.value)}<option value={c.value}>{c.label[lang]}</option>{/each}
+						</select>
+						<div class="choices" aria-hidden="true">
+							{#each opt.choices as c (c.value)}
+								{@const on = options[opt.id] === c.value}
+								<button class="choice" class:on type="button" tabindex="-1" {disabled} onclick={() => (options[opt.id] = c.value)}>
+									<span class="radio">{#if on}<Ui name="check" w="bold" />{/if}</span><span class="ctx">{c.label[lang]}</span>
+								</button>
+							{/each}
+						</div>
+					</div>
+				{:else if opt.type === 'select'}
+					<select {id} class="input menu" bind:value={options[opt.id]}>
+						{#each opt.choices as c (c.value)}<option value={c.value}>{c.label[lang]}</option>{/each}
 					</select>
 				{:else if opt.type === 'text'}
-					<input
-						id="{prefix}{opt.id}"
-						type={opt.secret ? 'password' : 'text'}
-						dir="auto"
-						autocomplete={opt.secret ? 'off' : undefined}
-						placeholder={opt.placeholder?.[lang]}
-						aria-invalid={missing === opt.id}
-						aria-describedby={missing === opt.id ? `${prefix}err-${opt.id}` : undefined}
-						bind:value={options[opt.id]}
-					/>
-					{#if missing === opt.id}
-						<span id="{prefix}err-{opt.id}" class="err" role="alert">{t(lang, 'tool.needValue')}</span>
-					{/if}
+					<div class="input" class:bad>
+						<input
+							{id}
+							type={opt.secret ? 'password' : 'text'}
+							dir="auto"
+							autocomplete={opt.secret ? 'off' : undefined}
+							placeholder={opt.placeholder?.[lang]}
+							aria-invalid={bad}
+							aria-describedby={bad ? `${id}-err` : undefined}
+							bind:value={options[opt.id]}
+						/>
+					</div>
+					{#if bad}<span id="{id}-err" class="errtx" role="alert"><Ui name="warning-circle" w="fill" />{t(lang, 'tool.needValue')}</span>{/if}
 				{:else if opt.type === 'color'}
-					<input id="{prefix}{opt.id}" type="color" bind:value={options[opt.id]} />
+					<input {id} class="colour" type="color" bind:value={options[opt.id]} />
 				{:else if opt.type === 'image'}
 					<input
-						id="{prefix}{opt.id}"
+						{id}
+						class="file"
 						type="file"
 						accept={opt.accept ?? 'image/*'}
-						aria-invalid={missing === opt.id}
-						aria-describedby={missing === opt.id ? `${prefix}err-${opt.id}` : undefined}
+						aria-invalid={bad}
+						aria-describedby={bad ? `${id}-err` : undefined}
 						onchange={(e) => pickImage(opt.id, e)}
 					/>
 					{#if fromSaved[opt.id] && options[opt.id]}
-						<span class="chosen" role="status">{t(lang, 'assets.using', { name: (options[opt.id] as FileData).name })}</span>
+						<span class="help" role="status">{t(lang, 'assets.using', { name: (options[opt.id] as FileData).name })}</span>
 					{/if}
-					{#if missing === opt.id}
-						<span id="{prefix}err-{opt.id}" class="err" role="alert">{t(lang, opt.accept ? 'tool.needFile' : 'tool.needImage')}</span>
-					{/if}
-					<!-- Roadmap Stage 2.6: the saved logo or stamp, instead of choosing the file again. -->
+					{#if bad}<span id="{id}-err" class="errtx" role="alert"><Ui name="warning-circle" w="fill" />{t(lang, opt.accept ? 'tool.needFile' : 'tool.needImage')}</span>{/if}
 					<SavedAssets {lang} kinds={['logo', 'stamp']} onuse={(kind, file) => useSaved(opt.id, kind, file)} />
 				{:else if opt.type === 'range'}
-					<input
-						id="{prefix}{opt.id}"
-						type="range"
-						min={opt.min}
-						max={opt.max}
-						step={opt.step ?? 1}
-						bind:value={options[opt.id]}
-					/>
+					<input {id} class="range" type="range" min={opt.min} max={opt.max} step={opt.step ?? 1} bind:value={options[opt.id]} />
 				{:else}
-					<span class="with-unit" dir="ltr">
-						<input
-							id="{prefix}{opt.id}"
-							type="number"
-							inputmode="numeric"
-							min={opt.min}
-							max={opt.max}
-							step={opt.step ?? 1}
-							bind:value={options[opt.id]}
-						/>
+					<div class="input">
+						<input {id} class="num" type="number" inputmode="numeric" min={opt.min} max={opt.max} step={opt.step ?? 1} bind:value={options[opt.id]} />
 						{#if opt.unit}<span class="unit" dir="ltr">{opt.unit}</span>{/if}
-					</span>
+					</div>
 				{/if}
-			{/if}
-		</div>
+			</div>
+		{/if}
 	{/each}
 </fieldset>
 
 <style>
 	.options {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
-		gap: var(--space-4);
+		display: flex;
+		flex-direction: column;
+		gap: var(--s4);
+		min-width: 0;
 		margin: 0;
-		padding: var(--space-4);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
+		padding: 0;
+		border: 0;
 	}
-	legend {
-		padding: 0 var(--space-2);
-		font-weight: 700;
+	.options:disabled {
+		opacity: 0.55;
 	}
-	.field {
-		display: grid;
-		gap: var(--space-1);
-		align-content: start;
-		font-size: 0.95rem;
-	}
-	.field.wide {
-		grid-column: span 2;
-	}
-	@media (max-width: 480px) {
-		.field.wide {
-			grid-column: auto;
-		}
-	}
-	.field > label {
+	.label {
 		display: flex;
 		justify-content: space-between;
-		gap: var(--space-2);
+		gap: 8px;
 	}
 	output {
-		font-weight: 700;
 		color: var(--accent-strong);
+		font-weight: 700;
 	}
-	.field select,
-	.field input[type='text'],
-	.field input[type='number'],
-	.field input[type='file'] {
+	.cards {
+		position: relative;
+	}
+	.cards:has(select:focus-visible) .choices {
+		outline: 2.5px solid var(--accent);
+		outline-offset: 3px;
+		border-radius: var(--r-md);
+	}
+	.choice {
+		min-height: 48px;
+		padding-block: 6px;
+		font-weight: 500;
+	}
+	.sw {
+		position: relative;
+		cursor: pointer;
+		font-weight: 500;
+	}
+	/* The real checkbox covers the drawn switch, so it is what gets the tap and the focus. */
+	.box {
+		position: absolute;
+		inset-inline-end: 0;
+		width: 48px;
+		height: 48px;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+		z-index: 1;
+	}
+	.box:focus-visible + .track {
+		outline: 2.5px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.menu {
 		width: 100%;
-		min-height: var(--tap);
-		padding: 0 var(--space-3);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--bg);
-	}
-	.field input[type='file'] {
-		padding: var(--space-2);
-	}
-	.field input[type='range'] {
-		width: 100%;
-		min-height: var(--tap);
-		accent-color: var(--accent);
-	}
-	.field input[type='color'] {
-		width: 100%;
-		height: var(--tap);
-		padding: 2px;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--bg);
-	}
-	.check {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		min-height: var(--tap);
+		border: 0;
+		font-size: var(--fs-md);
 		cursor: pointer;
 	}
-	.check input {
-		width: 22px;
-		height: 22px;
+	.menu option {
+		background: var(--card);
+		color: var(--ink);
+	}
+	.range {
+		width: 100%;
+		min-height: var(--touch);
 		accent-color: var(--accent);
 	}
-	/* Numbers read left-to-right in both languages; the unit sits at the end, outside the digits. */
-	.with-unit {
-		position: relative;
-		display: block;
+	.colour {
+		width: 100%;
+		height: var(--touch);
+		padding: 4px;
+		border: 1.5px solid var(--line-strong);
+		border-radius: var(--r-md);
+		background: var(--card);
 	}
-	.with-unit input {
-		padding-inline-end: 3rem;
+	.file {
+		width: 100%;
+		min-height: var(--touch);
+		padding: 10px 12px;
+		border: 1.5px dashed var(--h-line, var(--brand-line));
+		border-radius: var(--r-md);
+		background: var(--h-tint, var(--brand-wash));
+		font-size: var(--fs-sm);
 	}
-	.unit {
-		position: absolute;
-		inset-inline-end: var(--space-3);
-		top: 50%;
-		transform: translateY(-50%);
-		color: var(--muted);
-		font-size: 0.85rem;
-		pointer-events: none;
-	}
-	.err {
-		color: var(--danger);
-		font-size: 0.875rem;
-	}
-	.chosen {
-		font-size: 0.85rem;
-		color: var(--muted);
+	.file::file-selector-button {
+		margin-inline-end: 10px;
+		padding: 4px 12px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--accent-soft);
+		color: var(--accent-strong);
+		font: inherit;
+		font-weight: 600;
 	}
 </style>

@@ -372,11 +372,11 @@
 			],
 			"ar": {
 				"name": "ضغط PDF",
-				"desc": "صغّر حجم الملف بضغط الصور داخله. للضغط الأقوى استخدم نسخة الخادم."
+				"desc": "صغّر حجم الملف بضغط الصور داخله، ويبقى النص واضحًا."
 			},
 			"en": {
 				"name": "Compress PDF",
-				"desc": "Shrink the file by recompressing the photos inside. For stronger results use the server version."
+				"desc": "Shrink the file by recompressing the photos inside. Text stays sharp."
 			}
 		},
 		{

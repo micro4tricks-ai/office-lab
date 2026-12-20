@@ -77,10 +77,10 @@ test('the page has no Node and cannot send anything out', async ({ page }) => {
 test('MP4 conversion makes a real MP4', async ({ page }) => {
 	await page.goto('en/video-to-mp4/');
 	await page.getByTestId('file-input').setInputFiles(fx('media/clip.webm'));
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 90_000 });
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: /^Download (?!all)/ }).first().click();
+	await page.getByRole('button', { name: /^Save (?!all)/ }).first().click();
 	const bytes = readFileSync((await (await dl).path())!);
 	const input = new Input({ source: new BlobSource(new Blob([new Uint8Array(bytes)])), formats: ALL_FORMATS });
 	const codec = await (await input.getPrimaryVideoTrack())!.getCodec();
@@ -95,10 +95,10 @@ test('a big file is saved whole', async ({ page }) => {
 	const path = join(mkdtempSync(join(tmpdir(), 'office-lab-big-')), 'big.bin');
 	writeFileSync(path, body);
 	await page.getByTestId('file-input').setInputFiles(path);
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 90_000 });
 	const dl = page.waitForEvent('download');
-	await page.getByRole('button', { name: /^Download (?!all)/ }).first().click();
+	await page.getByRole('button', { name: /^Save (?!all)/ }).first().click();
 	const zip = readFileSync((await (await dl).path())!);
 	const { unzipSync } = await import('fflate');
 	const [out] = Object.values(unzipSync(new Uint8Array(zip)));
@@ -111,7 +111,7 @@ test('background of any object: works, or says why not, instead of hanging', asy
 	await page.getByTestId('file-input').setInputFiles(fx('ai/portrait.jpg'));
 	await page.getByLabel('What is in the picture').selectOption('any');
 	const start = Date.now();
-	await page.getByRole('button', { name: 'Convert', exact: true }).click();
+	await page.getByTestId('run').click();
 	const end = page.locator('[data-status="done"], [data-status="error"]');
 	await expect(end).toHaveCount(1, { timeout: 200_000 });
 	// Depends on the graphics card, so the outcome is recorded, not required (docs/APPS-STAGE-0.md).
