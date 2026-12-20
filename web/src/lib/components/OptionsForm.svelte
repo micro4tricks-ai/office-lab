@@ -4,6 +4,7 @@
 	import { prepare } from '../workers/prepare';
 	import type { AssetKind } from '../assets.svelte';
 	import SavedAssets from './SavedAssets.svelte';
+	import FileField from './FileField.svelte';
 	import Ui from './Ui.svelte';
 
 	/**
@@ -99,12 +100,11 @@
 					</div>
 					{#if bad}<span id="{id}-err" class="errtx" role="alert"><Ui name="warning-circle" w="fill" />{t(lang, 'tool.needValue')}</span>{/if}
 				{:else if opt.type === 'color'}
-					<input {id} class="colour" type="color" bind:value={options[opt.id]} />
+					<div class="colour"><input {id} type="color" bind:value={options[opt.id]} /><span class="num" dir="ltr">{String(options[opt.id] ?? '').toUpperCase()}</span></div>
 				{:else if opt.type === 'image'}
-					<input
+					<FileField
+						{lang}
 						{id}
-						class="file"
-						type="file"
 						accept={opt.accept ?? 'image/*'}
 						aria-invalid={bad}
 						aria-describedby={bad ? `${id}-err` : undefined}
@@ -116,7 +116,7 @@
 					{#if bad}<span id="{id}-err" class="errtx" role="alert"><Ui name="warning-circle" w="fill" />{t(lang, opt.accept ? 'tool.needFile' : 'tool.needImage')}</span>{/if}
 					<SavedAssets {lang} kinds={['logo', 'stamp']} onuse={(kind, file) => useSaved(opt.id, kind, file)} />
 				{:else if opt.type === 'range'}
-					<input {id} class="range" type="range" min={opt.min} max={opt.max} step={opt.step ?? 1} bind:value={options[opt.id]} />
+					<input {id} class="range" type="range" min={opt.min} max={opt.max} step={opt.step ?? 1} style="--fill:{((Number(options[opt.id]) - (opt.min ?? 0)) / ((opt.max ?? 100) - (opt.min ?? 0))) * 100}%" bind:value={options[opt.id]} />
 				{:else}
 					<div class="input">
 						<input {id} class="num" type="number" inputmode="numeric" min={opt.min} max={opt.max} step={opt.step ?? 1} bind:value={options[opt.id]} />
@@ -194,35 +194,13 @@
 		color: var(--ink);
 	}
 	.range {
-		width: 100%;
 		min-height: var(--touch);
-		accent-color: var(--accent);
 	}
 	.colour {
-		width: 100%;
-		height: var(--touch);
-		padding: 4px;
-		border: 1.5px solid var(--line-strong);
-		border-radius: var(--r-md);
-		background: var(--card);
-	}
-	.file {
-		width: 100%;
-		min-height: var(--touch);
-		padding: 10px 12px;
-		border: 1.5px dashed var(--h-line, var(--brand-line));
-		border-radius: var(--r-md);
-		background: var(--h-tint, var(--brand-wash));
-		font-size: var(--fs-sm);
-	}
-	.file::file-selector-button {
-		margin-inline-end: 10px;
-		padding: 4px 12px;
-		border: 0;
-		border-radius: 999px;
-		background: var(--accent-soft);
-		color: var(--accent-strong);
-		font: inherit;
-		font-weight: 600;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		color: var(--ink2);
+		font-weight: 500;
 	}
 </style>

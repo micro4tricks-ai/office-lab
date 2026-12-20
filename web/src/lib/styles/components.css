@@ -660,7 +660,7 @@ a.btn:hover{text-decoration:none}
 .page>.note{margin-bottom:12px}
 .empty .dropart{width:96px;height:96px;border-radius:30px}
 .empty .dropart .ui{width:54px;height:54px}
-select.input{padding-inline:14px;appearance:auto;font-size:var(--fs-md)}
+select.input{padding-inline:14px;font-size:var(--fs-md)}
 .frow .fi small,.hit small{display:block}
 .mob.brand .ui{width:21px;height:21px}
 .fname{text-align:start}[dir=rtl] .fname{text-align:right}[dir=ltr] .fname{text-align:left}

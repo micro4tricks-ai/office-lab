@@ -9,8 +9,9 @@ test.describe('office widgets', () => {
 		await page.getByTestId('inv-desc').fill('صيانة وحدات التكييف');
 		await page.getByTestId('inv-qty').fill('2');
 		await page.getByTestId('inv-price').fill('500');
+		await page.getByTestId('inv-vat').fill('14'); // the rate is typed, never suggested
 		await expect(page.getByTestId('inv-total')).toContainText('EGP');
-		await expect(page.getByTestId('inv-total')).toContainText('١٬١٤٠٫٠٠');
+		await expect(page.getByTestId('inv-total')).toContainText('1,140.00');
 		const doc = page.frameLocator('[data-testid="inv-preview"]');
 		await expect(doc.locator('h1')).toHaveText('فاتورة ضريبية');
 		await expect(doc.locator('.words')).toContainText('فقط ألف ومائة وأربعون جنيهًا مصريًا لا غير');

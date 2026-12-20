@@ -181,6 +181,7 @@ for (const lang of ['ar', 'en']) {
 }
 
 test('Home shows at least 50 tools at 1920×1080 without scrolling', async ({ page }) => {
+	test.skip(process.env.APP_SHELL === 'android', 'a phone’s window has its own size');
 	await page.setViewportSize({ width: 1920, height: 1080 });
 	await page.goto('ar/', { waitUntil: 'networkidle' });
 	const n = await page.locator('.shelves [data-tool]').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().bottom <= innerHeight).length);

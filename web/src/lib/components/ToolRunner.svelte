@@ -344,6 +344,12 @@
 						{/each}
 					</div>
 				{/if}
+				<h2 class="h2">{t(lang, 'tool.how')}</h2>
+				<ol class="how">
+					{#each [1, 2, 3] as const as n (n)}
+						<li><span class="num">{n}</span><span>{t(lang, `tool.how${n}`)}</span></li>
+					{/each}
+				</ol>
 				<div class="note ok"><Ui name="shield-check" w="fill" /><div class="ntx"><strong>{t(lang, 'tool.privacy')}</strong><p>{t(lang, 'tool.private')}</p></div></div>
 			{:else if finished}
 				{#if only}
@@ -414,10 +420,37 @@
 		min-height: 0;
 		overflow-y: auto;
 		margin: -4px -8px;
-		padding: 4px 8px;
+		padding: 4px 8px 22px;
+		/* Options that run under the main button fade out instead of being cut. */
+		mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
 	}
 	.side:has(.opts) {
 		overflow: hidden;
+	}
+	.how {
+		display: grid;
+		gap: 14px;
+		margin: 0 0 4px;
+		padding: 0;
+		list-style: none;
+	}
+	.how li {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		color: var(--ink2);
+		font-weight: 500;
+	}
+	.how .num {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: var(--h-soft, var(--brand-tint));
+		color: var(--h-ink, var(--brand-ink));
+		font-weight: 700;
 	}
 	.cta {
 		flex: none;
@@ -489,6 +522,8 @@
 		}
 		.opts {
 			overflow: visible;
+			padding-bottom: 4px;
+			mask-image: none;
 		}
 		.side:has(.opts) {
 			overflow: visible;

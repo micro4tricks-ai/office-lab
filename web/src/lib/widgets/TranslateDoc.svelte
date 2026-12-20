@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import FileField from '../components/FileField.svelte';
 	import Icon from '../components/Icon.svelte';
 	import ProgressBar from '../components/ProgressBar.svelte';
 	import { errorVars, serverCapabilities } from '../config';
@@ -130,10 +131,10 @@
 	</p>
 
 	{#if mode === 'file'}
-		<label class="w-field">
-			<span>{t(lang, 'tr.pick')} ({accept.replaceAll('.', '').replaceAll(',', '، ')})</span>
-			<input type="file" {accept} onchange={pick} data-testid="tr-file" />
-		</label>
+		<div class="w-field">
+			<span>{t(lang, 'tr.pick')} <span dir="ltr">({accept.replaceAll('.', '').replaceAll(',', ', ')})</span></span>
+			<FileField {lang} aria-label={t(lang, 'tr.pick')} {accept} onchange={pick} data-testid="tr-file" />
+		</div>
 	{:else}
 		<label class="w-field"><span>{t(lang, 'tr.input')}</span><textarea rows="6" dir="auto" bind:value={input} data-testid="tr-input"></textarea></label>
 	{/if}

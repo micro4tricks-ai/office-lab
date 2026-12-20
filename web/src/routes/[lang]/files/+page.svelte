@@ -89,7 +89,7 @@
 			<section class="card frows">
 				{#each day.list as r (r.id)}
 					<div class="frow" data-testid="my-file">
-						<span class="fthumb"><span class="ftype"><Ui name={fileIcon(r)} w="fill" /></span>{#if toolUi(r.tool)}<Tile id={r.tool} size="xs" />{/if}</span>
+						{#if toolUi(r.tool)}<Tile id={r.tool} size="s" />{:else}<span class="ftype"><Ui name={fileIcon(r)} w="fill" /></span>{/if}
 						<div class="fi"><strong class="fname">{r.name}</strong><small>{[toolUi(r.tool) && short(r.tool, lang), formatSize(lang, r.size), time(r.at)].filter(Boolean).join(lang === 'ar' ? '، ' : ', ')}</small></div>
 						<div class="fa">
 							<button class="btn soft" type="button" onclick={() => openWith(r)} aria-label="{t(lang, 'files.open')} {r.name}">{t(lang, 'files.open')}</button>
@@ -142,9 +142,6 @@
 	.mini {
 		width: 46px;
 		flex: none;
-	}
-	.fthumb {
-		width: 42px;
 	}
 	@media (max-width: 599.98px) {
 		.frow {

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { arrange } from '../../src/lib/pack';
 import { overflow } from '../../src/lib/recent.svelte';
+import { freeName } from '../../src/lib/platform';
 import { tools } from '../../src/lib/registry/tools';
 import { actionOf, GROUPS, MOST_USED, TABS } from '../../src/lib/tools-ui';
 
@@ -38,4 +39,12 @@ test('My files: the oldest go when there are too many or too much', () => {
 	expect(overflow(list, 3, 1000)).toEqual([2, 1]);
 	expect(overflow(list, 10, 25)).toEqual([3, 2, 1]);
 	expect(overflow(list, 10, 1000)).toEqual([]);
+});
+
+test('saving on Android never replaces a file', async () => {
+	const there = new Set(['a.pdf', 'a (2).pdf', 'list']);
+	const taken = async (n: string) => there.has(n);
+	expect(await freeName('b.pdf', taken)).toBe('b.pdf');
+	expect(await freeName('a.pdf', taken)).toBe('a (3).pdf');
+	expect(await freeName('list', taken)).toBe('list (2)');
 });

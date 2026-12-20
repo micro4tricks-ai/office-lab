@@ -182,7 +182,7 @@ test('merging a 200-page PDF keeps the page responsive', async ({ page }, info) 
 	});
 	const t0 = Date.now();
 	await page.getByTestId('run').click();
-	await page.getByRole('button', { name: /mode/ }).click(); // the page still reacts while merging
+	await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); // the page still draws while merging
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 150_000 });
 	const longest = await page.evaluate(() => (window as unknown as { longest: number }).longest);
 	console.log(`200+3 pages merged in ${Date.now() - t0} ms; longest main-thread task ${Math.round(longest)} ms`);

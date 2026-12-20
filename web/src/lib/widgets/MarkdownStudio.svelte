@@ -249,7 +249,7 @@
 		padding: 0 var(--space-3);
 		border: 1.5px solid var(--line-strong);
 		border-radius: var(--r-md);
-		background: var(--card);
+		background-color: var(--card);
 	}
 	.x-field input[type='color'] {
 		height: var(--tap);

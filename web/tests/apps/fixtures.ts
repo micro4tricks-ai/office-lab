@@ -93,7 +93,7 @@ async function electronPage(use: (page: Page) => Promise<void>) {
 
 const adb = (...args: string[]) => execFileSync('adb', args, { maxBuffer: 1 << 28 });
 const ls = () =>
-	adb('shell', `ls -1 '${SAVED}' 2>/dev/null || true`).toString().split(/\r?\n/).filter(Boolean);
+	adb('shell', `ls -1 '${SAVED}' 2>/dev/null || true`).toString().split(/\r?\n/).filter((n) => n && !n.endsWith('.part'));
 
 /** Android has no "download" event: wait for the file to appear, whole, in Documents/Office Lab. */
 async function savedFile(timeout = 30_000): Promise<Download> {

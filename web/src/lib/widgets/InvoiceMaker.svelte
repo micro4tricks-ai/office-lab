@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SavedAssets from '../components/SavedAssets.svelte';
 	import { onDestroy, onMount } from 'svelte';
+	import FileField from '../components/FileField.svelte';
 	import Icon from '../components/Icon.svelte';
 	import { errorVars, serverCapabilities } from '../config';
 	import { downloadFile } from '../download';
@@ -28,7 +29,7 @@
 		date: today(),
 		due: '',
 		currency: 'EGP',
-		vatRate: 14,
+		vatRate: 0,
 		discount: 0,
 		lines: [{ desc: '', qty: 1, price: 0 }],
 		notes: '',
@@ -73,7 +74,7 @@
 	});
 
 	const sum = $derived(totals(inv));
-	const money = (n: number) => n.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+	const money = (n: number) => n.toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	const fileName = () => `${lang === 'ar' ? 'فاتورة' : 'invoice'}-${(inv.number || '1').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40)}.pdf`;
 
 	const addLine = () => inv.lines.push({ desc: '', qty: 1, price: 0 });
@@ -129,7 +130,6 @@
 		inv.notes = '';
 		inv.date = today();
 	}
-	const rates = [0, 5, 14, 15];
 </script>
 
 <div class="inv">
@@ -141,7 +141,7 @@
 				<label class="w-field"><span>{t(lang, 'inv.taxId')}</span><input type="text" dir="ltr" bind:value={inv.seller.taxId} /></label>
 				<label class="w-field"><span>{t(lang, 'inv.phone')}</span><input type="tel" dir="ltr" bind:value={inv.seller.phone} /></label>
 				<label class="w-field"><span>{t(lang, 'inv.address')}</span><input type="text" dir="auto" bind:value={inv.seller.address} /></label>
-				<label class="w-field"><span>{t(lang, 'inv.logo')}</span><input type="file" accept="image/png,image/jpeg,image/webp" onchange={pickLogo} /></label>
+				<div class="w-field"><span>{t(lang, 'inv.logo')}</span><FileField {lang} aria-label={t(lang, 'inv.logo')} accept="image/png,image/jpeg,image/webp" onchange={pickLogo} /></div>
 				<label class="w-field"><span>{t(lang, 'inv.color')}</span><input type="color" bind:value={inv.accent} /></label>
 			</div>
 			{#if inv.logo}<button class="btn small" type="button" onclick={() => (inv.logo = '')}>{t(lang, 'inv.noLogo')}</button>{/if}
@@ -170,11 +170,7 @@
 						{#each CURRENCIES as c (c.code)}<option value={c.code}>{c.label[lang]} ({c.code})</option>{/each}
 					</select>
 				</label>
-				<label class="w-field"><span>{t(lang, 'inv.vat')}</span>
-					<select bind:value={inv.vatRate}>
-						{#each rates as r}<option value={r}>{r}%</option>{/each}
-					</select>
-				</label>
+				<label class="w-field"><span>{t(lang, 'inv.vat')}</span><input type="number" min="0" max="100" step="any" inputmode="decimal" dir="ltr" bind:value={inv.vatRate} data-testid="inv-vat" /></label>
 				<label class="w-field"><span>{t(lang, 'inv.discount')}</span><input type="number" min="0" step="0.01" dir="ltr" bind:value={inv.discount} /></label>
 			</div>
 			<label class="check"><input type="checkbox" bind:checked={inv.zatcaQr} disabled={!inv.vatRate} /><span>{t(lang, 'inv.zatca')}</span></label>
@@ -189,7 +185,7 @@
 						<label class="w-field"><span>{t(lang, 'inv.qty')}</span><input type="number" min="0" step="any" dir="ltr" bind:value={line.qty} data-testid="inv-qty" /></label>
 						<label class="w-field"><span>{t(lang, 'inv.price')}</span><input type="number" min="0" step="0.01" dir="ltr" bind:value={line.price} data-testid="inv-price" /></label>
 						<span class="amount" dir="ltr">{money(sum.lines[i] ?? 0)}</span>
-						<button class="icon" type="button" onclick={() => removeLine(i)} disabled={inv.lines.length === 1} aria-label={t(lang, 'inv.removeLine', { n: i + 1 })}><Icon name="x" /></button>
+						<button class="iconbtn" type="button" onclick={() => removeLine(i)} disabled={inv.lines.length === 1} aria-label={t(lang, 'inv.removeLine', { n: i + 1 })}><Icon name="x" /></button>
 					</div>
 				{/each}
 			</div>
@@ -276,19 +272,8 @@
 		font-weight: 600;
 		text-align: end;
 	}
-	.icon {
-		min-width: var(--tap);
-		min-height: var(--tap);
-		display: inline-grid;
-		place-items: center;
-		background: none;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		color: var(--text);
-		cursor: pointer;
-	}
-	.icon:disabled {
-		opacity: 0.4;
+	.x-line .iconbtn:disabled {
+		opacity: 0.35;
 	}
 	.check {
 		display: flex;

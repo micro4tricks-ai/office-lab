@@ -58,9 +58,9 @@
 <div class="w-panel">
 	<label class="w-field">
 		<span>{t(lang, 'pw.length')}: <b dir="ltr">{length}</b></span>
-		<input type="range" min="8" max="64" bind:value={length} />
+		<input type="range" min="8" max="64" style="--fill:{((length - 8) / 56) * 100}%" bind:value={length} />
 	</label>
-	<div class="w-grid">
+	<div class="w-grid x-opts">
 		<label class="check"><input type="checkbox" bind:checked={use.lower} />{t(lang, 'pw.lower')} (a-z)</label>
 		<label class="check"><input type="checkbox" bind:checked={use.upper} />{t(lang, 'pw.upper')} (A-Z)</label>
 		<label class="check"><input type="checkbox" bind:checked={use.digits} />{t(lang, 'pw.digits')} (2-9)</label>
@@ -111,6 +111,9 @@
 		background: var(--bg);
 		border-radius: var(--radius-sm);
 		flex: 1 1 14rem;
+	}
+	.x-opts {
+		align-items: end;
 	}
 	.x-meter {
 		margin: 0;

@@ -90,13 +90,14 @@ select {
 }
 .w-field {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 6px;
 	align-content: start;
 	font-size: var(--fs-sm);
 	font-weight: 600;
 	color: var(--ink2);
 }
-.w-field input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']),
+.w-field input:not([type='checkbox']):not([type='color']):not([type='radio']):not([type='range']):not(.visually-hidden),
 .w-field select,
 .w-field textarea {
 	width: 100%;
@@ -104,8 +105,9 @@ select {
 	padding: 8px 14px;
 	border: 1.5px solid var(--line-strong);
 	border-radius: var(--r-md);
-	background: var(--card);
+	background-color: var(--card);
 	color: var(--ink);
+	font-family: var(--font);
 	font-size: var(--fs-lg);
 	font-weight: 400;
 }
@@ -113,14 +115,6 @@ select {
 	min-height: 8rem;
 	resize: vertical;
 	line-height: 1.8;
-}
-.w-field input[type='color'] {
-	width: 100%;
-	height: var(--touch);
-	padding: 4px;
-	border: 1.5px solid var(--line-strong);
-	border-radius: var(--r-md);
-	background: var(--card);
 }
 .w-field :is(input, select, textarea):focus-visible {
 	outline: 2.5px solid var(--accent);
@@ -133,11 +127,7 @@ select {
 	gap: 10px;
 	min-height: var(--touch);
 	font-weight: 500;
-}
-.w-check input {
-	width: 22px;
-	height: 22px;
-	accent-color: var(--accent);
+	cursor: pointer;
 }
 .w-out {
 	padding: 16px 18px;
@@ -155,28 +145,136 @@ select {
 	gap: 10px;
 	align-items: center;
 }
-input:is([type='checkbox'], [type='radio'], [type='range']) {
+/* --- Native controls, drawn the app's way (every screen: tools, widgets, chains) --- */
+input[type='radio'] {
 	accent-color: var(--accent);
 }
-input[type='checkbox'] {
-	width: 22px;
-	height: 22px;
+select:not(.visually-hidden) {
+	appearance: none;
+	-webkit-appearance: none;
+	padding-inline-end: 40px !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b7a87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-size: 16px 16px;
+	background-position: right 14px center;
+	cursor: pointer;
+}
+[dir='rtl'] select:not(.visually-hidden) {
+	background-position: left 14px center;
+}
+input[type='checkbox']:not(.visually-hidden) {
+	appearance: none;
+	-webkit-appearance: none;
 	flex: none;
+	display: inline-grid;
+	place-content: center;
+	width: 24px;
+	height: 24px;
+	margin: 0;
+	border-radius: 8px;
+	background: var(--card);
+	box-shadow: inset 0 0 0 1.5px var(--line-strong);
+	cursor: pointer;
 }
+input[type='checkbox']:not(.visually-hidden)::before {
+	content: '';
+	width: 14px;
+	height: 14px;
+	background: var(--on-accent);
+	clip-path: polygon(13% 50%, 2% 62%, 38% 96%, 99% 26%, 87% 15%, 37% 72%);
+	transform: scale(0);
+}
+input[type='checkbox']:not(.visually-hidden):checked {
+	background: var(--accent);
+	box-shadow: none;
+}
+input[type='checkbox']:not(.visually-hidden):checked::before {
+	transform: scale(1);
+}
+input[type='checkbox']:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+	input[type='checkbox']:not(.visually-hidden) {
+		transition: background var(--t-fast);
+	}
+	input[type='checkbox']:not(.visually-hidden)::before {
+		transition: transform var(--t-fast);
+	}
+}
+/* Slider: a thick track with a round handle; `--fill` (set by the page) colours the part already passed. */
 input[type='range'] {
+	appearance: none;
+	-webkit-appearance: none;
 	width: 100%;
-	min-height: 32px;
+	height: 32px;
+	margin: 0;
+	background: none;
+	cursor: pointer;
+	--track: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%));
 }
-input[type='file']::file-selector-button {
-	margin-inline-end: 10px;
-	padding: 6px 14px;
+[dir='rtl'] input[type='range'] {
+	--track: linear-gradient(to left, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%));
+}
+input[type='range']::-webkit-slider-runnable-track {
+	height: 8px;
+	border-radius: 4px;
+	background: var(--track);
+}
+input[type='range']::-moz-range-track {
+	height: 8px;
+	border-radius: 4px;
+	background: var(--track);
+}
+input[type='range']::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	width: 26px;
+	height: 26px;
+	margin-top: -9px;
+	border: 4px solid var(--card);
+	border-radius: 50%;
+	background: var(--accent);
+	box-shadow: 0 1px 5px rgba(11, 26, 42, 0.4);
+}
+input[type='range']::-moz-range-thumb {
+	width: 18px;
+	height: 18px;
+	border: 4px solid var(--card);
+	border-radius: 50%;
+	background: var(--accent);
+	box-shadow: 0 1px 5px rgba(11, 26, 42, 0.4);
+}
+/* Colour: a swatch you tap, not a slab. */
+input[type='color'] {
+	appearance: none;
+	-webkit-appearance: none;
+	flex: none;
+	width: 64px !important;
+	height: var(--touch) !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: var(--r-md);
+	background: var(--card);
+	box-shadow: inset 0 0 0 1.5px var(--line-strong);
+	cursor: pointer;
+}
+input[type='color']::-webkit-color-swatch-wrapper {
+	padding: 6px;
+}
+input[type='color']::-webkit-color-swatch {
 	border: 0;
-	border-radius: 999px;
-	background: var(--accent-soft);
-	color: var(--accent-strong);
-	font: inherit;
-	font-size: var(--fs-sm);
-	font-weight: 600;
+	border-radius: 8px;
+	box-shadow: inset 0 0 0 1px rgba(11, 26, 42, 0.15);
+}
+input[type='color']::-moz-color-swatch {
+	margin: 6px;
+	border: 0;
+	border-radius: 8px;
+}
+textarea {
+	font-family: var(--font);
+	color: inherit;
 }
 /* Buttons written for the earlier look (editors, widgets, dashboard). */
 .btn-primary {
@@ -213,4 +311,37 @@ input[type='file']::file-selector-button {
 }
 .prose a {
 	color: var(--brand-ink);
+}
+input[type='file']::file-selector-button {
+	margin-inline-end: 10px;
+	padding: 6px 14px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--accent-soft);
+	color: var(--accent-strong);
+	font: inherit;
+	font-size: var(--fs-sm);
+	font-weight: 600;
+}
+/* Fold-out sections: the arrow says it opens. */
+summary {
+	list-style: none;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
+summary::-webkit-details-marker {
+	display: none;
+}
+summary::after {
+	content: '';
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-inline-start: auto;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b7a87' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+details[open] > summary::after {
+	transform: rotate(180deg);
 }
