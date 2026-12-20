@@ -1,0 +1,17 @@
+// CI only: Maven Central refuses GitHub's shared addresses at busy times (HTTP 429), so its packages
+// come from Google's copy of it. Used with: gradlew -I ../mirror.init.gradle
+def central = 'https://repo.maven.apache.org/maven2'
+def copy = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def useCopy = { handler ->
+	handler.configureEach { repo ->
+		if (repo instanceof MavenArtifactRepository && repo.url.toString().startsWith(central)) repo.url = uri(copy)
+	}
+}
+settingsEvaluated { settings ->
+	useCopy(settings.pluginManagement.repositories)
+	useCopy(settings.dependencyResolutionManagement.repositories)
+}
+allprojects {
+	useCopy(buildscript.repositories)
+	useCopy(repositories)
+}
