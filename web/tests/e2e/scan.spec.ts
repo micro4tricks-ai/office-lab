@@ -119,6 +119,7 @@ test.describe('scanner', () => {
 		// Starting over leaves nothing behind.
 		await page.getByRole('button', { name: 'New scan' }).click();
 		await page.getByRole('alertdialog').getByRole('button', { name: 'Delete the scan' }).click();
+		await expect(page.getByRole('alertdialog')).toHaveCount(0);
 		await page.goto('en/');
 		await page.goto('en/scan/');
 		await expect(page.getByTestId('scan-input')).toBeAttached({ timeout: 20_000 });

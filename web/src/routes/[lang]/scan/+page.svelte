@@ -207,8 +207,9 @@
 	// ---- starting over
 	let clearing = $state(false);
 	async function clear() {
+		// The question stays until the pages are really gone: closing the app then cannot bring them back.
+		await scan.clear().catch(failed);
 		clearing = false;
-		await scan.clear();
 		Object.assign(choice, { name: '', password: '' });
 		pictures = {};
 		item = null;
