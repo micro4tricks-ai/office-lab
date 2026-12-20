@@ -198,7 +198,8 @@ export async function answer(req, path) {
 	} catch (e) {
 		// Never the file's name or content.
 		if (!(e instanceof ToolError)) console.error(`[office-lab] ${id}:`, e);
-		else if (process.env.OFFICE_LAB_DEBUG) console.error(`[office-lab] ${id}: ${e.code}: ${e.message}`);
-		return json({ code: e.code in STATUS ? e.code : 'unknown' }, STATUS[e.code] ?? 500);
+		// Tests may see what the program said.
+		const debug = process.env.OFFICE_LAB_DEBUG && { said: e.message };
+		return json({ code: e.code in STATUS ? e.code : 'unknown', ...debug }, STATUS[e.code] ?? 500);
 	}
 }

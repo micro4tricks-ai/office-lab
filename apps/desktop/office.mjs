@@ -1,7 +1,8 @@
 /** Office files to PDF with LibreOffice, in a profile of our own (the person's LibreOffice is not touched). */
 import { app } from 'electron';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ToolError } from './error.mjs';
@@ -77,12 +78,13 @@ const settings = () =>
 	).join('\n')}\n</oor:items>\n`;
 
 async function profile() {
-	const dir = join(app.getPath('userData'), 'office-profile');
+	// The folder carries a mark of the settings: other settings, a fresh profile.
+	const dir = join(app.getPath('userData'), `office-profile-${createHash('sha256').update(settings() + MACRO).digest('hex').slice(0, 10)}`);
 	const basic = join(dir, 'user', 'basic');
 	mkdirSync(join(basic, 'Standard'), { recursive: true });
 	// LibreOffice writes its own settings into the same file and keeps ours.
 	const own = join(dir, 'user', 'registrymodifications.xcu');
-	if (!existsSync(own) || !(await readFile(own, 'utf8')).includes('BlockUntrustedRefererLinks')) await writeFile(own, settings());
+	if (!existsSync(own)) await writeFile(own, settings());
 	const lib = 'xmlns:library="http://openoffice.org/2000/library"';
 	await writeFile(
 		join(basic, 'Standard', 'OfficeLab.xba'),

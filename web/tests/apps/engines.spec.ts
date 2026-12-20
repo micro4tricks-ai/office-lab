@@ -37,6 +37,7 @@ async function convert(page: Page, tool: string, file: string | { name: string; 
 	);
 	const bytes = Buffer.from(r.b64, 'base64');
 	console.log(`${tool} ${name} ${JSON.stringify(options)}: ${r.status} ${bytes.length} B ${((Date.now() - began) / 1000).toFixed(1)} s`);
+	if (r.status !== 200) console.log(`   ${bytes.toString().slice(0, 900)}`);
 	return { ...r, bytes, code: r.status === 200 ? '' : (JSON.parse(bytes.toString()).code as string) };
 }
 const pdf = async (bytes: Buffer) => PDFDocument.load(bytes, { updateMetadata: false });
