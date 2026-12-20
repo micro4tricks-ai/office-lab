@@ -9,6 +9,9 @@
 	import { rememberLang, setKeepFiles, settings, setTheme } from '#lib/settings.svelte.ts';
 	import { VERSION } from '#lib/version.ts';
 	import { dropPack, getPack, loadPacks, packs } from '#lib/packs.svelte.ts';
+	import { menuState, setMenu } from '#lib/platform/desktop.ts';
+	import { platform } from '#lib/platform/index.ts';
+	import { say } from '#lib/toast.svelte.ts';
 	import { facts, line } from '#lib/scan/facts.ts';
 	import CopyButton from '#lib/widgets/CopyButton.svelte';
 	import type { PageProps } from './$types';
@@ -17,9 +20,16 @@
 	const lang = $derived(data.lang);
 	/** How fast the scanner was here last time, to copy into a message. */
 	let scanner = $state('');
+	let menu = $state({ possible: false, on: false });
+	async function toggleMenu() {
+		const { ok } = await setMenu(!menu.on, lang);
+		if (!ok) say(t(lang, 'set.menuFail'));
+		menu = await menuState();
+	}
 	onMount(() => {
 		loadRecent();
 		loadPacks();
+		if (platform() === 'desktop') menuState().then((m) => (menu = m));
 		scanner = line(facts());
 	});
 
@@ -73,6 +83,13 @@
 			</section>
 		</div>
 		<div class="stack">
+			{#if menu.possible}
+				<section class="card setcard">
+					<button class="sw" class:on={menu.on} role="switch" aria-checked={menu.on} type="button" onclick={toggleMenu}>
+						<span class="stx"><strong>{t(lang, 'set.menu')}</strong><small>{t(lang, 'set.menuHint')}</small></span><span class="track"></span>
+					</button>
+				</section>
+			{/if}
 			{#if packs.list.length}
 				<section class="card setcard" aria-labelledby="s-packs">
 					<h2 class="h2" id="s-packs"><Ui name="package" />{t(lang, 'set.packs')}</h2>

@@ -7,7 +7,10 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done
 - [x] html-to-pdf, url-to-pdf, url-to-image run inside the app (`apps/desktop/local.mjs`): it answers the server version's own addresses, so the page did not change. A saved HTML page opens with the network shut.
 - [x] Engine packs (`docs/ENGINE-PACKS.md`): all 21 server tools now run in the desktop app; on Windows all 17 engine tools passed on real files.
 - The engines get no internet (a dead proxy), LibreOffice's own profile refuses outside pictures and links; a test feeds hostile documents. Once, in one of about ten runs of the engine tests on Windows, the app's window closed by itself in the middle (2026-12-20); not seen again, cause unknown: watch for it.
-- [ ] Next: native dialogs and folders, several windows, "Open with", batch folders, updates, signing research, photos from the phone by QR.
+- [x] Desktop behaviour (`desk.mjs`, `main.mjs`): one program with several windows (Ctrl+N), Ctrl+O, zoom, remembered size, save dialog in the last folder, taskbar progress, files from "Open with" and the command line, whole folders in and results straight into a folder (never replacing a file), right-click actions in Windows as a switch in Settings (this user's registry only, removed with the app).
+- [x] Pictures from the phone (`phone.mjs`): a QR code opens a page on the local network, with a random key, only while the window is open.
+- [x] Temporary folders carry the program's number: an app that starts no longer clears the folders of one that is running.
+- [ ] Next: updates, signing research, the tool table with real results, clean-machine checks.
 
 ## Apps, stage 2: scanner (merged 2026-12-20)
 - Code: `web/src/lib/scan/`. Page finder `detect.ts`, flattening and looks `enhance.ts`, one long-lived worker (OpenCV 5 WASM, Apache-2.0, copied to `static/opencv`), pages kept in IndexedDB `office-lab-scan` as they are taken, export engines in `adapters/pdf/scan-pdf.ts` (no page cap).

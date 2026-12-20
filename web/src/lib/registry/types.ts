@@ -44,7 +44,10 @@ export type ErrorCode =
 	| 'drm'
 	// Desktop app: the tool's helper program is not on the computer yet.
 	| 'engine'
-	| 'cancelled';
+	| 'cancelled'
+	// Saving into a chosen folder (desktop app).
+	| 'space'
+	| 'write';
 
 export class ConvertError extends Error {
 	constructor(

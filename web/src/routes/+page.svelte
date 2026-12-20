@@ -5,7 +5,7 @@
 	import { absolute, BASE, SITE_ORIGIN } from '#lib/seo.ts';
 
 	/** The apps start here: go on before the scripts load, so nobody sees this page. */
-	const GO = `<script>var l=null;try{l=localStorage.getItem('lang')}catch(e){}location.replace(l==='en'?'./en/':'./ar/')</` + 'script>';
+	const GO = `<script>var l=null;try{l=localStorage.getItem('lang')}catch(e){}var q=location.search;location.replace((l==='en'?'./en/':'./ar/')+(/[?&]open=/.test(q)?'share/'+q:''))</` + 'script>';
 
 	// Arabic by default; English only if the visitor chose it before.
 	onMount(() => {
@@ -13,7 +13,8 @@
 		try {
 			lang = localStorage.getItem('lang');
 		} catch {}
-		location.replace(resolve('/[lang]', { lang: lang === 'en' ? 'en' : 'ar' }) + '/');
+		const open = new URLSearchParams(location.search).has('open'); // files from the file manager (desktop)
+		location.replace(resolve('/[lang]', { lang: lang === 'en' ? 'en' : 'ar' }) + '/' + (open ? 'share/' + location.search : ''));
 	});
 </script>
 

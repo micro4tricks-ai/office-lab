@@ -12,6 +12,8 @@
 	import { keepResults, loadRecent, recent, recentFile, type Recent } from '../recent.svelte';
 	import { saveAll } from '../save';
 	import { reportRun } from '../stats';
+	import { platform } from '../platform';
+	import { chooseFolder, saveInto, showFolder, taskbar, type Folder } from '../platform/desktop';
 	import { takes } from '../suggest';
 	import { actionOf } from '../tools-ui';
 	import DonePanel from './DonePanel.svelte';
@@ -41,6 +43,16 @@
 	let editorError = $state<string | null>(null);
 	let pages = $state<number | null>(null);
 	let more = $state<HTMLInputElement>();
+
+	// ---- the desktop app: results straight into a folder, and the taskbar's progress
+	const desktop = platform() === 'desktop';
+	let folder = $state<Folder | null>(null);
+	/** Pictures of every file would slow a large batch down. */
+	const plainCards = $derived(items.length > 40);
+	$effect(() => {
+		if (desktop) taskbar(busy ? progress : null);
+	});
+	onDestroy(() => desktop && taskbar(null));
 
 	const comma = $derived(lang === 'ar' ? '، ' : ', ');
 	const pending = $derived(items.some((i) => i.status === 'waiting'));
@@ -114,6 +126,8 @@
 
 	/** Unexpected failures go to the console so a bug report can include them. */
 	function errorCode(e: unknown) {
+		const told = /^not saved: (space|write)/.exec(e instanceof Error ? e.message : '')?.[1];
+		if (told) return told as 'space' | 'write';
 		const code = e instanceof ConvertError ? e.code : 'unknown';
 		if (code === 'unknown') console.error(`[office-lab] ${tool.id}:`, e);
 		return code;
@@ -126,10 +140,17 @@
 		item.status = 'working';
 		const started = performance.now();
 		try {
-			item.outputs = await job((r) => (item.progress = r));
+			const made = await job((r) => (item.progress = r));
+			if (folder && !tool.combine) {
+				const names: string[] = [];
+				for (const o of made) names.push(await saveInto(folder, o.name, o.bytes));
+				item.savedAs = names.join(comma);
+			} else {
+				item.outputs = made;
+				keepResults(tool.id, made);
+			}
 			item.status = 'done';
 			counted(true, started);
-			keepResults(tool.id, item.outputs);
 		} catch (e) {
 			if (cancelled) return;
 			item.status = 'error';
@@ -206,7 +227,7 @@
 	}
 	/** Same files, other settings. */
 	function retry() {
-		for (const i of items) if (!validate(tool, i.file, maxMB)) Object.assign(i, { status: 'waiting', progress: 0, outputs: [], error: undefined });
+		for (const i of items) if (!validate(tool, i.file, maxMB)) Object.assign(i, { status: 'waiting', progress: 0, outputs: [], error: undefined, savedAs: undefined });
 	}
 </script>
 
@@ -250,6 +271,12 @@
 				</div>
 			</div>
 		{:else if finished}
+			{#if items.length > 1}
+				<div class="filebar" data-testid="batch-report">
+					<div class="grow"><strong>{t(lang, 'batch.report', { ok: items.filter((i) => i.status === 'done').length, bad: items.filter((i) => i.status === 'error').length })}</strong>{#if folder}<div class="fmeta">{t(lang, 'batch.saved')}</div>{/if}</div>
+					{#if folder}<button class="btn act-soft" type="button" onclick={() => showFolder(folder!)}><Ui name="folder-open" />{t(lang, 'batch.open')}</button>{/if}
+				</div>
+			{/if}
 			<div class="scrolls"><ResultList {lang} {items} {maxMB} vars={limitVars} /></div>
 		{:else if many}
 			<div class="filebar">
@@ -281,7 +308,7 @@
 						}}
 					>
 						<span class="ord">{i + 1}</span>
-						<span class="paper"><FilePreview file={item.file} width={160} /></span>
+						<span class="paper">{#if plainCards}<span class="ftype"><Ui name={fileIcon(item.file)} w="fill" /></span>{:else}<FilePreview file={item.file} width={160} />{/if}</span>
 						<div class="ftx">
 							<div class="fn fname">{item.file.name}</div>
 							<div class="fmeta">
@@ -373,6 +400,18 @@
 				{:else if !tool.editor && !tool.combine}
 					<p class="help">{t(lang, 'tool.noOptions')}</p>
 				{/if}
+				{#if desktop && items.length > 1 && !tool.combine}
+					<div class="field">
+						<span class="label">{t(lang, 'batch.into')}</span>
+						{#if folder}
+							<div class="into"><Ui name="folder-simple" w="fill" /><bdi class="fname grow" title={folder.path}>{folder.path}</bdi>
+								<button class="iconbtn sm" type="button" disabled={busy} onclick={() => (folder = null)} aria-label={t(lang, 'batch.clear')}><Ui name="x" /></button></div>
+						{:else}
+							<button class="btn act-soft wide" type="button" disabled={busy} onclick={async () => (folder = await chooseFolder())}><Ui name="folder-simple" />{t(lang, 'batch.choose')}</button>
+						{/if}
+						<small class="muted">{t(lang, 'batch.hint')}</small>
+					</div>
+				{/if}
 				{#if editorError}<p class="errtx" role="alert"><Ui name="warning-circle" w="fill" />{editorError}</p>{/if}
 				</div>
 				<div class="cta">
@@ -401,6 +440,22 @@
 </div>
 
 <style>
+	.into {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: var(--touch);
+		padding-inline: 12px 4px;
+		border-radius: var(--r-md);
+		background: var(--h-tint, var(--sunk));
+	}
+	.into .fname {
+		direction: ltr;
+		text-align: start;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.stagein > .big {
 		/* The whole page fits the pane, whatever its shape. */
 		position: absolute;

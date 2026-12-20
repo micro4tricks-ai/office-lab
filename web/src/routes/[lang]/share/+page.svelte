@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ToolCell from '#lib/components/ToolCell.svelte';
 	import { serverCapabilities } from '#lib/config.ts';
 	import { handOff } from '#lib/handoff.ts';
 	import { formatSize, t } from '#lib/i18n/index.ts';
+	import { platform } from '#lib/platform/index.ts';
+	import { readList } from '#lib/platform/desktop.ts';
 	import { clearInbox, readInbox } from '#lib/share.ts';
 	import { tools } from '#lib/registry/tools.ts';
 	import type { Tool } from '#lib/registry/types.ts';
@@ -18,7 +21,15 @@
 	let caps = $state(new Set<string>());
 
 	onMount(async () => {
-		[files, caps] = await Promise.all([readInbox(), serverCapabilities()]);
+		const asked = new URLSearchParams(location.search);
+		const token = platform() === 'desktop' ? asked.get('open') : null;
+		[files, caps] = await Promise.all([token ? readList(`/api/opened/${token}`).catch(() => []) : readInbox(), serverCapabilities()]);
+		// A right-click action names its tool: straight to it.
+		const tool = tools.find((x) => x.id === asked.get('tool'));
+		if (tool && files.length) {
+			handOff(files);
+			goto(resolve('/[lang]/[tool]', { lang, tool: tool.id }) + '/', { replaceState: true });
+		}
 	});
 
 	const fits = (tool: Tool, list: File[]) =>

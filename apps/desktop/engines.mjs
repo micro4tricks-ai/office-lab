@@ -4,26 +4,20 @@
  * fixed names in a folder of their own that is deleted afterwards.
  */
 import { app } from 'electron';
-import { existsSync, readdirSync } from 'node:fs';
-import { copyFile, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { existsSync } from 'node:fs';
+import { copyFile, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ToolError } from './error.mjs';
 import { ANY_OFFICE, office } from './office.mjs';
 import { locate } from './packs.mjs';
 import { run } from './run.mjs';
+import { jobFolder } from './temp.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = app.isPackaged ? join(process.resourcesPath, 'scripts') : resolve(here, '../../server/app/scripts');
-const PREFIX = 'office-lab-job-';
 const pick = (value, allowed) => (allowed.includes(value) ? value : allowed[0]);
 const between = (v, lo, hi, or) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : or);
-
-/** Folders a crash left behind: nobody's files stay in the temporary folder. */
-export async function sweep() {
-	for (const n of readdirSync(tmpdir())) if (n.startsWith(PREFIX)) await rm(join(tmpdir(), n), { recursive: true, force: true }).catch(() => {});
-}
 
 const made = async (path) => existsSync(path) && (await stat(path)).size > 0;
 async function need(id) {
@@ -267,7 +261,7 @@ export async function convert(id, file, options, stop) {
 	const ext = /\.([a-z0-9]{1,8})$/i.exec(file?.name ?? '')?.[1].toLowerCase() ?? '';
 	if (!file || !t.from.includes(ext)) throw new ToolError('wrong-type');
 	await need(t.pack);
-	const dir = await mkdtemp(join(tmpdir(), PREFIX));
+	const dir = await jobFolder();
 	try {
 		const job = { dir, src: join(dir, `in.${ext}`), out: (e) => join(dir, `out.${e}`), ext, options, seconds: t.seconds, title: file.name.replace(/\.[^.]+$/, ''), stop };
 		await writeFile(job.src, Buffer.from(await file.arrayBuffer()));

@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import DonePanel from '#lib/components/DonePanel.svelte';
 	import FilePreview from '#lib/components/FilePreview.svelte';
+	import PhoneSheet from '#lib/components/PhoneSheet.svelte';
 	import type { Item } from '#lib/components/ResultList.svelte';
 	import Ui from '#lib/components/Ui.svelte';
 	import { handOff, takeHandoff } from '#lib/handoff.ts';
@@ -48,11 +49,14 @@
 	let retake = $state('');
 	let said = $state('');
 	let android = $state(false);
+	let desktop = $state(false);
+	let phone = $state(false);
 	let importing = $state<{ n: number; total: number } | null>(null);
 	let picker = $state<HTMLInputElement>();
 
 	onMount(async () => {
 		android = platform() === 'android';
+		desktop = platform() === 'desktop';
 		rightFirst = lang === 'ar';
 		const given = takeHandoff();
 		await scan.load();
@@ -318,8 +322,9 @@
 			<div class="both">
 				<button class="btn big" type="button" onclick={() => (view = 'camera')} disabled={!scan.state.ready}><Ui name="camera" w="fill" />{t(lang, android ? 'scan.camera' : 'scan.webcam')}</button>
 				<button class="btn big line" type="button" onclick={() => picker?.click()} disabled={!scan.state.ready}><Ui name="images" />{t(lang, 'scan.gallery')}</button>
+				{#if desktop}<button class="btn big line" type="button" onclick={() => (phone = true)} disabled={!scan.state.ready}><Ui name="device-mobile-camera" />{t(lang, 'phone.button')}</button>{/if}
 			</div>
-			{#if !android}<p class="muted">{t(lang, 'scan.phoneHint')}</p>{/if}
+			{#if desktop}<p class="muted">{t(lang, 'scan.phoneHint')}</p>{/if}
 			{#if scan.state.ready}
 				<input
 					bind:this={picker}
@@ -384,6 +389,10 @@
 			</aside>
 		</div>
 	</div>
+{/if}
+
+{#if phone}
+	<PhoneSheet {lang} onclose={() => (phone = false)} onfiles={(files) => ((phone = false), take(files))} />
 {/if}
 
 {#if exporting}

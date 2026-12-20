@@ -25,12 +25,21 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
+  include: installer.nsh
   artifactName: office-lab-${version}-windows-setup.${ext}
 portable:
   artifactName: office-lab-${version}-windows-portable.${ext}
 linux:
   target: [AppImage, deb]
   category: Office
+  mimeTypes: # "Open with" in the file manager; nothing is made the default
+    - application/pdf
+    - image/jpeg
+    - image/png
+    - image/webp
+    - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+    - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    - application/vnd.openxmlformats-officedocument.presentationml.presentation
   artifactName: office-lab-${version}-linux-${arch}.${ext}
 deb:
   # electron-builder's own list, and from libopengl0 on what calibre (an engine pack) needs from the system.
