@@ -766,5 +766,8 @@
 	"scan.clearSaved": "Only the scanned pages are deleted. Save the file first if you have not yet.",
 	"scan.keepScan": "Keep the scan",
 	"scan.open": "Open the scan",
-	"scan.merge": "Merge with another PDF"
+	"scan.merge": "Merge with another PDF",
+	"w.web.noteApp": "The app opens the page from this computer as an ordinary visitor, so it needs the internet. Pages behind a login show what a signed-out visitor sees.",
+	"w.web.unreachable": "The page could not be opened. Check the address and your internet connection.",
+	"badge.online": "Needs the internet"
 }

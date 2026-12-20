@@ -1,9 +1,13 @@
 # Progress
-Current work: **the apps** (`office-lab-apps-roadmap.md`, the source of truth since 2026-12-20). Stage 0 approved; stage 1 (the chosen design) approved and merged; stage 2 (scanner) in progress on branch `apps-stage-2`.
+Current work: **the apps** (`office-lab-apps-roadmap.md`, the source of truth since 2026-12-20). Stage 0 approved; stage 1 (the chosen design) approved and merged; stage 2 (scanner) merged (PR #16), the owner's phone test still to be reported; stage 3 (desktop) in progress on branch `apps-stage-3`. Decided 2026-12-20: physical scanners postponed; photos from the phone by QR over Wi-Fi belong to stage 3.
 The website and server phases below are finished history; the owner stopped developing them on 2026-12-20.
 Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done, live), Stage 2 (done, live), then Stage 3 Part B (admin dashboard: done, awaiting the owner's OK).
 
-## Apps, stage 2: scanner (branch `apps-stage-2`, waiting for the owner's phone test)
+## Apps, stage 3: desktop (branch `apps-stage-3`)
+- [x] html-to-pdf, url-to-pdf, url-to-image run inside the app (`apps/desktop/local.mjs`): it answers the server version's own addresses, so the page did not change. A saved HTML page opens with the network shut.
+- [ ] Engine packs: table in `docs/ENGINE-PACKS.md`, waits for the owner's OK before building.
+
+## Apps, stage 2: scanner (merged 2026-12-20)
 - Code: `web/src/lib/scan/`. Page finder `detect.ts`, flattening and looks `enhance.ts`, one long-lived worker (OpenCV 5 WASM, Apache-2.0, copied to `static/opencv`), pages kept in IndexedDB `office-lab-scan` as they are taken, export engines in `adapters/pdf/scan-pdf.ts` (no page cap).
 - Finder on REAL phone frames (SmartDoc 2015, CC BY 4.0, half never used for tuning, 249 frames): page found well (overlap > 0.9) in 88.8%; it says "sure" in 89.2%, and is wrong in 0.5% of those. By desk: 100%, 98.3%, 100%, 97.6%, and 0% on the fifth (white desk buried under papers and cables), where it says "not sure". Repeat: `web/scripts/scan-bench.py`, then `SMARTDOC=<folder> npx vitest run scan-bench`.
 - Finder on DRAWN photos (tilted, shadow, low light, dark table, white on white; 4 each): 20 of 20, furthest corner under 0.3% off. These only guard against breakage.

@@ -83,7 +83,9 @@
 			<h1 class="h1">{text.title}</h1>
 			<p class="tdesc">{text.desc}</p>
 		</div>
-		{#if tool.runtime === 'browser'}
+		{#if IS_APP && tool.widget === 'web-capture'}
+			{#if usable}<span class="local"><Ui name="globe" w="fill" /><span>{t(lang, 'badge.online')}</span></span>{/if}
+		{:else if tool.runtime === 'browser' || IS_APP}
 			<span class="local" title={t(lang, 'tool.private')}><Ui name="shield-check" w="fill" /><span>{t(lang, 'tool.privacy')}</span></span>
 		{:else if usable}
 			<span class="local" title={t(lang, 'tool.serverDelete', { min: minutes(lang, deleteMin) })}><Ui name="hard-drives" w="fill" /><span>{t(lang, 'badge.serverAuto', { min: minutes(lang, deleteMin) })}</span></span>

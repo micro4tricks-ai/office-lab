@@ -6,6 +6,7 @@ import { app, BrowserWindow, net, protocol, session, shell } from 'electron';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { answer } from './local.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE = app.isPackaged ? join(here, 'site') : resolve(here, '../../web/build-app');
@@ -38,6 +39,7 @@ async function serve(req) {
 	} catch {
 		return new Response('Bad request', { status: 400 });
 	}
+	if (path.startsWith('api/')) return answer(req, path.slice('api/'.length));
 	const model = path.startsWith('models/');
 	const file = model ? inside(MODELS, path.slice('models/'.length)) : inside(SITE, path);
 	if (file) {

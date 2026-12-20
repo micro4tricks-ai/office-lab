@@ -15,7 +15,8 @@ const KNOWN: Record<string, ErrorCode> = {
 	timeout: 'timeout',
 	'too-many-files': 'too-many-files',
 	'daily-limit': 'daily-limit',
-	disabled: 'disabled'
+	disabled: 'disabled',
+	unreachable: 'offline'
 };
 const NOTES: NoteKey[] = ['kept-original', 'target-missed'];
 

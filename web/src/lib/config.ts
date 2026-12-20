@@ -1,3 +1,5 @@
+import { platform } from './platform';
+
 declare const __API_URL__: string;
 
 /**
@@ -6,6 +8,8 @@ declare const __API_URL__: string;
  */
 const RAW: string = __API_URL__;
 export const HAS_SERVER = RAW !== '';
+/** The desktop app answers the same addresses itself (apps/desktop/local.mjs); nothing leaves the computer. */
+const answered = () => HAS_SERVER || platform() === 'desktop';
 export const API_URL = RAW === 'self' ? '' : RAW.replace(/\/+$/, '');
 
 export const REPO_URL = 'https://github.com/micro4tricks-ai/office-lab';
@@ -35,7 +39,7 @@ export function errorVars(): Record<string, number> {
 /** What the server can do and its limits (from /api/capabilities); defaults when there is none. */
 export function serverInfo(): Promise<ServerInfo> {
 	const none = (): ServerInfo => ({ tools: new Set(), maxMB: 100, maxFiles: 40, dailyJobs: 0, deleteAfterMin: DELETE_AFTER_MIN });
-	if (!HAS_SERVER) return Promise.resolve(none());
+	if (!answered()) return Promise.resolve(none());
 	info ??= fetch(`${API_URL}/api/capabilities`)
 		.then((r) => (r.ok ? r.json() : {}))
 		.then((j: Partial<Omit<ServerInfo, 'tools'>> & { tools?: string[] }) => {
