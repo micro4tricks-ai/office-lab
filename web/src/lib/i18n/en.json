@@ -710,7 +710,7 @@
 	"scan.backToPages": "Back to the pages",
 	"scan.importing": "Preparing pictures: {n} of {total}",
 	"scan.check": "Check the pages before exporting",
-	"scan.checkHint": "Drag a page to move it, tap it to edit it.",
+	"scan.checkHint": "Tap a page to see and edit it, drag it to move it.",
 	"scan.front": "First side",
 	"scan.back": "Second side",
 	"scan.lookAt": "Check the edges",
@@ -769,5 +769,11 @@
 	"scan.merge": "Merge with another PDF",
 	"w.web.noteApp": "The app opens the page from this computer as an ordinary visitor, so it needs the internet. Pages behind a login show what a signed-out visitor sees.",
 	"w.web.unreachable": "The page could not be opened. Check the address and your internet connection.",
-	"badge.online": "Needs the internet"
+	"badge.online": "Needs the internet",
+	"scan.openTaken": "Open the page just taken",
+	"scan.before": "Previous page",
+	"scan.after": "Next page",
+	"scan.more": "Buttons for {page}",
+	"set.scanner": "Scanner speed on this device",
+	"set.scannerHint": "Numbers of your last scan; they stay here. Copy them into your message if the scanner is slow."
 }

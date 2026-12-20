@@ -9,10 +9,32 @@
 	import type { Scan } from './scan.svelte';
 
 	/** One page: its four corners on the photo (with a magnifier), turning, straightening and its look. */
-	let { lang, scan, id, n, onretake, ondone }: { lang: Lang; scan: Scan; id: string; n: number; onretake: () => void; ondone: () => void } = $props();
+	let {
+		lang,
+		scan,
+		id,
+		n,
+		total,
+		view = $bindable(),
+		ongo,
+		ondelete,
+		onretake,
+		ondone
+	}: {
+		lang: Lang;
+		scan: Scan;
+		id: string;
+		n: number;
+		total: number;
+		view: 'crop' | 'look';
+		/** One page on (1) or back (-1). */
+		ongo: (by: 1 | -1) => void;
+		ondelete: () => void;
+		onretake: () => void;
+		ondone: () => void;
+	} = $props();
 
 	const p = $derived(scan.state.pages.find((x) => x.id === id));
-	let view = $state<'crop' | 'look'>('crop');
 	let photoUrl = $state('');
 	let imageUrl = $state('');
 	let quad = $state<Quad>([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }]);
@@ -30,6 +52,17 @@
 		{ id: 'shadow', css: '--fc:#f6f3ea;--fl:#857f73' },
 		{ id: 'board', css: '--fc:#fff;--fl:#2463c9' }
 	];
+	const back = $derived(lang === 'ar' ? 'caret-right' : 'caret-left');
+	const on = $derived(lang === 'ar' ? 'caret-left' : 'caret-right');
+	let swipe = 0;
+	function swiped(x: number) {
+		const by = x - swipe;
+		if (Math.abs(by) < 60) return;
+		// Pages follow the reading direction: in Arabic the next one comes in from the left.
+		const next = lang === 'ar' ? by > 0 : by < 0;
+		if (next ? n < total : n > 1) ongo(next ? 1 : -1);
+	}
+	let asking = $state(false);
 	const CORNERS = ['tl', 'tr', 'br', 'bl'] as const;
 
 	const swap = (old: string, b?: Blob) => {
@@ -136,7 +169,11 @@
 			</div>
 			<div class="row">
 				<button class="cbtn" type="button" aria-label={t(lang, 'scan.turn')} disabled={busy} onclick={() => ((view = 'look'), turn())}><Ui name="arrow-clockwise" /></button>
-				<button class="cbtn" type="button" aria-label={t(lang, 'scan.whole')} disabled={busy} onclick={whole}><Ui name="arrows-out" /></button>
+				{#if view === 'crop'}
+					<button class="cbtn" type="button" aria-label={t(lang, 'scan.whole')} disabled={busy} onclick={whole}><Ui name="arrows-out" /></button>
+				{:else}
+					<button class="cbtn" type="button" aria-label={t(lang, 'org.delete', { page: t(lang, 'org.page', { n }) })} disabled={busy} onclick={() => (asking = true)}><Ui name="trash" /></button>
+				{/if}
 			</div>
 		</div>
 		<div class="view" bind:clientWidth={box.w} bind:clientHeight={box.h}>
@@ -163,7 +200,13 @@
 				{/if}
 				<div class="camhint low" class:hide={held !== null}><Ui name={p.sure ? 'hand-grabbing' : 'warning'} w="fill" /><span>{t(lang, p.sure ? 'scan.dragHint' : 'scan.unsure')}</span></div>
 			{:else if imageUrl}
-				<img class="made" src={imageUrl} alt={t(lang, 'org.page', { n })} data-testid="scan-made" />
+				<!-- svelte-ignore a11y_no_noninteractive_element_interactions -- a swipe is a shortcut for the two buttons -->
+				<img class="made" src={imageUrl} alt={t(lang, 'org.page', { n })} data-testid="scan-made" draggable="false" onpointerdown={(e) => (swipe = e.clientX)} onpointerup={(e) => swiped(e.clientX)} />
+			{/if}
+			{#if view === 'look' && total > 1}
+				<button class="turnpage before" type="button" disabled={n <= 1} aria-label={t(lang, 'scan.before')} onclick={() => ongo(-1)}><Ui name={back} w="bold" /></button>
+				<button class="turnpage after" type="button" disabled={n >= total} aria-label={t(lang, 'scan.after')} onclick={() => ongo(1)}><Ui name={on} w="bold" /></button>
+				<span class="which num">{n} / {total}</span>
 			{/if}
 			{#if busy}<div class="camhint" role="status"><span>{t(lang, 'scan.working')} {doing}</span></div>{/if}
 		</div>
@@ -184,6 +227,19 @@
 			<button class="btn" type="button" onclick={ondone}><Ui name="check" w="bold" />{t(lang, 'scan.done')}</button>
 		</div>
 	</section>
+	{#if asking}
+		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+		<div class="scrim" onclick={(e) => e.target === e.currentTarget && (asking = false)}>
+			<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="cdel">
+				<span class="grab"></span>
+				<h2 class="dtitle" id="cdel">{t(lang, 'scan.deleteAsk', { n })}</h2>
+				<div class="dacts">
+					<button class="btn ghost" type="button" onclick={() => (asking = false)}>{t(lang, 'scan.keep')}</button>
+					<button class="btn danger" type="button" onclick={() => ((asking = false), ondelete())}><Ui name="trash" />{t(lang, 'scan.delete')}</button>
+				</div>
+			</div>
+		</div>
+	{/if}
 {/if}
 
 <style>
@@ -250,6 +306,40 @@
 		width: calc(100% - 28px);
 		height: calc(100% - 28px);
 		object-fit: contain;
+	}
+	.turnpage {
+		position: absolute;
+		top: 50%;
+		translate: 0 -50%;
+		width: var(--touch);
+		height: var(--touch);
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		color: #fff;
+		background: rgba(10, 16, 20, 0.62);
+	}
+	.turnpage.before {
+		inset-inline-start: 8px;
+	}
+	.turnpage.after {
+		inset-inline-end: 8px;
+	}
+	.turnpage[disabled] {
+		visibility: hidden;
+	}
+	.which {
+		position: absolute;
+		inset-block-end: 10px;
+		inset-inline: 0;
+		margin-inline: auto;
+		width: max-content;
+		direction: ltr;
+		padding: 4px 12px;
+		border-radius: var(--r-pill);
+		color: #fff;
+		background: rgba(10, 16, 20, 0.72);
+		font-size: var(--fs-sm);
 	}
 	.tilt {
 		flex: 1 1 120px;

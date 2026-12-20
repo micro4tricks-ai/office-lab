@@ -21,27 +21,20 @@ export function jpegSize(b: Uint8Array): { width: number; height: number } | nul
 }
 
 /**
- * A photo's pixels, at most `max` on the long side. Phones take up to 108 megapixels: a JPEG is
+ * A photo unpacked, at most `max` on the long side. Phones take up to 108 megapixels: a JPEG is
  * made smaller while it is unpacked, so that its full size is never held in the page's memory.
  */
-export async function readPhoto(photo: Blob, name: string, max: number): Promise<ImageData> {
+export async function readPhoto(photo: Blob, name: string, max: number): Promise<ImageBitmap> {
 	const bytes = new Uint8Array(await photo.arrayBuffer());
 	const size = jpegSize(bytes);
-	let bmp: ImageBitmap;
 	if (size) {
 		const k = max / Math.max(size.width, size.height);
-		bmp = await createImageBitmap(
+		return createImageBitmap(
 			new Blob([bytes], { type: 'image/jpeg' }),
 			k < 1 ? { resizeWidth: Math.round(size.width * k), resizeHeight: Math.round(size.height * k), resizeQuality: 'medium' } : {}
 		);
-	} else {
-		const { image } = await decodeImage({ name, type: photo.type, bytes });
-		if (Math.max(image.width, image.height) <= max) return image;
-		bmp = await createImageBitmap(image);
 	}
-	const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-	const ctx = new OffscreenCanvas(Math.round(bmp.width * k), Math.round(bmp.height * k)).getContext('2d')!;
-	ctx.drawImage(bmp, 0, 0, ctx.canvas.width, ctx.canvas.height);
-	bmp.close();
-	return ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+	const { image } = await decodeImage({ name, type: photo.type, bytes });
+	const k = Math.min(1, max / Math.max(image.width, image.height));
+	return createImageBitmap(image, k < 1 ? { resizeWidth: Math.round(image.width * k), resizeHeight: Math.round(image.height * k), resizeQuality: 'medium' } : {});
 }

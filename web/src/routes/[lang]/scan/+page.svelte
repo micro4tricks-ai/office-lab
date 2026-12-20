@@ -38,6 +38,13 @@
 	let mode = $state<Mode>('document');
 	let rightFirst = $state(true);
 	let current = $state('');
+	/** What the page view opens on: the finished page, or its corners. */
+	let look = $state<'look' | 'crop'>('look');
+	function open(id: string) {
+		current = id;
+		look = scan.state.pages.find((p) => p.id === id)?.sure === false ? 'crop' : 'look';
+		view = 'edit';
+	}
 	let retake = $state('');
 	let said = $state('');
 	let android = $state(false);
@@ -56,6 +63,7 @@
 	onDestroy(() => {
 		runner.dispose();
 		scan.close();
+		showSheets([]);
 	});
 
 	const failed = (e: unknown) => {
@@ -68,7 +76,7 @@
 	}
 
 	/** One picture from the camera. */
-	async function shot(photo: Blob, hint?: Quad) {
+	async function shot(photo: Blob | ImageBitmap, hint?: Quad) {
 		const replace = retake || undefined;
 		try {
 			const r = await scan.add(photo, 'photo.jpg', mode, { hint, rightFirst, replace });
@@ -78,11 +86,20 @@
 			setTimeout(() => (said = ''), 2600);
 			if (replace) {
 				current = r.ids[0];
-				review();
+				look = 'look';
+				view = 'edit';
+				retake = '';
 			}
+			return r.ids[0];
 		} catch (e) {
 			failed(e);
 		}
+	}
+	async function removeCurrent() {
+		const i = pages.findIndex((p) => p.id === current);
+		await scan.remove(current);
+		if (!pages.length) view = android ? 'camera' : 'start';
+		else open(pages[Math.min(i, pages.length - 1)].id);
 	}
 	/** Pictures from the gallery, or brought over from the phone: one after the other. */
 	async function take(files: File[]) {
@@ -137,6 +154,11 @@
 	let error = $state('');
 	let item = $state<Item | null>(null);
 	let sheets: Blob[] = [];
+	let sheetUrls = $state<string[]>([]);
+	function showSheets(list: Blob[]) {
+		for (const u of sheetUrls) URL.revokeObjectURL(u);
+		sheetUrls = list.map((b) => URL.createObjectURL(b));
+	}
 
 	function openExport() {
 		choice.name ||= t(lang, 'scan.fileName', { date: today() });
@@ -165,6 +187,7 @@
 			item = { id: 1, file: new File([], outputs[0].name), status: 'done', progress: 1, outputs, inputSize: 0 };
 			choice.password = '';
 			exporting = false;
+			showSheets(sheets);
 			view = 'done';
 		} catch (e) {
 			if (progress !== null) {
@@ -246,18 +269,19 @@
 					thumb={pages.length ? scan.state.thumbs[pages[pages.length - 1].id] : undefined}
 					{said}
 					onshot={shot}
+					onopen={open}
 					onfiles={take}
 					onreview={review}
 				/>
 			{:else}
-				<Corners {lang} {scan} id={current} n={pages.findIndex((p) => p.id === current) + 1} onretake={() => ((retake = current), (view = 'camera'))} ondone={review} />
+				<Corners {lang} {scan} id={current} bind:view={look} n={pages.findIndex((p) => p.id === current) + 1} total={pages.length} ongo={(by) => open(pages[pages.findIndex((p) => p.id === current) + by].id)} ondelete={removeCurrent} onretake={() => ((retake = current), (view = 'camera'))} ondone={review} />
 			{/if}
 			<aside class="side card scanside">
 				<h2 class="h2">{t(lang, 'scan.taken')}</h2>
 				{#if pages.length}
 					<div class="minipages scrolls">
 						{#each pages as p, i (p.id)}
-							<button class="mp" class:on={view === 'edit' && current === p.id} type="button" onclick={() => ((current = p.id), (view = 'edit'))} aria-label={t(lang, 'org.page', { n: i + 1 })}>
+							<button class="mp" class:on={view === 'edit' && current === p.id} type="button" onclick={() => open(p.id)} aria-label={t(lang, 'org.page', { n: i + 1 })}>
 								{#if scan.state.thumbs[p.id]}<img src={scan.state.thumbs[p.id]} alt="" />{/if}<small class="num">{i + 1}</small>
 							</button>
 						{/each}
@@ -328,7 +352,7 @@
 			bind:current
 			bind:ocr={choice.ocr}
 			mb={sizes.medium}
-			onedit={(id) => ((current = id), (view = 'edit'))}
+			onopen={open}
 			onretake={(id) => ((retake = id), (view = 'camera'))}
 			onadd={() => (view = 'camera')}
 			onexport={openExport}
@@ -343,7 +367,11 @@
 			<div class="ttx"><h1 class="h1">{t(lang, 'nav.scan')}</h1></div>
 		</header>
 		<div class="work">
-			<section class="stage card"><DonePanel {lang} {item} tool={toolById('image-to-pdf')!} /></section>
+			<section class="stage card">
+				<!-- Phones have no side panel: the pages that went into the file, to look through. -->
+				<div class="sheets">{#each item.outputs[0].type === 'application/pdf' ? sheetUrls : [] as u, i (u)}<img src={u} alt={t(lang, 'org.page', { n: i + 1 })} />{/each}</div>
+				<DonePanel {lang} {item} tool={toolById('image-to-pdf')!} />
+			</section>
 			<aside class="side card">
 				<div class="preview small">
 					<FilePreview file={new File([item.outputs[0].bytes as Uint8Array<ArrayBuffer>], item.outputs[0].name, { type: item.outputs[0].type })} width={380} />
@@ -420,6 +448,26 @@
 	.preview.small {
 		width: min(240px, 100%);
 		margin-inline: auto;
+	}
+	.sheets {
+		display: none;
+	}
+	@media (max-width: 599.98px) {
+		.sheets {
+			display: flex;
+			gap: 10px;
+			overflow-x: auto;
+			padding: 14px 14px 4px;
+			scroll-snap-type: x proximity;
+		}
+		.sheets img {
+			height: 38vh;
+			flex: none;
+			scroll-snap-align: center;
+			border-radius: 4px;
+			background: #fff;
+			box-shadow: 0 0 0 1px var(--paper-line), 0 2px 8px rgba(11, 26, 42, 0.16);
+		}
 	}
 	.minipages {
 		padding: 4px;

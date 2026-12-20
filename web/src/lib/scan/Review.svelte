@@ -12,7 +12,7 @@
 		current = $bindable(),
 		ocr = $bindable(),
 		mb,
-		onedit,
+		onopen,
 		onretake,
 		onadd,
 		onexport,
@@ -25,7 +25,7 @@
 		ocr: boolean;
 		/** Expected size at medium quality. */
 		mb?: number;
-		onedit: (id: string) => void;
+		onopen: (id: string) => void;
 		onretake: (id: string) => void;
 		onadd: () => void;
 		onexport: () => void;
@@ -46,7 +46,7 @@
 	let from = { x: 0, y: 0 };
 	let dropped = false;
 	function down(e: PointerEvent, id: string) {
-		if (e.button || (e.target as Element).closest('.pga')) return;
+		if (e.button || (e.target as Element).closest('.pga, .dots')) return;
 		from = { x: e.clientX, y: e.clientY };
 		dropped = false;
 		const pick = () => (drag = { id, x: 0, y: 0 });
@@ -101,8 +101,9 @@
 		scan.keepOrder();
 		live = t(lang, 'org.moved', { page: name(i), pos: i + by + 1 });
 	}
+	/** A tap opens the page, large; the dots show its buttons here. */
 	function tap(id: string) {
-		if (!dropped) current = current === id ? '' : id;
+		if (!dropped) onopen(id);
 		dropped = false;
 	}
 	async function turn(id: string, turns: number) {
@@ -137,7 +138,7 @@
 					data-testid="scan-page"
 					onpointerdown={(e) => down(e, p.id)}
 				>
-					<button class="pagebtn" type="button" aria-expanded={current === p.id} aria-label={name(i)} onclick={() => tap(p.id)} ondblclick={() => onedit(p.id)}>
+					<button class="pagebtn" type="button" aria-label={name(i)} onclick={() => tap(p.id)}>
 						<span class="scanned">
 							{#if scan.state.thumbs[p.id]}<img src={scan.state.thumbs[p.id]} alt="" draggable="false" />{:else}<span class="wait"></span>{/if}
 						</span>
@@ -145,9 +146,10 @@
 						{#if p.card}<small class="muted">{t(lang, pages.find((x) => x.card === p.card)?.id === p.id ? 'scan.front' : 'scan.back')}</small>{/if}
 						{#if !p.sure}<small class="look"><Ui name="warning" w="fill" />{t(lang, 'scan.lookAt')}</small>{/if}
 					</button>
+					<button class="iconbtn sm dots" type="button" aria-expanded={current === p.id} aria-label={t(lang, 'scan.more', { page: name(i) })} onclick={() => (current = current === p.id ? '' : p.id)}><Ui name="dots-three-vertical" w="bold" /></button>
 					{#if current === p.id}
 						<div class="pga">
-							<button class="iconbtn sm" type="button" aria-label={t(lang, 'scan.edit')} title={t(lang, 'scan.edit')} onclick={() => onedit(p.id)}><Ui name="crop" /></button>
+							<button class="iconbtn sm" type="button" aria-label={t(lang, 'scan.edit')} title={t(lang, 'scan.edit')} onclick={() => onopen(p.id)}><Ui name="crop" /></button>
 							<button class="iconbtn sm" type="button" aria-label={t(lang, 'scan.retake')} title={t(lang, 'scan.retake')} onclick={() => onretake(p.id)}><Ui name="camera" /></button>
 							<button class="iconbtn sm" type="button" aria-label={t(lang, 'scan.turn')} title={t(lang, 'scan.turn')} disabled={busy} onclick={() => turn(p.id, p.turns)}><Ui name="arrow-clockwise" /></button>
 							<button class="iconbtn sm" type="button" aria-label={t(lang, 'org.delete', { page: name(i) })} title={t(lang, 'scan.delete')} onclick={() => (asking = p.id)}><Ui name="trash" /></button>
@@ -214,6 +216,13 @@
 		gap: 4px;
 		width: 100%;
 		cursor: inherit;
+	}
+	.dots {
+		position: absolute;
+		inset-block-start: 6px;
+		inset-inline-end: 6px;
+		background: var(--card);
+		box-shadow: var(--sh-card);
 	}
 	.scanned {
 		display: grid;

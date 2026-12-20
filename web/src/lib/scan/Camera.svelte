@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Ui from '../components/Ui.svelte';
 	import { pageCount, t } from '../i18n';
 	import type { Lang } from '../registry/types';
+	import { note } from './facts';
 	import type { Quad } from './geometry';
 	import { scaled } from './geometry';
 	import { MODES, type Scan } from './scan.svelte';
@@ -21,6 +22,7 @@
 		thumb,
 		said,
 		onshot,
+		onopen,
 		onfiles,
 		onreview
 	}: {
@@ -34,15 +36,17 @@
 		thumb?: string;
 		/** A word about the last page, shown until the next one is seen. */
 		said: string;
-		onshot: (photo: Blob, hint?: Quad) => void;
+		/** Resolves to the page that was made, so it can be shown here at once. */
+		onshot: (photo: Blob | ImageBitmap, hint?: Quad) => Promise<string | undefined>;
+		onopen: (id: string) => void;
 		onfiles: (files: File[]) => void;
 		onreview: () => void;
 	} = $props();
 
 	/** The live picture is searched at this width: enough to find a page, quick on a phone. */
-	const SEEN = 480;
-	/** The longest side asked of the camera (A4 at 300 dpi is 3508). */
-	const PHOTO_MAX = 4096;
+	const SEEN = 320;
+	/** The longest side asked of the camera; the scanner keeps no more than that. */
+	const PHOTO_MAX = 3264;
 
 	let video: HTMLVideoElement;
 	let gallery: HTMLInputElement;
@@ -56,8 +60,15 @@
 	let torch = $state<boolean | null>(null);
 	let cameras = $state<string[]>([]);
 	let current = '';
+	/** This phone cannot show the large picture smoothly: a smaller one, and a real photo at the moment of taking. */
+	let smaller = false;
 	let flash = $state(false);
 	let shooting = $state(false);
+	/** The frame that was taken stays on the screen until its page is ready; then the page itself shows for a moment. */
+	let frozen = $state(false);
+	let freeze = $state<HTMLCanvasElement>();
+	let shown = $state('');
+	let hideShown: ReturnType<typeof setTimeout> | undefined;
 	const still = steady();
 	const busy = $derived(shooting || scan.state.busy > 0);
 
@@ -65,9 +76,11 @@
 		stop();
 		problem = '';
 		try {
+			// A large live picture is worth more than a separate photo: what is seen is what is taken, at once.
+			const [w, h] = smaller ? [1920, 1440] : [3264, 2448];
 			stream = await navigator.mediaDevices.getUserMedia({
 				audio: false,
-				video: { ...(device ? { deviceId: { exact: device } } : { facingMode: { ideal: 'environment' } }), width: { ideal: 2560 }, height: { ideal: 1920 } }
+				video: { ...(device ? { deviceId: { exact: device } } : { facingMode: { ideal: 'environment' } }), width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30 } }
 			});
 		} catch (e) {
 			console.warn('[office-lab] camera:', e);
@@ -78,13 +91,33 @@
 		const track = stream.getVideoTracks()[0];
 		track.onended = () => (live = false);
 		current = track.getSettings().deviceId ?? '';
-		const can = (track.getCapabilities?.() ?? {}) as { torch?: boolean };
+		const can = (track.getCapabilities?.() ?? {}) as { torch?: boolean; focusMode?: string[] };
+		if (can.focusMode?.includes('continuous')) track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] }).catch(() => {});
 		torch = can.torch ? false : null;
 		cameras = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput').map((d) => d.deviceId);
 		video.srcObject = stream;
 		await video.play().catch(() => {});
 		live = true;
+		if ((await slow()) && !smaller) {
+			smaller = true;
+			if (live && !gone) await start(current);
+		}
 	}
+	/** Fewer than 14 pictures a second over the first second and a half. */
+	const slow = () =>
+		new Promise<boolean>((done) => {
+			if (!video.requestVideoFrameCallback) return done(false);
+			let n = 0;
+			const count = () => (n++, live && video?.requestVideoFrameCallback(count));
+			video.requestVideoFrameCallback(() => {
+				n = 0;
+				video.requestVideoFrameCallback(count);
+				setTimeout(() => {
+					if (live) note({ live: `${video.videoWidth}×${video.videoHeight}`, fps: n / 1.5 });
+					done(live && !document.hidden && n < 21);
+				}, 1500);
+			});
+		});
 	function stop() {
 		for (const tr of stream?.getTracks() ?? []) tr.stop();
 		stream = undefined;
@@ -115,7 +148,9 @@
 		};
 	});
 
+	const eye = new OffscreenCanvas(1, 1);
 	const rest = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+	let looks = 0;
 	async function look() {
 		while (!gone) {
 			if (!live || busy || video.readyState < 2 || !video.videoWidth) {
@@ -127,8 +162,14 @@
 			try {
 				const k = SEEN / Math.max(w, h);
 				const [fw, fh] = [Math.round(w * k), Math.round(h * k)];
-				const frame = await createImageBitmap(video, { resizeWidth: fw, resizeHeight: fh, resizeQuality: 'medium' });
+				// Drawn small by the graphics chip; asking the browser for a small copy reads the whole large frame first.
+				eye.width = fw;
+				eye.height = fh;
+				eye.getContext('2d')!.drawImage(video, 0, 0, fw, fh);
+				const frame = eye.transferToImageBitmap();
+				const asked = performance.now();
 				const seen = await scan.lab().find(frame);
+				if (++looks % 20 === 5) note({ seek: performance.now() - asked });
 				if (gone) return;
 				if (live && !busy) {
 					size = { w, h };
@@ -142,50 +183,90 @@
 				await rest(500);
 			}
 			// The phone should stay cool: never more than about eight looks a second.
-			await rest(Math.max(30, 125 - (performance.now() - began)));
+			await rest(Math.max(20, 90 - (performance.now() - began)));
 		}
 	}
 
-	/** The camera's own still photo where there is one (much sharper), else the picture on the screen. */
-	async function photo(): Promise<Blob | null> {
+	/**
+	 * The frame on the screen when it is large enough to read small print (2 400 pixels); otherwise the
+	 * camera's own photo, which takes a moment and may be framed differently.
+	 */
+	async function photo(): Promise<{ shot: Blob | ImageBitmap; same: boolean } | null> {
+		const { videoWidth: w, videoHeight: h } = video;
 		type Range = { min: number; max: number };
 		type Still = { takePhoto(o?: object): Promise<Blob>; getPhotoCapabilities(): Promise<{ imageWidth?: Range; imageHeight?: Range }> };
 		const Capture = (globalThis as unknown as { ImageCapture?: new (t: MediaStreamTrack) => Still }).ImageCapture;
-		if (Capture)
+		if (Capture && Math.max(w, h) < 2400)
 			try {
 				const cam = new Capture(stream!.getVideoTracks()[0]);
-				// Some phones would hand over 50 or 108 megapixels: more than a page needs, and more than they can hold.
-				const can = await Promise.race([cam.getPhotoCapabilities(), rest(1500)]);
-				const [w, h] = [can?.imageWidth?.max ?? 0, can?.imageHeight?.max ?? 0];
-				const k = PHOTO_MAX / Math.max(w, h, 1);
-				const size = w && h && k < 1 ? { imageWidth: Math.round(w * k), imageHeight: Math.round(h * k) } : undefined;
-				const shot = await Promise.race([cam.takePhoto(size), rest(6000)]);
-				if (shot && shot.size > 1000) return shot;
+				const can = await Promise.race([cam.getPhotoCapabilities(), rest(800)]);
+				const [cw, ch] = [can?.imageWidth?.max ?? 0, can?.imageHeight?.max ?? 0];
+				// Only where the photo is worth the wait; and never 50 or 108 megapixels.
+				if (Math.max(cw, ch) > 1.3 * Math.max(w, h)) {
+					const k = Math.min(1, PHOTO_MAX / Math.max(cw, ch));
+					const shot = await Promise.race([cam.takePhoto({ imageWidth: Math.round(cw * k), imageHeight: Math.round(ch * k) }), rest(4000)]);
+					if (shot && shot.size > 1000) return { shot, same: false };
+				}
 			} catch {
 				/* some cameras refuse: take the frame */
 			}
-		if (gone) return null; // the camera was closed while it was taking the picture
-		const c = new OffscreenCanvas(video.videoWidth, video.videoHeight);
-		c.getContext('2d')!.drawImage(video, 0, 0);
-		return c.convertToBlob({ type: 'image/jpeg', quality: 0.95 });
+		if (gone || !video) return null; // the camera was closed while it was taking the picture
+		return { shot: await createImageBitmap(video), same: true };
 	}
 	async function shoot() {
 		if (shooting || !live) return;
 		shooting = true;
+		clearTimeout(hideShown);
+		shown = '';
 		const hint = quad ? scaled($state.snapshot(quad) as Quad, 1 / video.videoWidth, 1 / video.videoHeight) : undefined;
 		still.took();
+		// What was seen stays on the screen from this moment.
+		const k = Math.min(1, 1000 / Math.max(video.videoWidth, video.videoHeight));
+		if (freeze) {
+			freeze.width = video.videoWidth * k;
+			freeze.height = video.videoHeight * k;
+			freeze.getContext('2d')!.drawImage(video, 0, 0, freeze.width, freeze.height);
+		}
+		frozen = true;
+		flash = true;
+		setTimeout(() => (flash = false), 120);
 		try {
-			const shot = await photo();
-			if (!shot || gone) return;
-			flash = true;
-			setTimeout(() => (flash = false), 160);
-			onshot(shot, hint);
+			const taken = await photo();
+			if (!taken || gone) return;
+			// Edges from the live picture fit only the same picture, not a photo framed differently.
+			const id = await onshot(taken.shot, taken.same ? hint : undefined);
+			if (id && !gone) {
+				shown = id;
+				hideShown = setTimeout(() => (shown = ''), 1600);
+			}
 		} finally {
 			shooting = false;
+			frozen = false;
 			held = 0;
 			quad = null;
 		}
 	}
+
+	/** The outline glides to where the page is now instead of jumping a few times a second. */
+	let outline = $state<Quad | null>(null);
+	$effect(() => {
+		const to = quad;
+		if (!to) return void (outline = null);
+		let frame = 0;
+		const glide = () => {
+			const from = untrack(() => outline);
+			if (!from) return void (outline = to);
+			const next = from.map((p, i) => ({ x: p.x + (to[i].x - p.x) * 0.35, y: p.y + (to[i].y - p.y) * 0.35 })) as Quad;
+			const far = Math.max(...next.map((p, i) => Math.abs(p.x - to[i].x) + Math.abs(p.y - to[i].y)));
+			outline = far < 1 ? to : next;
+			if (far >= 1) frame = requestAnimationFrame(glide);
+		};
+		// A page somewhere else entirely is another page: no gliding across.
+		const from = untrack(() => outline);
+		if (from && Math.max(...from.map((p, i) => Math.hypot(p.x - to[i].x, p.y - to[i].y))) > 0.2 * Math.max(size.w, size.h)) outline = to;
+		else glide();
+		return () => cancelAnimationFrame(frame);
+	});
 
 	const hint = $derived(
 		scan.state.busy ? t(lang, 'scan.working') : said ? said : !live ? t(lang, 'scan.opening') : quad ? t(lang, auto ? 'scan.hold' : 'scan.found') : t(lang, `scan.aim.${mode}`)
@@ -222,10 +303,15 @@
 			</div>
 		{:else}
 			<svg viewBox="0 0 {size.w} {size.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-				{#if quad}
-					<polygon points={quad.map((p) => `${p.x},${p.y}`).join(' ')} class:near={held > 0.3} data-testid="scan-edges" />
+				{#if outline}
+					<polygon points={outline.map((p) => `${p.x},${p.y}`).join(' ')} class:near={held > 0.3} data-testid="scan-edges" />
 				{/if}
 			</svg>
+			<canvas class="frozen" class:on={frozen} bind:this={freeze} aria-hidden="true"></canvas>
+			{#if frozen}<div class="work-on" aria-hidden="true"><i></i></div>{/if}
+			{#if shown && scan.state.thumbs[shown]}
+				<button class="got" type="button" onclick={() => onopen(shown)} aria-label={t(lang, 'scan.openTaken')} data-testid="scan-taken"><img src={scan.state.thumbs[shown]} alt="" /></button>
+			{/if}
 			<div class="camhint" role="status">{#if quad || said}<Ui name="check-circle" w="fill" />{/if}<span>{hint}</span></div>
 		{/if}
 	</div>
@@ -274,6 +360,62 @@
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
+	}
+	.frozen {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		background: #000;
+		visibility: hidden;
+	}
+	.frozen.on {
+		visibility: visible;
+	}
+	.work-on {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+	.work-on i {
+		position: absolute;
+		inset-inline: 0;
+		height: 3px;
+		background: var(--cam-accent);
+		box-shadow: 0 0 24px 10px color-mix(in srgb, var(--cam-accent) 45%, transparent);
+		animation: sweep 1.1s ease-in-out infinite alternate;
+	}
+	@keyframes sweep {
+		from {
+			top: 6%;
+		}
+		to {
+			top: 94%;
+		}
+	}
+	.got {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		padding: 56px 24px 20px;
+		background: rgba(8, 14, 18, 0.82);
+		animation: arrive 0.18s ease-out;
+	}
+	.got img {
+		min-height: 0;
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+		border-radius: 4px;
+		background: #fff;
+	}
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: scale(0.96);
+		}
 	}
 	polygon {
 		fill: color-mix(in srgb, var(--cam-accent) 22%, transparent);
