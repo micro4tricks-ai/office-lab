@@ -16,7 +16,7 @@ export const MAX_PAGES = 20;
 const DPI = 300;
 
 type Word = { text: string; x0: number; y0: number; x1: number; y1: number };
-type PageResult = { text: string; words: Word[]; width: number; height: number };
+export type PageResult = { text: string; words: Word[]; width: number; height: number };
 
 /** Where scripts/copy-assets.mjs put Tesseract (same trick as pdf.js: works under /office-lab/). */
 function assets() {
@@ -25,7 +25,7 @@ function assets() {
 	return (i >= 0 ? href.slice(0, i) : self.location.origin) + '/tesseract/';
 }
 
-async function makeWorker(langs: string, progress: (r: number) => void) {
+export async function makeWorker(langs: string, progress: (r: number) => void) {
 	const { createWorker } = await import('tesseract.js');
 	const root = assets();
 	return createWorker(langs, 1, {
@@ -43,7 +43,7 @@ async function makeWorker(langs: string, progress: (r: number) => void) {
 type TWorker = Awaited<ReturnType<typeof makeWorker>>;
 
 /** Evens the light and straightens the page first (see prepare.ts); word boxes come back in the original's pixels. */
-async function recognise(worker: TWorker, image: ImageData): Promise<PageResult> {
+export async function recognise(worker: TWorker, image: ImageData): Promise<PageResult> {
 	const prep = prepareForOcr(image.data, image.width, image.height);
 	const png = await encodePng(new ImageData(grayToRgba(prep.gray), prep.width, prep.height), false);
 	const { data } = await worker.recognize(new Blob([png as Uint8Array<ArrayBuffer>], { type: 'image/png' }), {}, { text: true, blocks: true });
@@ -61,9 +61,19 @@ const isArabic = (s: string) => /[؀-ۿ]/.test(s);
  * Invisible text over each recognised word, so the PDF can be searched and copied.
  * (x, y) of a word are pixels of the page as rendered, origin top-left.
  */
-async function textLayer(page: PDFPage, r: PageResult, fonts: { ar: PDFFont; en: PDFFont }) {
+export async function textLayer(
+	page: PDFPage,
+	r: PageResult,
+	fonts: { ar: PDFFont; en: PDFFont },
+	/** Where the recognised picture sits on the page (points, from the bottom left); default: all of it. */
+	box?: { x: number; y: number; width: number; height: number }
+) {
 	const { degrees } = await pdfLib();
-	const { w: W, h: H } = visualSize(page);
+	const all = visualSize(page);
+	const W = box?.width ?? all.w;
+	const H = box?.height ?? all.h;
+	const left = box?.x ?? 0;
+	const bottom = box?.y ?? 0;
 	const sx = W / r.width;
 	const sy = H / r.height;
 	for (const word of r.words) {
@@ -73,7 +83,7 @@ async function textLayer(page: PDFPage, r: PageResult, fonts: { ar: PDFFont; en:
 		let size = Math.max(2, h * 0.85);
 		const natural = font.widthOfTextAtSize(word.text, size);
 		if (natural > 0) size = Math.max(2, Math.min(size * 1.6, size * (w / natural)));
-		const { x, y, rot } = toUser(page, word.x0 * sx, H - word.y1 * sy + h * 0.15);
+		const { x, y, rot } = toUser(page, left + word.x0 * sx, bottom + H - word.y1 * sy + h * 0.15);
 		page.drawText(word.text, { x, y, size, font, opacity: 0, rotate: degrees(rot) });
 	}
 }

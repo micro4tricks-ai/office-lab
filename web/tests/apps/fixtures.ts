@@ -92,6 +92,11 @@ async function electronPage(use: (page: Page) => Promise<void>) {
 }
 
 const adb = (...args: string[]) => execFileSync('adb', args, { maxBuffer: 1 << 28 });
+/** Android keeps a list of files beside the files: `rm` alone leaves the names in it taken. */
+const emptySaved = () => {
+	adb('shell', `content delete --uri content://media/external/file --where "_data LIKE '/storage/emulated/0/Documents/Office Lab/%'"`);
+	adb('shell', `rm -rf '${SAVED}'`);
+};
 const ls = () =>
 	adb('shell', `ls -1 '${SAVED}' 2>/dev/null || true`).toString().split(/\r?\n/).filter((n) => n && !n.endsWith('.part'));
 
@@ -106,14 +111,14 @@ async function savedFile(timeout = 30_000): Promise<Download> {
 			if (size !== '0' && `${name}:${size}` === before) {
 				const local = join(temp('saved'), 'file');
 				adb('pull', `${SAVED}/${name}`, local);
-				adb('shell', `rm -f '${SAVED}/${name}'`);
+				emptySaved();
 				return { suggestedFilename: () => name, path: async () => local } as Download;
 			}
 			before = `${name}:${size}`;
 		}
 		await new Promise((r) => setTimeout(r, 300));
 	}
-	throw new Error('no file was saved in Documents/Office Lab');
+	throw new Error(`no file was saved in Documents/Office Lab:\n${adb('shell', `ls -la '${SAVED}' 2>&1; logcat -d -t 400 | grep -iE 'capacitor|MediaProvider|Filesystem' | tail -25`)}`);
 }
 
 const TYPES: Record<string, string> = {
@@ -139,7 +144,7 @@ function sendContents(page: Page) {
 }
 
 async function androidPage(device: AndroidDevice, use: (page: Page) => Promise<void>) {
-	adb('shell', `rm -rf '${SAVED}'`);
+	emptySaved();
 	await device.shell(`am force-stop ${ANDROID_ID}`);
 	await device.shell(`pm clear ${ANDROID_ID}`);
 	await device.shell(`am start -n ${ANDROID_ID}/.MainActivity`);

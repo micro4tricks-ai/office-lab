@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { arrange, columns } from '../../src/lib/pack';
 import { overflow } from '../../src/lib/recent.svelte';
-import { freeName } from '../../src/lib/platform';
+import { nameFreely } from '../../src/lib/platform';
 import { tools } from '../../src/lib/registry/tools';
 import { actionOf, GROUPS, MOST_USED, TABS } from '../../src/lib/tools-ui';
 
@@ -44,9 +44,16 @@ test('My files: the oldest go when there are too many or too much', () => {
 test('saving on Android never replaces a file', async () => {
 	const there = new Set(['a.pdf', 'a (2).pdf', 'list']);
 	const taken = async (n: string) => there.has(n);
-	expect(await freeName('b.pdf', taken)).toBe('b.pdf');
-	expect(await freeName('a.pdf', taken)).toBe('a (3).pdf');
-	expect(await freeName('list', taken)).toBe('list (2)');
+	const ok = async () => {};
+	expect(await nameFreely('b.pdf', taken, ok)).toBe('b.pdf');
+	expect(await nameFreely('a.pdf', taken, ok)).toBe('a (3).pdf');
+	expect(await nameFreely('list', taken, ok)).toBe('list (2)');
+	// Android: a name that looks free but belongs to another app's file is refused.
+	const refuse = async (n: string) => {
+		if (n !== 'b (3).pdf') throw new Error('EPERM');
+	};
+	expect(await nameFreely('b.pdf', taken, refuse)).toBe('b (3).pdf');
+	await expect(nameFreely('b.pdf', taken, async () => Promise.reject(new Error('full')))).rejects.toThrow('full');
 });
 
 test('columns: a scrollbar does not push one tool onto its own row', () => {

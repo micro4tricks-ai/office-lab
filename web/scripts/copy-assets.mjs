@@ -41,3 +41,9 @@ const ort = join(root, 'static', 'ort');
 mkdirSync(ort, { recursive: true });
 for (const f of ['ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'])
 	cpSync(join(root, 'node_modules', 'onnxruntime-web', 'dist', f), join(ort, f));
+
+// OpenCV (WebAssembly) for the scanner: loaded by its worker when the Scanner page opens.
+const opencv = join(root, 'static', 'opencv');
+mkdirSync(opencv, { recursive: true });
+cpSync(join(root, 'node_modules', '@techstark', 'opencv-js', 'dist', 'opencv.js'), join(opencv, 'opencv.js'));
+console.log('copy-assets: OpenCV → static/opencv');

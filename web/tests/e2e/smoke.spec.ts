@@ -33,10 +33,13 @@ test('search finds tools by name first, then close ones', async ({ page }) => {
 });
 
 test('search: "/" focuses it, Arabic spellings and the other language match', async ({ page }) => {
+	const phone = process.env.APP_SHELL === 'android'; // no keyboard shortcuts there
 	await page.goto('ar/', { waitUntil: 'networkidle' }); // the key works once the page's scripts run
-	await page.keyboard.press('/');
-	await expect(page.getByRole('searchbox')).toBeFocused();
-	await page.keyboard.type('اضافه صوره'); // «إضافة … صورة» written without hamza and with ه
+	if (!phone) {
+		await page.keyboard.press('/');
+		await expect(page.getByRole('searchbox')).toBeFocused();
+	}
+	await page.getByRole('searchbox').fill('اضافه صوره'); // «إضافة … صورة» written without hamza and with ه
 	await expect(page.getByRole('link', { name: 'إضافة نص أو صورة إلى PDF' })).toBeVisible();
 	await page.getByRole('searchbox').fill('merge');
 	await expect(page.getByRole('link', { name: 'دمج ملفات PDF' })).toBeVisible();

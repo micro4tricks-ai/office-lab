@@ -3,6 +3,13 @@ Current work: **the apps** (`office-lab-apps-roadmap.md`, the source of truth si
 The website and server phases below are finished history; the owner stopped developing them on 2026-12-20.
 Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done, live), Stage 2 (done, live), then Stage 3 Part B (admin dashboard: done, awaiting the owner's OK).
 
+## Apps, stage 2: scanner (branch `apps-stage-2`, waiting for the owner's phone test)
+- Code: `web/src/lib/scan/`. Page finder `detect.ts`, flattening and looks `enhance.ts`, one long-lived worker (OpenCV 5 WASM, Apache-2.0, copied to `static/opencv`), pages kept in IndexedDB `office-lab-scan` as they are taken, export engines in `adapters/pdf/scan-pdf.ts` (no page cap).
+- Finder on REAL phone frames (SmartDoc 2015, CC BY 4.0, half never used for tuning, 249 frames): page found well (overlap > 0.9) in 88.8%; it says "sure" in 89.2%, and is wrong in 0.5% of those. By desk: 100%, 98.3%, 100%, 97.6%, and 0% on the fifth (white desk buried under papers and cables), where it says "not sure". Repeat: `web/scripts/scan-bench.py`, then `SMARTDOC=<folder> npx vitest run scan-bench`.
+- Finder on DRAWN photos (tilted, shadow, low light, dark table, white on white; 4 each): 20 of 20, furthest corner under 0.3% off. These only guard against breakage.
+- 30 photos of 12 megapixels in one scan pass on Windows, Linux and the Android emulator (92 s there, 31 s on Linux). The emulator is not a mid-range phone: that check is the owner's.
+- Physical scanners (WIA, SANE): not started; effort estimate first, as the roadmap asks.
+
 ## Done
 - [x] Roadmap Stage 3 Part B (2026-12-18) — admin dashboard at /admin: one admin (Argon2id hash in ADMIN_PASSWORD_HASH, `python -m app.admin hash`), Caddy forward_auth on /admin, tools manager (edits site-config, homepage reads it live), banner/CTA/limits/auto-delete minutes, anonymous statistics, server health + clean now, error log; bilingual/RTL/phone. 119 server pytest, admin e2e 8/8 against the Docker stack (desktop + Pixel 7). Guide: deploy/DEPLOY.md
 - [x] Roadmap Stage 2 (2026-12-18) — give a file first: homepage drop zone (drop/choose/Ctrl+V, several files), suggestions from the config's `accepts` lists ranked per file kind (lib/suggest.ts), hand-off to the tool in memory, "Take photo" on touch screens (capture=environment), batch already in place (guarded by batch.test.ts), saved logo/stamp/signature in IndexedDB (lib/assets.svelte.ts, SavedAssets panel in sign/edit PDF, image options, invoice)
