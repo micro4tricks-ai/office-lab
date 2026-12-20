@@ -61,8 +61,9 @@ const text = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g,
 const SHUT = [
 	['Common/Security/Scripting', 'BlockUntrustedRefererLinks', 'true'],
 	['Common/Security/Scripting', 'MacroSecurityLevel', '3'],
-	['Writer/Content/Update', 'Link', '2'],
-	['Calc/Content/Update', 'Link', '2'],
+	// "Never update links" is 0 in Writer and 1 in Calc (2 is "always" and "ask").
+	['Writer/Content/Update', 'Link', '0'],
+	['Calc/Content/Update', 'Link', '1'],
 	['Inet/Settings', 'ooInetProxyType', '2'],
 	['Inet/Settings', 'ooInetHTTPProxyName', '127.0.0.1'],
 	['Inet/Settings', 'ooInetHTTPProxyPort', '1'],

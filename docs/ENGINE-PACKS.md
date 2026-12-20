@@ -15,6 +15,7 @@ Built on 2026-12-20 after the owner's OK. Versions, addresses, sizes and checksu
 
 - Asked for, never automatic: size first, SHA-256 checked before unpacking, a broken-off download goes on, a delete button. No administrator is needed (Windows' "administrative install" only unpacks files).
 - A LibreOffice (7+), calibre (6+), pandoc (3+), FFmpeg (with x264, VP9, Opus, MP3), Ghostscript with qpdf that is already there is used instead. Snap programs are not: they cannot read our files. The Python pack is always ours, its versions matter.
+- Linux: calibre needs the system library libopengl0; the .deb brings it, AppImage users install it themselves (`sudo apt install libopengl0`).
 - FFmpeg's daily builds disappear, but their month-end builds are kept for two years: renew the version before 2028.
 - PDF/A files from both engines pass veraPDF 2b (and Ghostscript's 1b).
 - Test: `ENGINES=1 OFFICE_LAB_ONLY_PACKS=1 OFFICE_LAB_ENGINES=<folder> npx playwright test -c playwright.apps.config.ts engines`; on Linux by a commit that says [engines].
