@@ -235,6 +235,11 @@
 		"license": "MIT"
 	},
 	{
+		"name": "@techstark/opencv-js",
+		"version": "5.0.0-release.1",
+		"license": "Apache-2.0"
+	},
+	{
 		"name": "@tesseract.js-data/ara",
 		"version": "1.0.0",
 		"license": "MIT"

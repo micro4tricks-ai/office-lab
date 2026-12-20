@@ -117,3 +117,17 @@ test('background of any object: works, or says why not, instead of hanging', asy
 	// Depends on the graphics card, so the outcome is recorded, not required (docs/APPS-STAGE-0.md).
 	console.log('ANY-OBJECT', await end.getAttribute('data-status'), `${Math.round((Date.now() - start) / 1000)} s`);
 });
+
+test('saving beside a file of the same name that is not ours', async ({ page }) => {
+	test.skip(process.env.APP_SHELL !== 'android', 'the other systems ask where to save');
+	const { execFileSync } = await import('node:child_process');
+	const sh = (cmd: string) => execFileSync('adb', ['shell', cmd]).toString();
+	const dir = '/sdcard/Documents/Office Lab';
+	sh(`mkdir -p '${dir}' && echo theirs > '${dir}/alpha.jpg'`);
+	await page.goto('en/convert-to-jpg/');
+	await page.getByTestId('file-input').setInputFiles([fx('images/alpha.png')]);
+	await page.getByTestId('run').click();
+	await page.getByRole('button', { name: /^Save (?!all)/ }).first().click();
+	await expect.poll(() => sh(`ls -1 '${dir}'`).split(/\r?\n/).filter(Boolean).sort(), { timeout: 20_000 }).toEqual(['alpha (2).jpg', 'alpha.jpg']);
+	expect(sh(`cat '${dir}/alpha.jpg'`).trim()).toBe('theirs');
+});

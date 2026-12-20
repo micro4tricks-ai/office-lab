@@ -37,13 +37,24 @@ const base64 = (blob: Blob) =>
 /** A multiple of 3 bytes, so each piece is whole base64; small enough for the bridge to copy. */
 const PIECE = 3 * 256 * 1024;
 
-/** "name.pdf", or "name (2).pdf" when there already is one: saving never replaces a file. */
-export async function freeName(name: string, taken: (name: string) => Promise<boolean>): Promise<string> {
+/**
+ * Gives the file "name.pdf", or "name (2).pdf" when there already is one: saving never replaces a
+ * file. `give` may fail too: Android hides files that another app (or this one before it was
+ * installed again) put there, and only refuses their names.
+ */
+export async function nameFreely(name: string, taken: (name: string) => Promise<boolean>, give: (name: string) => Promise<unknown>): Promise<string> {
 	const dot = name.lastIndexOf('.');
 	const [stem, end] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
-	let free = name;
-	for (let n = 2; await taken(free); n++) free = `${stem} (${n})${end}`;
-	return free;
+	for (let n = 1, refused = 0; ; n++) {
+		const free = n === 1 ? name : `${stem} (${n})${end}`;
+		if (await taken(free)) continue;
+		try {
+			await give(free);
+			return free;
+		} catch (e) {
+			if (++refused === 20) throw e;
+		}
+	}
 }
 
 /**
@@ -54,11 +65,19 @@ async function saveOnAndroid(blob: Blob, name: string) {
 	const fs = <T = unknown>(method: string, options: object) => capacitor()!.nativePromise<T>('Filesystem', method, options);
 	const at = (file: string) => ({ path: `Office Lab/${file}`, directory: 'DOCUMENTS' });
 	const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') || 'file';
-	const final = await freeName(safe, (n) => fs('stat', at(n)).then(() => true, () => false));
-	const part = at(`${final}.part`);
+	const part = at(`${Date.now()}.part`);
 	await fs('writeFile', { ...part, data: await base64(blob.slice(0, PIECE)), recursive: true });
 	for (let i = PIECE; i < blob.size; i += PIECE) await fs('appendFile', { ...part, data: await base64(blob.slice(i, i + PIECE)) });
-	await fs('rename', { from: part.path, to: at(final).path, directory: 'DOCUMENTS', toDirectory: 'DOCUMENTS' });
+	try {
+		await nameFreely(
+			safe,
+			(n) => fs('stat', at(n)).then(() => true, () => false),
+			(n) => fs('rename', { from: part.path, to: at(n).path, directory: 'DOCUMENTS', toDirectory: 'DOCUMENTS' })
+		);
+	} catch (e) {
+		await fs('deleteFile', part).catch(() => {});
+		throw e;
+	}
 }
 
 export async function saveFile(blob: Blob, name: string): Promise<void> {

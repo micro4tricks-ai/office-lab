@@ -27,7 +27,7 @@
 	});
 </script>
 
-<Shell {lang} focus={page.route.id === '/[lang]/[tool]'}>
+<Shell {lang} focus={page.route.id === '/[lang]/[tool]' || page.route.id === '/[lang]/scan'}>
 	{#if bannerText}
 		<div class="note" role="region" aria-label={t(lang, 'site.banner')}>
 			<p>
