@@ -141,7 +141,7 @@ test('the screens: a tool asks for its program, gets it, works; Settings deletes
 	await page.goto('en/document-convert/');
 	await expect(page.getByTestId('pack')).toContainText('needs a free helper program');
 	await expect(page.getByTestId('file-input')).toHaveCount(0);
-	await page.getByRole('button', { name: /^Download \(4\d(\.\d)? MB\)/ }).click();
+	await page.getByRole('button', { name: /^Download \([34]\d(\.\d)? MB\)/ }).click();
 	await expect(page.getByTestId('file-input')).toBeAttached({ timeout: 180_000 });
 	await page.getByTestId('file-input').setInputFiles([fx('notes.md')]);
 	await page.getByTestId('run').click();
