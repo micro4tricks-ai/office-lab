@@ -33,5 +33,5 @@ linux:
   category: Office
   artifactName: office-lab-${version}-linux-${arch}.${ext}
 deb:
-  # electron-builder's own list, and libopengl0: calibre (an engine pack) does not start without it.
-  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, libopengl0]
+  # electron-builder's own list, and from libopengl0 on what calibre (an engine pack) needs from the system.
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, libopengl0, libegl1, libgl1, libfontconfig1, libxkbcommon0, libxcb-cursor0]
