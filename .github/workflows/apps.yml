@@ -1,0 +1,138 @@
+name: Apps
+
+# Builds the Linux and Android apps and runs the website's tool tests inside them.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['apps-**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP: '1'
+  BASE_PATH: ''
+  PUBLIC_API_URL: ''
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: web/static/models
+          key: models-${{ hashFiles('web/scripts/models.json') }}
+      - run: npm run build
+        working-directory: web
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: npx electron-builder --linux --publish never
+        working-directory: apps/desktop
+      - run: ls -l apps/desktop/dist/*.AppImage apps/desktop/dist/*.deb
+      - name: Install the .deb as a user would
+        run: sudo apt-get update -q && sudo apt-get install -y ./apps/desktop/dist/*.deb && ls "/opt/Office Lab" | head -40
+      - name: Tool tests inside the installed app
+        run: xvfb-run -a npx playwright test -c playwright.apps.config.ts
+        working-directory: web
+        env:
+          APP_NAME: linux
+          APP_EXECUTABLE: /opt/Office Lab/office-lab-desktop
+      - name: The AppImage starts
+        run: |
+          chmod +x apps/desktop/dist/*.AppImage
+          cd web && APP_EXECUTABLE="$(ls "$PWD"/../apps/desktop/dist/*.AppImage)" APPIMAGE_EXTRACT_AND_RUN=1 APP_NO_SANDBOX=1 APP_NAME=appimage \
+            xvfb-run -a npx playwright test -c playwright.apps.config.ts smoke.spec.ts --workers 1 # copies unpack to one shared folder
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: |
+            apps/desktop/dist/*.AppImage
+            apps/desktop/dist/*.deb
+            web/app-results/*.json
+            web/app-results/shots
+          retention-days: 14
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            apps/android/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+        working-directory: web
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: web/static/models
+          key: models-${{ hashFiles('web/scripts/models.json') }}
+      - run: npm run build
+        working-directory: web
+      - run: npm ci
+        working-directory: apps/android
+      - name: Size without the AI models, and a copy to try on a phone (debug-signed)
+        run: |
+          node sync.mjs && cd android && bash ./gradlew --no-daemon -q assembleDebug bundleRelease
+          mkdir -p ../out && cp app/build/outputs/apk/debug/app-debug.apk ../out/office-lab-trial.apk
+          ls -l ../out app/build/outputs/bundle/release
+        working-directory: apps/android
+      - name: The test copy, with the models
+        run: WITH_MODELS=1 node sync.mjs && cd android && bash ./gradlew --no-daemon -q assembleDebug && ls -l app/build/outputs/apk/debug
+        working-directory: apps/android
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          APP_SHELL: android
+          APP_NAME: android-${{ matrix.shard }}
+          SHARD: ${{ matrix.shard }}/3
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disk-size: 8G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: web
+          script: bash ../apps/android/test-on-emulator.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-${{ matrix.shard }}
+          path: |
+            apps/android/out/*.apk
+            web/app-results/*.json
+            web/app-results/shots
+          retention-days: 14

@@ -166,6 +166,7 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done
 - CSP keeps 'unsafe-inline' for scripts (SvelteKit start-up script, Markdown preview iframe) — connect-src 'self' is what stops files leaving.
 
 ## Next step (exact)
+- **Since 2026-12-20 the plan is `office-lab-apps-roadmap.md`** (Windows, Linux, Android apps; no VPS). Stage 0 is done and approved (Electron + Capacitor, 2026-12-20); stage 1 (design by Fable) is next; results in `docs/APPS-STAGE-0.md`. Build: `APP=1 npm run build` → `web/build-app`; tests inside the apps: `npx playwright test -c playwright.apps.config.ts`; Linux + Android: `.github/workflows/apps.yml`.
 - The roadmap's three stages are done. Next: the owner's OK on Part B (PR), then hosting the server version (deploy/DEPLOY.md) — and the roadmap's "Later ideas" only when the owner asks.
 - Planned work is done except accounts/payments (commercial phase, needs its own plan with the owner).
 - Pages has no custom domain: Search Console wants robots.txt at the domain root, so submit sitemap.xml by hand (or move to the VPS domain).

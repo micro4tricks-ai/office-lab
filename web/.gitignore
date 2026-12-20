@@ -7,6 +7,7 @@ node_modules
 .wrangler
 /.svelte-kit
 /build
+/build-app
 
 # OS
 .DS_Store
@@ -25,6 +26,7 @@ vite.config.ts.timestamp-*
 # Tests
 /test-results
 /playwright-report
+/app-results
 
 # Copied by scripts/copy-assets.mjs
 /static/pdfjs
