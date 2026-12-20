@@ -1,7 +1,7 @@
 /** Office files to PDF with LibreOffice, in a profile of our own (the person's LibreOffice is not touched). */
 import { app } from 'electron';
 import { existsSync, mkdirSync } from 'node:fs';
-import { rename, writeFile } from 'node:fs/promises';
+import { readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ToolError } from './error.mjs';
@@ -54,10 +54,34 @@ End Sub
 const xml = (type, dtd, body) => `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE ${type} PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "${dtd}">\n${body}`;
 const text = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/**
+ * What a document may not do: load pictures or text from outside itself, follow links, run macros.
+ * New versions refuse most of it by themselves; one already on the computer may be older.
+ */
+const SHUT = [
+	['Common/Security/Scripting', 'BlockUntrustedRefererLinks', 'true'],
+	['Common/Security/Scripting', 'MacroSecurityLevel', '3'],
+	['Writer/Content/Update', 'Link', '2'],
+	['Calc/Content/Update', 'Link', '2'],
+	['Inet/Settings', 'ooInetProxyType', '2'],
+	['Inet/Settings', 'ooInetHTTPProxyName', '127.0.0.1'],
+	['Inet/Settings', 'ooInetHTTPProxyPort', '1'],
+	['Inet/Settings', 'ooInetHTTPSProxyName', '127.0.0.1'],
+	['Inet/Settings', 'ooInetHTTPSProxyPort', '1'],
+	['Inet/Settings', 'ooInetNoProxy', '']
+];
+const settings = () =>
+	`<?xml version="1.0" encoding="UTF-8"?>\n<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n${SHUT.map(
+		([path, name, value]) => `<item oor:path="/org.openoffice.${path.startsWith('Inet') ? '' : 'Office.'}${path}"><prop oor:name="${name}" oor:op="fuse"><value>${value}</value></prop></item>`
+	).join('\n')}\n</oor:items>\n`;
+
 async function profile() {
 	const dir = join(app.getPath('userData'), 'office-profile');
 	const basic = join(dir, 'user', 'basic');
 	mkdirSync(join(basic, 'Standard'), { recursive: true });
+	// LibreOffice writes its own settings into the same file and keeps ours.
+	const own = join(dir, 'user', 'registrymodifications.xcu');
+	if (!existsSync(own) || !(await readFile(own, 'utf8')).includes('BlockUntrustedRefererLinks')) await writeFile(own, settings());
 	const lib = 'xmlns:library="http://openoffice.org/2000/library"';
 	await writeFile(
 		join(basic, 'Standard', 'OfficeLab.xba'),

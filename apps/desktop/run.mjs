@@ -4,6 +4,10 @@ import { join } from 'node:path';
 import { ToolError } from './error.mjs';
 
 const WIN = process.platform === 'win32';
+/** None of these programs has any business on the internet: what would go there ends at a proxy that does not exist. */
+const NOWHERE = 'http://127.0.0.1:1';
+const OFFLINE = Object.fromEntries(['http_proxy', 'https_proxy', 'ftp_proxy', 'all_proxy'].flatMap((k) => [[k, NOWHERE], [k.toUpperCase(), NOWHERE]]).concat([['no_proxy', ''], ['NO_PROXY', '']]));
+
 let running = null;
 let stopped = 0;
 
@@ -27,7 +31,7 @@ export const stops = () => stopped;
 export function run(job, exe, args, env = {}, seconds = job.seconds) {
 	if (job.stop !== stopped) throw new ToolError('cancelled');
 	return new Promise((done, fail) => {
-		const p = spawn(exe, args, { cwd: job.dir, windowsHide: true, detached: !WIN, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env } });
+		const p = spawn(exe, args, { cwd: job.dir, windowsHide: true, detached: !WIN, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...OFFLINE, ...env } });
 		running = p;
 		let said = '';
 		const hear = (d) => (said = (said + d).slice(-20_000));

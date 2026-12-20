@@ -6,6 +6,7 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done
 ## Apps, stage 3: desktop (branch `apps-stage-3`)
 - [x] html-to-pdf, url-to-pdf, url-to-image run inside the app (`apps/desktop/local.mjs`): it answers the server version's own addresses, so the page did not change. A saved HTML page opens with the network shut.
 - [x] Engine packs (`docs/ENGINE-PACKS.md`): all 21 server tools now run in the desktop app; on Windows all 17 engine tools passed on real files.
+- The engines get no internet (a dead proxy), LibreOffice's own profile refuses outside pictures and links; a test feeds hostile documents. Once, in one of about ten runs of the engine tests on Windows, the app's window closed by itself in the middle (2026-12-20); not seen again, cause unknown: watch for it.
 - [ ] Next: native dialogs and folders, several windows, "Open with", batch folders, updates, signing research, photos from the phone by QR.
 
 ## Apps, stage 2: scanner (merged 2026-12-20)

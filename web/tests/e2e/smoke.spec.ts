@@ -85,7 +85,7 @@ test('suggestions for an image, an Excel file and a mixed set', async ({ page })
 	await input.setInputFiles(fixture('pdf/photo-src.jpg'));
 	await expect(links.first()).toHaveAccessibleName('Compress images');
 	await input.setInputFiles(fixture('data/sales.xlsx'));
-	await expect(links.first()).toHaveAccessibleName('Excel to CSV'); // Excel to PDF first when a server is there
+	await expect(links.first()).toHaveAccessibleName(/^Excel to (CSV|PDF)/); // PDF first where LibreOffice can be had: the server, the desktop app
 	await input.setInputFiles([fixture('pdf/text3.pdf'), fixture('pdf/photo-src.jpg')]);
 	await expect(links.filter({ hasText: 'Make a ZIP' }).or(page.locator('.suggest [data-tool="create-zip"]'))).toHaveCount(1);
 	await expect(page.locator('.suggest [data-tool="merge-pdf"]')).toHaveCount(0);
