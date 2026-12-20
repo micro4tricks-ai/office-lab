@@ -35,6 +35,9 @@ function webAddress(text) {
 	return url.href;
 }
 
+/** For a saved page: whatever it carries may run, but it may load and call nothing except itself. */
+const SHUT = "default-src job: data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src job: data: blob:; form-action 'none'; webrtc 'block'";
+
 let jobs = 0;
 /**
  * Opens a page in a hidden window of its own: no Node, no bridge, nothing allowed, nothing kept.
@@ -48,9 +51,11 @@ async function withPage({ url, files }, size, work) {
 	if (files) {
 		ses.protocol.handle('job', (req) => {
 			const file = files.get(decodeURIComponent(new URL(req.url).pathname).split('/').pop());
-			return file ? new Response(file.bytes, { headers: { 'content-type': file.type } }) : new Response('', { status: 404 });
+			return file ? new Response(file.bytes, { headers: { 'content-type': file.type, 'content-security-policy': SHUT, 'x-dns-prefetch-control': 'off' } }) : new Response('', { status: 404 });
 		});
 		ses.webRequest.onBeforeRequest((d, done) => done({ cancel: !/^(job|data|blob|about|devtools):/.test(d.url) }));
+		// What does not pass through requests (name look-ups, WebRTC) ends at a proxy that is not there.
+		await ses.setProxy({ proxyRules: 'socks5://127.0.0.1:1', proxyBypassRules: '<-loopback>' });
 		url = 'job://page/index.html';
 	}
 	const win = new BrowserWindow({
@@ -61,8 +66,9 @@ async function withPage({ url, files }, size, work) {
 	});
 	win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 	win.webContents.setAudioMuted(true);
+	if (files) win.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 	win.webContents.on('will-prevent-unload', (e) => e.preventDefault()); // "leave this page?" must not hold the window
-	const stayOnWeb = (e) => /^(https?|job):/.test(e.url) || e.preventDefault();
+	const stayOnWeb = (e) => (files ? /^job:/ : /^https?:/).test(e.url) || e.preventDefault();
 	win.webContents.on('will-navigate', stayOnWeb);
 	win.webContents.on('will-redirect', stayOnWeb);
 	let alarm;
