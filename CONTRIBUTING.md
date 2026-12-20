@@ -1,9 +1,9 @@
 # Contributing · المساهمة
 
-Thank you for helping. This is a free, open-source, privacy-first file toolkit.
+Thank you for helping. This is a free, open-source app for office files that works offline.
 
 ## Ways to help
-- **Report a problem or suggest an idea** — open an [issue](https://github.com/micro4tricks-ai/office-lab/issues/new/choose). Say what you expected, what happened, and your device and browser.
+- **Report a problem or suggest an idea** — open an [issue](https://github.com/micro4tricks-ai/office-lab/issues/new/choose). Say what you expected, what happened, your device, its system (Windows, Linux or Android) and the app version.
 - **Fix something small** (a typo, a wrong translation, a broken link) — send a pull request directly.
 - **Bigger changes** — open an issue first so we can agree on the direction before you spend time on it.
 
@@ -30,10 +30,10 @@ Please don't report vulnerabilities in a public issue. See [SECURITY.md](SECURIT
 
 ## المساهمة
 
-شكراً لمساعدتك. هذه حزمة أدوات ملفات مجانية ومفتوحة المصدر تحترم الخصوصية.
+شكراً لمساعدتك. هذه برنامج مجاني ومفتوح المصدر لملفات المكاتب يعمل دون إنترنت.
 
 ### طرق المساعدة
-- **الإبلاغ عن مشكلة أو اقتراح فكرة:** افتح [Issue](https://github.com/micro4tricks-ai/office-lab/issues/new/choose) واذكر ما توقعته وما حدث فعلاً، ونوع جهازك ومتصفحك.
+- **الإبلاغ عن مشكلة أو اقتراح فكرة:** افتح [Issue](https://github.com/micro4tricks-ai/office-lab/issues/new/choose) واذكر ما توقعته وما حدث فعلاً، ونوع جهازك ونظامه وإصدار البرنامج.
 - **إصلاح أمر صغير** (خطأ إملائي أو ترجمة غير دقيقة أو رابط معطّل): أرسل Pull Request مباشرة.
 - **التغييرات الكبيرة:** افتح Issue أولاً لنتفق على الاتجاه قبل أن تبذل جهداً فيها.
 

@@ -3,6 +3,8 @@
 Save this whole file in the repository root as `office-lab-apps-roadmap.md`, commit it, then start with Stage 0 only.
 At the start of every later session: read `CLAUDE.md`, `docs/PROGRESS.md` and this file, then continue from the first unchecked item in "Progress".
 
+> **Owner's decision, 2026-12-20:** the work is on the apps only. The website is no longer developed or promoted; it stays online as it is until the owner says otherwise. Where this file mentions the website (for example the download page in Stage 5), ask the owner first.
+
 ## Goal
 
 Today Office Lab is a website with 114 tools: 92 run on the user's device, 22 need a server. I want real apps that stand on their own:
