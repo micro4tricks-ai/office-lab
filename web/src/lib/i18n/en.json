@@ -710,7 +710,7 @@
 	"scan.backToPages": "Back to the pages",
 	"scan.importing": "Preparing pictures: {n} of {total}",
 	"scan.check": "Check the pages before exporting",
-	"scan.checkHint": "Drag a page to move it, tap it to edit it.",
+	"scan.checkHint": "Tap a page to see and edit it, drag it to move it.",
 	"scan.front": "First side",
 	"scan.back": "Second side",
 	"scan.lookAt": "Check the edges",
@@ -766,5 +766,11 @@
 	"scan.clearSaved": "Only the scanned pages are deleted. Save the file first if you have not yet.",
 	"scan.keepScan": "Keep the scan",
 	"scan.open": "Open the scan",
-	"scan.merge": "Merge with another PDF"
+	"scan.merge": "Merge with another PDF",
+	"scan.openTaken": "Open the page just taken",
+	"scan.before": "Previous page",
+	"scan.after": "Next page",
+	"scan.more": "Buttons for {page}",
+	"set.scanner": "Scanner speed on this device",
+	"set.scannerHint": "Numbers of your last scan; they stay here. Copy them into your message if the scanner is slow."
 }

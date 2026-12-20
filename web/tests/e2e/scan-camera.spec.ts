@@ -21,6 +21,8 @@ test('the live camera finds the page and takes it by itself, each page once', as
 	await page.goto('en/scan/');
 	await page.getByRole('button', { name: 'Use the webcam' }).click();
 	await expect(page.getByTestId('scan-edges')).toBeVisible({ timeout: 15_000 });
+	// The page that was taken is shown at once.
+	await expect(page.getByTestId('scan-taken')).toBeVisible({ timeout: 15_000 });
 	await expect(page.getByTestId('scan-count')).toBeVisible({ timeout: 15_000 });
 	await expect(page.getByTestId('scan-count')).toContainText('2', { timeout: 20_000 });
 	// Off: nothing is taken until the button is pressed.

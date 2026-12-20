@@ -8,11 +8,18 @@
 	import { forgetAll, loadRecent, recent } from '#lib/recent.svelte.ts';
 	import { rememberLang, setKeepFiles, settings, setTheme } from '#lib/settings.svelte.ts';
 	import { VERSION } from '#lib/version.ts';
+	import { facts, line } from '#lib/scan/facts.ts';
+	import CopyButton from '#lib/widgets/CopyButton.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const lang = $derived(data.lang);
-	onMount(loadRecent);
+	/** How fast the scanner was here last time, to copy into a message. */
+	let scanner = $state('');
+	onMount(() => {
+		loadRecent();
+		scanner = line(facts());
+	});
 
 	const THEMES = [
 		{ id: 'light', a: '#eceff3', b: '#eceff3', c: '#fff' },
@@ -73,6 +80,9 @@
 				<a class="srow" href={resolve('/[lang]/privacy', { lang }) + '/'}><span class="stx"><strong>{t(lang, 'privacy.title')}</strong><small>{t(lang, 'set.privacyHint')}</small></span><Ui name={chevron} w="bold" /></a>
 				<a class="srow" href={resolve('/[lang]/licenses', { lang }) + '/'}><span class="stx"><strong>{t(lang, 'lic.title')}</strong><small>{t(lang, 'lic.hint')}</small></span><Ui name={chevron} w="bold" /></a>
 				<a class="srow" href="{REPO_URL}/issues/new/choose" target="_blank" rel="noopener"><span class="stx"><strong>{t(lang, 'set.report')}</strong><small>{t(lang, 'set.reportHint')}</small></span><Ui name={chevron} w="bold" /></a>
+				{#if scanner}
+					<div class="srow"><span class="stx"><strong>{t(lang, 'set.scanner')}</strong><small>{t(lang, 'set.scannerHint')}</small><small class="facts" dir="ltr">{scanner}</small></span><CopyButton {lang} text={scanner} /></div>
+				{/if}
 				<a class="srow" href={REPO_URL} target="_blank" rel="noopener"><span class="stx"><strong>{t(lang, 'footer.source')}</strong><small>AGPL-3.0</small></span><Ui name={chevron} w="bold" /></a>
 			</section>
 		</div>
@@ -93,6 +103,11 @@
 		color: var(--ink);
 		font-weight: 600;
 		box-shadow: 0 1px 3px rgb(11 26 42 / 0.18);
+	}
+	.facts {
+		font-family: ui-monospace, monospace;
+		text-align: start;
+		overflow-wrap: anywhere;
 	}
 	.srow {
 		flex-wrap: wrap;

@@ -73,11 +73,11 @@ const meet = (l: Line, m: Line): Point | null => {
  * long straight lines (an outline is often broken by fingers, shadows or a white table); each is
  * scored by how well its four sides sit on real edges, and the best one wins.
  */
-export function findPage(cv: CV, rgba: CV): Found | null {
+export function findPage(cv: CV, rgba: CV, size = SEARCH): Found | null {
 	const trash: { delete(): void }[] = [];
 	const keep = <T extends { delete(): void }>(m: T): T => (trash.push(m), m);
 	try {
-		const k = SEARCH / Math.max(rgba.cols, rgba.rows);
+		const k = size / Math.max(rgba.cols, rgba.rows);
 		const w = Math.round(rgba.cols * k);
 		const h = Math.round(rgba.rows * k);
 		const small = keep(new cv.Mat());
@@ -160,7 +160,7 @@ export function findPage(cv: CV, rgba: CV): Found | null {
 
 		// 2. Long straight lines, joined when they continue each other, two by two.
 		const segments = keep(new cv.Mat());
-		cv.HoughLinesP(edges, segments, 1, Math.PI / 180, 40, SEARCH * 0.1, SEARCH * 0.03);
+		cv.HoughLinesP(edges, segments, 1, Math.PI / 180, Math.round(size / 12), size * 0.1, size * 0.03);
 		const lines: Line[] = [];
 		const seg = segments.data32S as Int32Array;
 		const list = Array.from({ length: segments.rows }, (_, i) => [seg[4 * i], seg[4 * i + 1], seg[4 * i + 2], seg[4 * i + 3]])

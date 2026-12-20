@@ -85,13 +85,13 @@ test.describe('scanner', () => {
 			await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
 			await page.mouse.up();
 		} else {
-			await cards(page).nth(0).getByRole('button', { name: 'Page 1', exact: true }).click();
+			await page.getByRole('button', { name: 'Buttons for Page 1' }).click();
 			await page.getByRole('button', { name: 'Move Page 1 later' }).click();
-			await cards(page).nth(1).getByRole('button', { name: 'Page 2', exact: true }).click(); // closes its buttons
+			await page.getByRole('button', { name: 'Buttons for Page 2' }).click(); // closes its buttons
 		}
 		await expect.poll(ids).toEqual([before[1], before[0], ...before.slice(2)]);
 
-		await cards(page).nth(4).getByRole('button', { name: 'Page 5', exact: true }).click();
+		await page.getByRole('button', { name: 'Buttons for Page 5' }).click();
 		await page.getByRole('button', { name: 'Rotate' }).click();
 		await ready(page, 5);
 		await page.getByRole('button', { name: 'Delete Page 5' }).click();
@@ -144,7 +144,12 @@ test.describe('scanner', () => {
 		await scan(page, ['white-2', 'shadow-2']);
 		await ready(page, 2);
 		await cards(page).nth(0).getByRole('button', { name: 'Page 1', exact: true }).click();
-		await page.getByRole('button', { name: 'Edit the page' }).click();
+		// A tap shows the finished page, large; the others are one step away.
+		await expect(page.getByTestId('scan-made')).toBeVisible();
+		await page.getByRole('button', { name: 'Next page' }).click();
+		await expect(page.getByText('2 / 2')).toBeVisible();
+		await page.getByRole('button', { name: 'Previous page' }).click();
+		await page.getByRole('button', { name: 'Edges' }).click();
 		const corner = page.getByTestId('corner-tl').locator('circle').last();
 		const x = async () => Number(await corner.getAttribute('cx'));
 		const was = await x();

@@ -6,6 +6,7 @@ import { findPage, refine, SURE } from '../../src/lib/scan/detect';
 import { enhance, flatten, tilt, turn } from '../../src/lib/scan/enhance';
 import { dist, fullFrame, iou, isConvex, ordered, pageSize, type Quad } from '../../src/lib/scan/geometry';
 import { units } from '../../src/lib/scan/scan.svelte';
+import { drawnTo, squareTo } from '../../src/lib/scan/gl';
 import { jpegSize } from '../../src/lib/scan/read-photo';
 import { steady } from '../../src/lib/scan/steady';
 import type { ScanPage } from '../../src/lib/scan/store';
@@ -200,4 +201,25 @@ test('a photo says how big it is, turned the way it is seen, without being unpac
 	const { width, height } = jpeg.decode(turned);
 	expect(jpegSize(turned)).toEqual({ width: height, height: width });
 	expect(jpegSize(readFileSync(dir + '../images/alpha.png'))).toBeNull();
+});
+
+describe('the drawing matrices', () => {
+	const go = (m: number[], x: number, y: number) => {
+		const w = m[6] * x + m[7] * y + m[8];
+		return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w].map((v) => Math.round(v * 1000) / 1000);
+	};
+	test('the corners of the page land on the corners in the photo', () => {
+		const q: Quad = [{ x: 0.2, y: 0.1 }, { x: 0.8, y: 0.15 }, { x: 0.9, y: 0.9 }, { x: 0.1, y: 0.85 }];
+		const m = squareTo(q);
+		expect([go(m, 0, 0), go(m, 1, 0), go(m, 1, 1), go(m, 0, 1)]).toEqual(q.map((p) => [p.x, p.y]));
+	});
+	test('a quarter turn clockwise: the top left shows what was at the bottom left', () => {
+		expect(go(drawnTo(undefined, 1, 0, 100, 100), 0, 0)).toEqual([0, 1]);
+		expect(go(drawnTo(undefined, 2, 0, 100, 100), 0, 0)).toEqual([1, 1]);
+		expect(go(drawnTo(undefined, 3, 0, 100, 100), 0, 0)).toEqual([1, 0]);
+	});
+	test('the right half, and a tilt that keeps the middle', () => {
+		expect(go(drawnTo('right', 0, 0, 50, 100), 0, 0)).toEqual([0.5, 0]);
+		expect(go(drawnTo(undefined, 0, 5, 200, 300), 0.5, 0.5)).toEqual([0.5, 0.5]);
+	});
 });

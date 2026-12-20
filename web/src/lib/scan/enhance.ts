@@ -1,4 +1,4 @@
-import { pageSize, type Quad } from './geometry';
+import { isWhole, MARGIN, pageSize, type Quad } from './geometry';
 import type { CV } from './detect';
 
 export type Filter = 'original' | 'color' | 'gray' | 'bw' | 'shadow' | 'board';
@@ -8,8 +8,7 @@ export function flatten(cv: CV, rgba: CV, quad: Quad, size = pageSize(quad, rgba
 	const { width, height } = size;
 	const from = cv.matFromArray(4, 1, cv.CV_32FC2, quad.flatMap((p) => [p.x, p.y]));
 	// A hair inside the edges, or a line of the desk stays along them. Not for the whole picture.
-	const whole = quad.every((p) => (p.x <= 1 || p.x >= rgba.cols - 1) && (p.y <= 1 || p.y >= rgba.rows - 1));
-	const m0 = whole ? 0 : 0.004 * Math.max(width, height);
+	const m0 = isWhole(quad, rgba.cols, rgba.rows) ? 0 : MARGIN * Math.max(width, height);
 	const to = cv.matFromArray(4, 1, cv.CV_32FC2, [-m0, -m0, width + m0, -m0, width + m0, height + m0, -m0, height + m0]);
 	const m = cv.getPerspectiveTransform(from, to);
 	const out = new cv.Mat();
@@ -59,7 +58,7 @@ function bare(cv: CV, small: CV) {
  * Where a printed picture is (1) and where there is paper (0), on the small copy: pictures stay busy
  * after the print is lifted off; a shadow is one smooth step.
  */
-function pictures(cv: CV, gray: CV): CV {
+export function pictures(cv: CV, gray: CV): CV {
 	const small = reduced(cv, gray);
 	bare(cv, small);
 	const three = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, 3));
@@ -67,7 +66,9 @@ function pictures(cv: CV, gray: CV): CV {
 	const step = new cv.Mat();
 	cv.morphologyEx(small, step, cv.MORPH_GRADIENT, three);
 	const busy = new cv.Mat(small.rows, small.cols, cv.CV_8U);
-	for (let i = 0; i < step.data.length; i++) busy.data[i] = step.data[i] > 0.05 * small.data[i] + 2 ? 255 : 0;
+	// `.data` builds a new view at every use: once, outside the loops (and after the Mats are made).
+	const [S, B, C] = [step.data, busy.data, small.data] as Uint8Array[];
+	for (let i = 0; i < S.length; i++) B[i] = S[i] > 0.05 * C[i] + 2 ? 255 : 0;
 	cv.blur(busy, busy, new cv.Size(25, 25));
 	cv.threshold(busy, busy, 90, 1, cv.THRESH_BINARY);
 	cv.morphologyEx(busy, busy, cv.MORPH_CLOSE, big);
@@ -77,7 +78,7 @@ function pictures(cv: CV, gray: CV): CV {
 }
 
 /** The paper's own brightness everywhere, as a one-channel Mat of the plane's size; under pictures it is guessed from around them. */
-function paper(cv: CV, plane: CV, busy: CV): CV {
+export function paper(cv: CV, plane: CV, busy: CV): CV {
 	const small = reduced(cv, plane);
 	bare(cv, small);
 	const { cols, rows } = small;
@@ -85,11 +86,15 @@ function paper(cv: CV, plane: CV, busy: CV): CV {
 		const known = new cv.Mat(rows, cols, cv.CV_32F);
 		const weight = new cv.Mat(rows, cols, cv.CV_32F);
 		const bright: number[] = [];
-		for (let i = 0; i < cols * rows; i++) {
-			const w = busy.data[i] ? 0 : 1;
-			known.data32F[i] = w * small.data[i];
-			weight.data32F[i] = w;
-			if (w) bright.push(small.data[i]);
+		{
+			const [B, C] = [busy.data, small.data] as Uint8Array[];
+			const [K, W] = [known.data32F, weight.data32F] as Float32Array[];
+			for (let i = 0; i < cols * rows; i++) {
+				const w = B[i] ? 0 : 1;
+				K[i] = w * C[i];
+				W[i] = w;
+				if (w) bright.push(C[i]);
+			}
 		}
 		// Hardly any paper (a full-page picture): even light, as bright as the brightest of it.
 		const all = bright.length > 0.03 * cols * rows ? bright : [...small.data];
@@ -100,17 +105,20 @@ function paper(cv: CV, plane: CV, busy: CV): CV {
 			const w = new cv.Mat();
 			cv.blur(known, k, new cv.Size(size, size));
 			cv.blur(weight, w, new cv.Size(size, size));
+			const [B, C] = [busy.data, small.data] as Uint8Array[];
+			const [K, W] = [k.data32F, w.data32F] as Float32Array[];
 			for (let i = 0; i < cols * rows; i++)
-				if (busy.data[i] === 1 && w.data32F[i] > 0.08) {
-					small.data[i] = k.data32F[i] / w.data32F[i];
-					busy.data[i] = 2; // filled
+				if (B[i] === 1 && W[i] > 0.08) {
+					C[i] = K[i] / W[i];
+					B[i] = 2; // filled
 				}
 			k.delete();
 			w.delete();
 		}
+		const [B, C] = [busy.data, small.data] as Uint8Array[];
 		for (let i = 0; i < cols * rows; i++)
-			if (busy.data[i] === 1) small.data[i] = rest;
-			else if (busy.data[i] === 2) busy.data[i] = 1;
+			if (B[i] === 1) C[i] = rest;
+			else if (B[i] === 2) B[i] = 1;
 		known.delete();
 		weight.delete();
 	}
@@ -122,7 +130,7 @@ function paper(cv: CV, plane: CV, busy: CV): CV {
 }
 
 /** How dark the ink is (the darkest half per cent), so that it can be made properly black. */
-function ink(px: Uint8Array, step: number): number {
+export function ink(px: Uint8Array, step: number): number {
 	const count = new Uint32Array(256);
 	let n = 0;
 	for (let i = 0; i < px.length; i += step * 7, n++) count[px[i]]++;

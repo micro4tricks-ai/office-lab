@@ -6,23 +6,34 @@
 import { evenLight, skewAngle, toGray } from '../adapters/ocr/prepare';
 import { findPage, refine, SURE, type CV } from './detect';
 import { enhance, flatten, tilt, turn, type Filter } from './enhance';
+import { Painter } from './gl';
 import { readPhoto } from './read-photo';
 import { fullFrame, scaled, type Quad } from './geometry';
 
-export type Look = { quad: Quad | null; turns: number; tilt: number; filter: Filter; width?: number; height?: number };
+export type Look = { quad: Quad; turns: number; tilt: number; filter: Filter };
+type Half = 'left' | 'right' | undefined;
 export type Ask =
 	| { kind: 'load' }
 	| { kind: 'find'; frame: ImageBitmap }
-	| { kind: 'take'; photo: Blob; name: string; hint?: Quad }
-	| { kind: 'make'; held?: number; photo: Blob; look: Look; half?: 'left' | 'right'; straighten?: boolean }
+	/** A new photo (a file, or a frame of the live picture): find the page in it and make it, in one go. */
+	| { kind: 'shoot'; key: string; photo: Blob | ImageBitmap; name: string; hint?: Quad; filter: Filter; halves: Half[] }
+	| { kind: 'make'; key: string; photo: Blob; look: Look; half?: Half; straighten?: boolean }
 	| { kind: 'card'; sides: Blob[] }
 	| { kind: 'estimate'; pages: Blob[] };
 export type Seen = { quad: Quad | null; score: number; mark: Uint8Array };
-export type Taken = { photo: Blob; width: number; height: number; quad: Quad; sure: boolean; held: number };
 export type Made = { image: Blob; thumb: Blob; width: number; height: number; tilt: number };
+export type Shot = { photo: Blob; width: number; height: number; quad: Quad; sure: boolean; made: Made[]; took: Took };
+/** Milliseconds of each step of one photo, and whether the graphics chip did the drawing. */
+export type Took = { open: number; find: number; make: number; all: number; chip: boolean };
 
-/** Photos are kept at this size at most: A4 at 300 dpi needs 3508, and phones have little memory. */
-const PHOTO_MAX = 4096;
+/** Photos are kept at this size at most: a page that fills one comes out at about 250 dpi, and phones stay quick. */
+const PHOTO_MAX = 3264;
+/** The small picture of a page: sharp enough to fill a phone's screen. */
+const THUMB = 1000;
+/** Where the page is looked for and its edges are set exactly; more pixels do not make it better. */
+const LOOK_AT = 1280;
+/** Live video is searched smaller: as good on 249 real frames, in half the time. */
+const LIVE = 320;
 
 let ready: Promise<{ cv: CV }> | undefined;
 function load(): Promise<{ cv: CV }> {
@@ -40,25 +51,25 @@ function load(): Promise<{ cv: CV }> {
 	return ready;
 }
 
-const jpeg = async (img: ImageData | ImageBitmap, quality: number, max = Infinity): Promise<Blob> => {
+async function jpeg(img: ImageData | ImageBitmap | OffscreenCanvas, quality: number, max = Infinity): Promise<Blob> {
 	const k = Math.min(1, max / Math.max(img.width, img.height));
+	if (img instanceof OffscreenCanvas && k === 1) return img.convertToBlob({ type: 'image/jpeg', quality });
 	const c = new OffscreenCanvas(Math.max(1, Math.round(img.width * k)), Math.max(1, Math.round(img.height * k)));
 	const ctx = c.getContext('2d')!;
+	ctx.imageSmoothingQuality = 'high';
 	if (img instanceof ImageData) {
-		if (k === 1) ctx.putImageData(img, 0, 0);
-		else {
-			const bmp = await createImageBitmap(img);
-			ctx.drawImage(bmp, 0, 0, c.width, c.height);
-			bmp.close();
-		}
+		const bmp = await createImageBitmap(img);
+		ctx.drawImage(bmp, 0, 0, c.width, c.height);
+		bmp.close();
 	} else ctx.drawImage(img, 0, 0, c.width, c.height);
 	return c.convertToBlob({ type: 'image/jpeg', quality });
-};
-async function pixels(blob: Blob): Promise<ImageData> {
-	const bmp = await createImageBitmap(blob);
-	const ctx = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d')!;
-	ctx.drawImage(bmp, 0, 0);
-	bmp.close();
+}
+/** A bitmap's pixels, made smaller first. */
+function pixels(bmp: ImageBitmap, max = Infinity): ImageData {
+	const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+	const ctx = new OffscreenCanvas(Math.round(bmp.width * k), Math.round(bmp.height * k)).getContext('2d', { willReadFrequently: true })!;
+	ctx.imageSmoothingQuality = 'medium';
+	ctx.drawImage(bmp, 0, 0, ctx.canvas.width, ctx.canvas.height);
 	return ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
 }
 const toData = (m: CV) => new ImageData(new Uint8ClampedArray(m.data), m.cols, m.rows);
@@ -81,12 +92,66 @@ function mark(img: ImageData): Uint8Array {
 	return out;
 }
 
-/** The last photo, still unpacked: its page is nearly always made next, and unpacking it again is slow. */
-let held: { n: number; mat: CV } | undefined;
-let takes = 0;
-function letGo() {
-	held?.mat.delete();
-	held = undefined;
+/** The last photo, still unpacked: changing its look again should not wait for that. */
+let held: { key: string; bmp: ImageBitmap } | undefined;
+function hold(key: string, bmp: ImageBitmap) {
+	held?.bmp.close();
+	held = { key, bmp };
+	onChip = '';
+}
+
+/** The graphics chip's page maker; null where it does not work, and OpenCV does it all, slowly. */
+let painter: Painter | null | undefined;
+/** Which photo is on the chip. */
+let onChip = '';
+const textTilt = (img: ImageData) => skewAngle(evenLight(toGray(img.data, img.width, img.height), img.width, img.height), img.width, img.height);
+
+async function makePage(key: string, bmp: ImageBitmap, look: Look, half: Half, straighten = false): Promise<Made> {
+	const { cv } = await load();
+	let drawn: { canvas: OffscreenCanvas; tilt: number } | undefined;
+	if (painter?.lost) painter = undefined;
+	if (painter !== null)
+		try {
+			if (!painter) onChip = '';
+			painter ??= new Painter();
+			if (onChip !== key) painter.load(bmp);
+			onChip = key;
+			drawn = painter.page(cv, { ...look, half }, straighten ? textTilt : undefined);
+		} catch (e) {
+			console.warn('[office-lab] scan: without the graphics chip', e);
+			painter = painter?.lost ? undefined : null; // a lost chip comes back, a missing one does not
+		}
+	if (!drawn) drawn = slowPage(cv, bmp, look, half, straighten);
+	const { canvas, tilt } = drawn;
+	const [width, height] = [canvas.width, canvas.height];
+	// Both copies are taken before anything else is drawn on the canvas.
+	const [image, thumb] = await Promise.all([jpeg(canvas, 0.9), jpeg(canvas, 0.82, THUMB)]);
+	return { image, thumb, width, height, tilt };
+}
+function slowPage(cv: CV, bmp: ImageBitmap, look: Look, half: Half, straighten: boolean) {
+	let mat = cv.matFromImageData(pixels(bmp));
+	try {
+		const flat = flatten(cv, mat, look.quad);
+		mat.delete();
+		mat = flat;
+		if (half) {
+			const w = Math.floor(mat.cols / 2);
+			const part = mat.roi(new cv.Rect(half === 'left' ? 0 : mat.cols - w, 0, w, mat.rows));
+			const own = part.clone();
+			part.delete();
+			mat.delete();
+			mat = own;
+		}
+		mat = turn(cv, mat, look.turns);
+		const angle = straighten ? textTilt(toData(mat)) : look.tilt;
+		mat = tilt(cv, mat, angle);
+		mat = enhance(cv, mat, look.filter);
+		const canvas = new OffscreenCanvas(mat.cols, mat.rows);
+		canvas.getContext('2d')!.putImageData(toData(mat), 0, 0);
+		return { canvas, tilt: angle };
+	} finally {
+		mat.delete();
+	}
 }
 
 async function answer(ask: Ask): Promise<unknown> {
@@ -100,72 +165,48 @@ async function answer(ask: Ask): Promise<unknown> {
 		const img = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
 		const mat = cv.matFromImageData(img);
 		try {
-			const found = findPage(cv, mat);
+			const found = findPage(cv, mat, LIVE);
 			return { quad: found && found.score >= SURE ? found.quad : null, score: found?.score ?? 0, mark: mark(img) } satisfies Seen;
 		} finally {
 			mat.delete();
 		}
 	}
 
-	if (ask.kind === 'take') {
-		letGo();
-		// Any picture the app can read (HEIC too), turned the right way up, as one kind of file.
-		const image = await readPhoto(ask.photo, ask.name, PHOTO_MAX);
-		const photo = await jpeg(image, 0.92);
+	if (ask.kind === 'shoot') {
+		const t0 = performance.now();
+		// Any picture the app can read (HEIC too), turned the right way up.
+		const bmp = ask.photo instanceof ImageBitmap ? ask.photo : await readPhoto(ask.photo, ask.name, PHOTO_MAX);
+		hold(ask.key, bmp);
+		const { width, height } = bmp;
 		const { cv } = await load();
-		const mat = cv.matFromImageData(image);
+		const t1 = performance.now();
+		const small = pixels(bmp, LOOK_AT);
+		const mat = cv.matFromImageData(small);
+		let quad = fullFrame(width, height);
+		let sure = false;
 		try {
 			const found = findPage(cv, mat);
-			// The live view may have seen the edges better than the still photo does (or the other way round).
-			const start = found && found.score >= SURE ? found.quad : ask.hint && scaled(ask.hint, image.width, image.height);
-			const sure = !!start;
-			const quad = start ? refine(cv, mat, start) : fullFrame(image.width, image.height);
-			held = { n: ++takes, mat };
-			return { photo, width: image.width, height: image.height, quad, sure, held: takes } satisfies Taken;
-		} catch (e) {
-			mat.delete();
-			throw e;
-		}
-	}
-
-	if (ask.kind === 'make') {
-		const { cv } = await load();
-		const { look } = ask;
-		let mat: CV;
-		if (held && held.n === ask.held) {
-			mat = held.mat;
-			held = undefined;
-		} else {
-			letGo();
-			mat = cv.matFromImageData(await pixels(ask.photo));
-		}
-		try {
-			const quad = look.quad ?? fullFrame(mat.cols, mat.rows);
-			const size = look.width && look.height ? { width: look.width, height: look.height } : undefined;
-			const flat = flatten(cv, mat, quad, size);
-			mat.delete();
-			mat = flat;
-			if (ask.half) {
-				const w = Math.floor(mat.cols / 2);
-				const part = mat.roi(new cv.Rect(ask.half === 'left' ? 0 : mat.cols - w, 0, w, mat.rows));
-				const own = part.clone();
-				part.delete();
-				mat.delete();
-				mat = own;
+			const start = found && found.score >= SURE ? found.quad : ask.hint && scaled(ask.hint, small.width, small.height);
+			if (start) {
+				quad = scaled(refine(cv, mat, start), width / small.width, height / small.height);
+				sure = true;
 			}
-			mat = turn(cv, mat, look.turns);
-			let angle = look.tilt;
-			if (ask.straighten) {
-				const img = toData(mat);
-				angle = skewAngle(evenLight(toGray(img.data, img.width, img.height), img.width, img.height), img.width, img.height);
-			}
-			mat = tilt(cv, mat, angle);
-			mat = enhance(cv, mat, look.filter);
-			const out = toData(mat);
-			return { image: await jpeg(out, 0.92), thumb: await jpeg(out, 0.8, 420), width: out.width, height: out.height, tilt: angle } satisfies Made;
 		} finally {
 			mat.delete();
 		}
+		const t2 = performance.now();
+		const photo = jpeg(bmp, 0.9);
+		const made: Made[] = [];
+		for (const half of ask.halves) made.push(await makePage(ask.key, bmp, { quad, turns: 0, tilt: 0, filter: ask.filter }, half));
+		const t3 = performance.now();
+		const kept = await photo;
+		const took: Took = { open: t1 - t0, find: t2 - t1, make: t3 - t2, all: performance.now() - t0, chip: !!painter };
+		return { photo: kept, width, height, quad, sure, made, took } satisfies Shot;
+	}
+
+	if (ask.kind === 'make') {
+		if (held?.key !== ask.key) hold(ask.key, await createImageBitmap(ask.photo));
+		return makePage(ask.key, held!.bmp, ask.look, ask.half, ask.straighten);
 	}
 
 	if (ask.kind === 'card') {
@@ -191,7 +232,7 @@ async function answer(ask: Ask): Promise<unknown> {
 			bmp.close();
 		}
 		const img = ctx.getImageData(0, 0, c.width, c.height);
-		return { image: await jpeg(img, 0.92), thumb: await jpeg(img, 0.8, 420), width: c.width, height: c.height, tilt: 0 } satisfies Made;
+		return { image: await jpeg(img, 0.92), thumb: await jpeg(img, 0.82, THUMB), width: c.width, height: c.height, tilt: 0 } satisfies Made;
 	}
 
 	// How big the file would be at each quality: measured on a few pages, then times all of them.
