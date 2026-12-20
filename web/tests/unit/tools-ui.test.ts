@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { arrange } from '../../src/lib/pack';
+import { arrange, columns } from '../../src/lib/pack';
 import { overflow } from '../../src/lib/recent.svelte';
 import { freeName } from '../../src/lib/platform';
 import { tools } from '../../src/lib/registry/tools';
@@ -47,4 +47,14 @@ test('saving on Android never replaces a file', async () => {
 	expect(await freeName('b.pdf', taken)).toBe('b.pdf');
 	expect(await freeName('a.pdf', taken)).toBe('a (3).pdf');
 	expect(await freeName('list', taken)).toBe('list (2)');
+});
+
+test('columns: a scrollbar does not push one tool onto its own row', () => {
+	expect(columns(1140, 95)).toBe(12);
+	expect(columns(1110, 95)).toBe(12);
+	expect(columns(970, 95)).toBe(10);
+	expect(columns(660, 82)).toBe(8);
+	expect(columns(630, 82)).toBe(8);
+	expect(columns(336, 80)).toBe(4);
+	expect(columns(1750, 95)).toBe(18);
 });

@@ -39,6 +39,16 @@ export function arrange(shelves: Shelf[], cols: number): Place[] {
 	return out;
 }
 
+/**
+ * How many cells fit. The biggest groups have 12 and 8 tools: a row that is almost wide enough
+ * (a scrollbar took the last few pixels) takes slightly narrower cells, so no tool is left alone.
+ */
+export function columns(width: number, cell: number): number {
+	const n = Math.max(2, Math.floor((width + 1) / cell));
+	const next = n < 8 ? 8 : 12;
+	return n < next && n >= next - 2 && width / next >= cell * 0.87 ? next : n;
+}
+
 /** Svelte attachment for Home's page element. */
 export function packShelves(page: HTMLElement) {
 	let frame = 0;
@@ -59,7 +69,7 @@ export function packShelves(page: HTMLElement) {
 			[...feat.children].forEach((c, i) => ((c as HTMLElement).hidden = i >= n * rows));
 		}
 		if (!wrap) return;
-		const cols = Math.max(2, Math.floor((wrap.clientWidth + 1) / cell));
+		const cols = columns(wrap.clientWidth, cell);
 		wrap.style.setProperty('--cols', String(cols));
 		const els = [...wrap.children] as HTMLElement[];
 		arrange(els.map((el) => ({ n: Number(el.dataset.n), filler: FILLERS.has(el.dataset.g!) })), cols).forEach((p, order) => {

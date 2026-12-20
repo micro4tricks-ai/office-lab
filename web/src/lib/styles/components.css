@@ -650,6 +650,8 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
   @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 }
 
+/* a thin scrollbar in the app's colours */
+.main,.opts,.side,.scrolls,.flist,.dialog{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
 /* ---------- joins with the app's own markup ---------- */
 .hue .btn:not(.btn-primary,.act,.act-soft,.soft,.line,.ghost,.danger,.big){background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 .btn.btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:none}
