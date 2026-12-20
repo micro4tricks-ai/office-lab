@@ -175,8 +175,7 @@ test.describe('scanner', () => {
 		await expect(page.getByTestId('scan-text')).toHaveValue(/الصيانة/, { timeout: 120_000 });
 	});
 
-	/** A phone in the test lab has little memory and no speed: fewer there. */
-	const MANY = process.env.APP_SHELL === 'android' ? 6 : 30;
+	const MANY = 30;
 	test('thirty phone-sized photos (12 megapixels each) in one scan', async ({ page }, info) => {
 		test.skip(info.project.name !== 'desktop', 'one run is enough');
 		test.setTimeout(600_000);

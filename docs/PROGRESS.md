@@ -7,7 +7,7 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done
 - Code: `web/src/lib/scan/`. Page finder `detect.ts`, flattening and looks `enhance.ts`, one long-lived worker (OpenCV 5 WASM, Apache-2.0, copied to `static/opencv`), pages kept in IndexedDB `office-lab-scan` as they are taken, export engines in `adapters/pdf/scan-pdf.ts` (no page cap).
 - Finder on REAL phone frames (SmartDoc 2015, CC BY 4.0, half never used for tuning, 249 frames): page found well (overlap > 0.9) in 88.8%; it says "sure" in 89.2%, and is wrong in 0.5% of those. By desk: 100%, 98.3%, 100%, 97.6%, and 0% on the fifth (white desk buried under papers and cables), where it says "not sure". Repeat: `web/scripts/scan-bench.py`, then `SMARTDOC=<folder> npx vitest run scan-bench`.
 - Finder on DRAWN photos (tilted, shadow, low light, dark table, white on white; 4 each): 20 of 20, furthest corner under 0.3% off. These only guard against breakage.
-- 30 photos of 12 megapixels in one scan pass on this computer. The emulator is not a mid-range phone: that check is the owner's.
+- 30 photos of 12 megapixels in one scan pass on Windows, Linux and the Android emulator (92 s there, 31 s on Linux). The emulator is not a mid-range phone: that check is the owner's.
 - Physical scanners (WIA, SANE): not started; effort estimate first, as the roadmap asks.
 
 ## Done
