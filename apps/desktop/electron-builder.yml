@@ -1,5 +1,5 @@
-appId: io.github.micro4tricks_ai.rizma
-productName: Rizma
+appId: io.github.micro4tricks_ai.rozma
+productName: Rozma
 directories:
   output: dist
 files:
@@ -26,9 +26,9 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   include: installer.nsh
-  artifactName: rizma-${version}-windows-setup.${ext}
+  artifactName: rozma-${version}-windows-setup.${ext}
 portable:
-  artifactName: rizma-${version}-windows-portable.${ext}
+  artifactName: rozma-${version}-windows-portable.${ext}
 linux:
   target: [AppImage, deb]
   category: Office
@@ -40,7 +40,7 @@ linux:
     - application/vnd.openxmlformats-officedocument.wordprocessingml.document
     - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
     - application/vnd.openxmlformats-officedocument.presentationml.presentation
-  artifactName: rizma-${version}-linux-${arch}.${ext}
+  artifactName: rozma-${version}-linux-${arch}.${ext}
 deb:
   # electron-builder's own list, and from libopengl0 on what calibre (an engine pack) needs from the system.
   depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, libopengl0, libegl1, libgl1, libfontconfig1, libxkbcommon0, libxcb-cursor0]

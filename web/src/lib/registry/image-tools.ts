@@ -206,7 +206,7 @@ export const imageTools: Tool[] = [
 					{ value: 'logo', label: { ar: 'شعار (صورة)', en: 'Logo (image)' } }
 				]
 			},
-			{ id: 'text', type: 'text', label: { ar: 'النص', en: 'Text' }, default: '© رزمة', when: { id: 'kind', in: ['text'] } },
+			{ id: 'text', type: 'text', label: { ar: 'النص', en: 'Text' }, default: '© روزمة', when: { id: 'kind', in: ['text'] } },
 			{ id: 'color', type: 'color', label: { ar: 'اللون', en: 'Colour' }, default: '#ffffff', when: { id: 'kind', in: ['text'] } },
 			{ id: 'logo', type: 'image', label: { ar: 'صورة الشعار', en: 'Logo image' }, default: null, when: { id: 'kind', in: ['logo'] } },
 			{

@@ -133,11 +133,11 @@ test('Windows right-click actions: on, then off without a trace', async () => {
 		const sw = page.getByRole('switch', { name: /Right-click actions/ });
 		await sw.click();
 		await expect(sw).toHaveAttribute('aria-checked', 'true');
-		expect(asked('SystemFileAssociations\\.pdf\\shell\\Rizma.merge')).toContain('--tool=merge-pdf "%1"');
-		expect(asked('SystemFileAssociations\\.docx\\shell\\Rizma.pdf')).toContain('Convert to PDF (Rizma)');
+		expect(asked('SystemFileAssociations\\.pdf\\shell\\Rozma.merge')).toContain('--tool=merge-pdf "%1"');
+		expect(asked('SystemFileAssociations\\.docx\\shell\\Rozma.pdf')).toContain('Convert to PDF (Rozma)');
 		await sw.click();
 		await expect(sw).toHaveAttribute('aria-checked', 'false');
-		for (const k of ['SystemFileAssociations\\.pdf\\shell\\Rizma.merge', 'SystemFileAssociations\\.docx\\shell\\Rizma.pdf', 'SystemFileAssociations\\.heic\\shell\\Rizma.compress']) expect(asked(k)).toBe('');
+		for (const k of ['SystemFileAssociations\\.pdf\\shell\\Rozma.merge', 'SystemFileAssociations\\.docx\\shell\\Rozma.pdf', 'SystemFileAssociations\\.heic\\shell\\Rozma.compress']) expect(asked(k)).toBe('');
 	});
 });
 

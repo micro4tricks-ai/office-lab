@@ -143,7 +143,7 @@ test.describe('image tools', () => {
 		expect(pngSize((await grab(page, 'android-chrome-512x512.png')).bytes)).toEqual([512, 512]);
 		const dl = page.waitForEvent('download');
 		await page.getByRole('button', { name: 'Save all (ZIP)' }).click();
-		expect((await dl).suggestedFilename()).toBe('rizma.zip');
+		expect((await dl).suggestedFilename()).toBe('rozma.zip');
 	});
 
 	test('image to SVG', async ({ page }) => {

@@ -65,7 +65,7 @@ test('what this shell can do', async ({ page }, info) => {
 });
 
 test('opens on the Arabic home page', async ({ page }) => {
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('رزمة');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('روزمة');
 	if (process.env.APP_SHELL !== 'android') await page.screenshot({ path: `app-results/shots/${process.env.APP_NAME ?? 'desktop'}.png` });
 });
 
@@ -122,7 +122,7 @@ test('saving beside a file of the same name that is not ours', async ({ page }) 
 	test.skip(process.env.APP_SHELL !== 'android', 'the other systems ask where to save');
 	const { execFileSync } = await import('node:child_process');
 	const sh = (cmd: string) => execFileSync('adb', ['shell', cmd]).toString();
-	const dir = '/sdcard/Documents/Rizma';
+	const dir = '/sdcard/Documents/Rozma';
 	sh(`mkdir -p '${dir}' && echo theirs > '${dir}/alpha.jpg'`);
 	await page.goto('en/convert-to-jpg/');
 	await page.getByTestId('file-input').setInputFiles([fx('images/alpha.png')]);
@@ -135,7 +135,7 @@ test('saving beside a file of the same name that is not ours', async ({ page }) 
 test('the live camera opens in the Scanner on Android', async ({ page }) => {
 	test.skip(process.env.APP_SHELL !== 'android', 'the website run plays a film into the camera');
 	const { execFileSync } = await import('node:child_process');
-	execFileSync('adb', ['shell', 'pm grant io.github.micro4tricks_ai.rizma android.permission.CAMERA']);
+	execFileSync('adb', ['shell', 'pm grant io.github.micro4tricks_ai.rozma android.permission.CAMERA']);
 	await page.goto('ar/scan/');
 	await expect(page.getByTestId('scan-video')).toHaveAttribute('data-live', 'true', { timeout: 40_000 });
 	await expect.poll(() => page.getByTestId('scan-video').evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 20_000 }).toBeGreaterThan(0);

@@ -58,12 +58,12 @@ export async function nameFreely(name: string, taken: (name: string) => Promise<
 }
 
 /**
- * Android's WebView ignores `download` links: write to Documents/Rizma, in pieces, under a
+ * Android's WebView ignores `download` links: write to Documents/Rozma, in pieces, under a
  * temporary name. The file gets its own name once it is whole, so nobody opens half a file.
  */
 async function saveOnAndroid(blob: Blob, name: string) {
 	const fs = <T = unknown>(method: string, options: object) => capacitor()!.nativePromise<T>('Filesystem', method, options);
-	const at = (file: string) => ({ path: `Rizma/${file}`, directory: 'DOCUMENTS' });
+	const at = (file: string) => ({ path: `Rozma/${file}`, directory: 'DOCUMENTS' });
 	const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') || 'file';
 	const part = at(`${Date.now()}.part`);
 	await fs('writeFile', { ...part, data: await base64(blob.slice(0, PIECE)), recursive: true });

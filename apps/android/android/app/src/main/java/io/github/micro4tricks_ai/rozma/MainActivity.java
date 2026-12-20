@@ -1,4 +1,4 @@
-package io.github.micro4tricks_ai.rizma;
+package io.github.micro4tricks_ai.rozma;
 
 import android.net.Uri;
 import android.os.Bundle;

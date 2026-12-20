@@ -28,7 +28,7 @@ export function manifest(base: string) {
 	});
 	return {
 		id: `${base}/`,
-		name: `${ar['app.name']} · Rizma`,
+		name: `${ar['app.name']} · Rozma`,
 		short_name: ar['app.name'],
 		description: ar['app.description'],
 		lang: 'ar',

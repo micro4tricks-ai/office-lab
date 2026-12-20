@@ -6,7 +6,7 @@ export const downloadFile = (f: FileData) =>
 	saveFile(new Blob([f.bytes as Uint8Array<ArrayBuffer>], { type: f.type }), f.name);
 
 /** Zips everything (fflate is loaded only when asked) and saves it. */
-export async function downloadZip(files: FileData[], name = 'rizma.zip') {
+export async function downloadZip(files: FileData[], name = 'rozma.zip') {
 	const { zipSync } = await import('fflate');
 	const entries: Record<string, Uint8Array> = {};
 	for (const f of files) {

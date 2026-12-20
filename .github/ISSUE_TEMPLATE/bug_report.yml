@@ -26,7 +26,7 @@ body:
     id: device
     attributes:
       label: Device, system and app version · الجهاز والنظام وإصدار البرنامج
-      placeholder: e.g. Windows 11, Rizma 0.1.0 / Android 16 phone
+      placeholder: e.g. Windows 11, Rozma 0.1.0 / Android 16 phone
   - type: dropdown
     id: lang
     attributes:

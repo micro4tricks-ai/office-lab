@@ -1,6 +1,6 @@
 ; The right-click actions (Settings) are written by the app for this user only: take them away with it.
 !macro OL_DEL EXT VERB
-  DeleteRegKey HKCU "Software\Classes\SystemFileAssociations\.${EXT}\shell\Rizma.${VERB}"
+  DeleteRegKey HKCU "Software\Classes\SystemFileAssociations\.${EXT}\shell\Rozma.${VERB}"
 !macroend
 !macro customUnInstall
   ${ifNot} ${isUpdated}
@@ -32,6 +32,6 @@
     !insertmacro OL_DEL ppt pdf
     !insertmacro OL_DEL pptx pdf
     !insertmacro OL_DEL odp pdf
-    DeleteRegKey HKCU "Software\Classes\Applications\Rizma.exe"
+    DeleteRegKey HKCU "Software\Classes\Applications\Rozma.exe"
   ${endIf}
 !macroend

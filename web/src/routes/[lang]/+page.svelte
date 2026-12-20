@@ -159,7 +159,7 @@
 		'@context': 'https://schema.org',
 		'@type': 'WebSite',
 		name: t(lang, 'app.name'),
-		alternateName: lang === 'ar' ? 'Rizma' : 'رزمة',
+		alternateName: lang === 'ar' ? 'Rozma' : 'روزمة',
 		description: t(lang, 'app.description'),
 		inLanguage: lang,
 		url: absolute(`${base}/${lang}/`)

@@ -51,7 +51,7 @@ p.sub{font-size:34px;font-weight:600;opacity:.88;margin-top:14px}
 .chips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 22px;font-size:26px;font-weight:600}
 .foot{display:flex;align-items:center;gap:14px;font-size:28px;font-weight:700;color:#bff0e8}
 </style></head><body>
-<div class="brand"><span class="logo">${mark(60)}</span><span>${esc(dict[lang]['app.name'])} <small>· ${lang === 'ar' ? 'Rizma' : 'رزمة'}</small></span></div>
+<div class="brand"><span class="logo">${mark(60)}</span><span>${esc(dict[lang]['app.name'])} <small>· ${lang === 'ar' ? 'Rozma' : 'روزمة'}</small></span></div>
 <div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}<div class="chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>
 <div class="foot">${svg(SHIELD, 34, '#bff0e8')}<span>${esc(dict[lang]['tool.privacy'])}</span></div>
 </body></html>`;

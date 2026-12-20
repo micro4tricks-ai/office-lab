@@ -1,8 +1,8 @@
-# رزمة · Rizma
+# روزمة · Rozma
 
 <div dir="rtl">
 
-**رزمة** برنامج مجاني ومفتوح المصدر لملفات المكاتب: PDF والصور والمستندات والجداول والصوت والفيديو.
+**روزمة** برنامج مجاني ومفتوح المصدر لملفات المكاتب: PDF والصور والمستندات والجداول والصوت والفيديو.
 تعمل على جهازك **دون إنترنت ودون حساب**، ولا ترفع ملفاتك إلى أي مكان. بلا إعلانات وبلا ميزات مدفوعة.
 
 **ويندوز · لينكس · أندرويد (هاتف وتابلت)**
@@ -41,7 +41,7 @@
 
 ---
 
-**Rizma** is a free, open-source app for everyday office files: PDF, images, documents, spreadsheets, audio and video.
+**Rozma** is a free, open-source app for everyday office files: PDF, images, documents, spreadsheets, audio and video.
 It runs on your own device, **offline and without an account**, and never uploads your files. No ads, nothing to buy.
 
 **Windows · Linux · Android (phone and tablet)**

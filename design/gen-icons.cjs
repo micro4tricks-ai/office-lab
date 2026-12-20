@@ -1,4 +1,4 @@
-// Builds the Rizma icon set (colour tiles). Step 1 of 2: writes build/icons-src.json; flatten-icons.cjs then writes icons/*.svg.
+// Builds the Rozma icon set (colour tiles). Step 1 of 2: writes build/icons-src.json; flatten-icons.cjs then writes icons/*.svg.
 // usage: node build/gen-icons.cjs  (any cwd). Needs opentype.js, @fontsource/readex-pro and @phosphor-icons/core from ../c/_npm.
 const fs=require('fs'),path=require('path');
 const ROOT='E:/Projects/office-lab/apps/out/design/c';

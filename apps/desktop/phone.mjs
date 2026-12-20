@@ -32,7 +32,7 @@ export function addresses(nets = networkInterfaces()) {
 	return out.sort((a, b) => b.score - a.score).map((x) => x.address);
 }
 
-const page = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>رزمة</title>
+const page = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>روزمة</title>
 <style>body{font:18px/1.7 system-ui,sans-serif;margin:0;padding:24px;background:#eceff3;color:#16202a;text-align:center}main{max-width:420px;margin:auto;background:#fff;border-radius:22px;padding:26px 20px}h1{font-size:22px;margin:0 0 4px}p{color:#4a5966;margin:6px 0}small{display:block;direction:ltr;color:#4a5966}label{display:block;background:#0f6e66;color:#fff;border-radius:99px;padding:15px;font-weight:700;margin:16px 0 0}label.b{background:#dcedeb;color:#0b4f49}input{position:absolute;opacity:0;width:1px;height:1px}#s{font-weight:700;margin-top:16px;min-height:1.7em}progress{width:100%;height:10px}</style></head>
 <body><main><h1>إرسال الصور إلى الحاسوب</h1><p>تصل الصور مباشرة عبر شبكتك، ولا تمر بالإنترنت.</p><small>Send pictures to your computer, over your own network.</small>
 <label>اختيار صور · Choose pictures<input id="f" type="file" accept="image/*,application/pdf" multiple></label><label class="b">التقاط صورة · Take a photo<input id="c" type="file" accept="image/*" capture="environment"></label>

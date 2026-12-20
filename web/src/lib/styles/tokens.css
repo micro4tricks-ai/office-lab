@@ -1,4 +1,4 @@
-/* Rizma «رزمة» — design tokens. Light is the default; [data-theme=dark] on <html> switches.
+/* Rozma «روزمة» — design tokens. Light is the default; [data-theme=dark] on <html> switches.
    Sizes that hold text are in rem so the whole interface follows the system text size (tested at 200%). */
 :root{
   color-scheme:light;

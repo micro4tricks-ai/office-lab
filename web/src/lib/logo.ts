@@ -1,5 +1,5 @@
 /**
- * The mark: a ream of paper («رزمة») tied with a ribbon. One drawing for the interface, favicon.svg,
+ * The mark: a ream of paper («روزمة») tied with a ribbon. One drawing for the interface, favicon.svg,
  * the icons and Android's launcher (scripts/make-images.mjs). Always on its own teal, in both themes.
  */
 export const TEAL = '#0f6e66';
