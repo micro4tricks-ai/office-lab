@@ -1,18 +1,20 @@
-# Engine packs (stage 3): sizes, licences, sources
+# Engine packs (stage 3)
 
-Checked in the official releases on 2026-12-20. Nothing here is built yet: the roadmap asks for the owner's OK first.
+Built on 2026-12-20 after the owner's OK. Versions, addresses, sizes and checksums: `apps/desktop/packs.json`, written by `apps/desktop/make-packs.py`. Code: `packs.mjs` (find, download, unpack, delete), `engines.mjs` and `office.mjs` (the tools' commands).
 
-| Pack | Opens | Windows download | Linux download | Licence | Source |
-|---|---|---|---|---|---|
-| none (the app's own Chromium) | html-to-pdf, url-to-pdf, url-to-image | 0 | 0 | — | built in |
-| none (the app's own Tesseract) | ocr-pdf-server | 0 | 0 | Apache-2.0 | built in; the 20-page cap goes |
-| Office: LibreOffice 26.8.3 | word, excel, powerpoint, any file → PDF | 358 MB | 211 MB | MPL-2.0 | documentfoundation.org |
-| PDF: Ghostscript 10.08.1 + qpdf 12.4.3 | strong compression, repair, PDF/A | 88 MB | 55 MB (snap build: to be checked) | AGPL-3.0, Apache-2.0 | GitHub: ArtifexSoftware, qpdf |
-| PDF to Word and Excel: Python 3.13 + PyMuPDF, pdf2docx, OpenCV, openpyxl | pdf-to-word, pdf-to-excel | about 146 MB | about the same (not measured) | AGPL-3.0, MIT, BSD, PSF | GitHub: astral-sh; pypi.org |
-| Documents: pandoc 3.15 | document-convert, latex-to-word, word-to-latex | 44 MB | 37 MB | GPL-2.0 or later | GitHub: jgm |
-| Books: calibre 9.21.0 | ebook-convert, epub-to-pdf, pdf-to-epub, mobi-to-epub | 252 MB | 238 MB | GPL-3.0 | GitHub: kovidgoyal |
-| Media: FFmpeg 9.1 (GPL build, needed for x264) | media-convert | 87 MB | 52 MB | GPL | GitHub: BtbN |
+| Pack | Tools | Windows download / on disk | Linux download | Licence |
+|---|---|---|---|---|
+| none (the app's own Chromium) | html-to-pdf, url-to-pdf, url-to-image | 0 | 0 | |
+| none (the app's own Tesseract) | ocr-pdf-server | 0 | 0 | Apache-2.0 |
+| LibreOffice 26.8.3 | word, excel, powerpoint, any file to PDF | 359 MB / 1.5 GB | 211 MB | MPL-2.0 |
+| Ghostscript 10.08.1 + qpdf 12.4.3 | strong compression, repair, PDF/A | 91 MB / 126 MB | 58 MB | AGPL-3.0, Apache-2.0 |
+| Python 3.13 + PyMuPDF, pdf2docx, openpyxl | pdf-to-word, pdf-to-excel | 105 MB / 342 MB | 143 MB | PSF-2.0, AGPL-3.0, MIT, BSD |
+| pandoc 3.15 | document-convert, latex-to-word, word-to-latex | 44 MB / 240 MB | 37 MB | GPL-2.0-or-later |
+| calibre 9.21.0 | ebook-convert, epub-to-pdf, pdf-to-epub, mobi-to-epub | 283 MB / 943 MB | 238 MB | GPL-3.0 |
+| FFmpeg 9.1 (GPL build, for x264) | media-convert | 88 MB / 226 MB | 52 MB | GPL-3.0-or-later |
 
-Rules for all of them: downloaded only when asked, size shown first, SHA-256 checked, a delete button; a copy already installed on the computer (LibreOffice, calibre, FFmpeg, pandoc) is used instead of a download. Every licence allows use with this AGPL-3.0 app, which starts them as separate programs.
-
-Open point: the FFmpeg builds are replaced daily at their source, so a fixed version would need a copy in our own GitHub Release (with the matching source code, as the GPL asks).
+- Asked for, never automatic: size first, SHA-256 checked before unpacking, a broken-off download goes on, a delete button. No administrator is needed (Windows' "administrative install" only unpacks files).
+- A LibreOffice (7+), calibre (6+), pandoc (3+), FFmpeg (with x264, VP9, Opus, MP3), Ghostscript with qpdf that is already there is used instead. Snap programs are not: they cannot read our files. The Python pack is always ours, its versions matter.
+- FFmpeg's daily builds disappear, but their month-end builds are kept for two years: renew the version before 2028.
+- PDF/A files from both engines pass veraPDF 2b (and Ghostscript's 1b).
+- Test: `ENGINES=1 OFFICE_LAB_ONLY_PACKS=1 OFFICE_LAB_ENGINES=<folder> npx playwright test -c playwright.apps.config.ts engines`; on Linux by a commit that says [engines].

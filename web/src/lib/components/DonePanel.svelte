@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { serverInfo } from '../config';
 	import { handOff } from '../handoff';
 	import { formatSize, t } from '../i18n';
 	import type { FileData, Lang, Tool } from '../registry/types';
@@ -24,9 +26,11 @@
 	const bars = $derived(!!one && pct > 0);
 	const notes = $derived([...new Set(item.outputs.flatMap((o) => (o.note ? [o.note] : [])))]);
 
+	let caps = $state<Set<string>>(new Set());
+	onMount(() => serverInfo().then((s) => (caps = s.tools)));
 	const asFile = (o: FileData) => new File([o.bytes as Uint8Array<ArrayBuffer>], o.name, { type: o.type });
 	const files = $derived(item.outputs.map(asFile));
-	const next = $derived(suggest(files, homeTools(), { serverTools: new Set() }).filter((e) => e.id !== tool.id).slice(0, 8));
+	const next = $derived(suggest(files, homeTools(), { serverTools: caps }).filter((e) => e.id !== tool.id).slice(0, 8));
 
 	function go(id: string, e: MouseEvent) {
 		e.preventDefault();

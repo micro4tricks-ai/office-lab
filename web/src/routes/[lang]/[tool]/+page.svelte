@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import PackCard from '#lib/components/PackCard.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import Tile from '#lib/components/Tile.svelte';
 	import ToolRunner from '#lib/components/ToolRunner.svelte';
@@ -9,6 +10,7 @@
 	import { minutes, t } from '#lib/i18n/index.ts';
 	import { IS_APP, platform } from '#lib/platform/index.ts';
 	import { modelHere } from '#lib/models.ts';
+	import { loadPacks, packs, type PackId } from '#lib/packs.svelte.ts';
 	import { toolById } from '#lib/registry/tools.ts';
 	import { absolute, BASE as base } from '#lib/seo.ts';
 	import { siteConfig } from '#lib/site-config.ts';
@@ -22,6 +24,9 @@
 	const text = $derived(tool.i18n[lang]);
 
 	let serverOk = $state(false);
+	/** The helper program this tool needs, while it is not on the computer. */
+	let pack = $state<PackId | null>(null);
+	const packMissing = $derived(!!pack && packs.list.find((p) => p.id === pack)?.state !== 'ready');
 	let deleteMin = $state(DELETE_AFTER_MIN);
 	let android = $state(false);
 	/** Switched off in the admin dashboard (server version). The page stays: links keep working. */
@@ -34,12 +39,17 @@
 		if (IS_APP) modelHere(tool.id).then((ok) => (noModel = !ok));
 		android = platform() === 'android';
 		const [s, cfg] = await Promise.all([serverInfo(), siteConfig()]);
+		const needs = s.packs[tool.id] as PackId | undefined;
+		if (needs) {
+			await loadPacks();
+			pack = needs;
+		}
 		serverOk = s.tools.has(tool.id);
 		deleteMin = s.deleteAfterMin;
 		off = cfg.tools.some((e) => e.id === tool.id && !e.enabled);
 	});
 	const usable = $derived(tool.runtime === 'browser' || serverOk);
-	const tall = $derived(!noModel && !off && usable && !tool.widget);
+	const tall = $derived(!noModel && !packMissing && !off && usable && !tool.widget);
 </script>
 
 <Seo
@@ -99,6 +109,8 @@
 			<p>{t(lang, 'tool.model')}</p>
 			<a class="btn big" href={resolve('/[lang]', { lang }) + '/'}>{t(lang, 'nav.home')}</a>
 		</section>
+	{:else if usable && packMissing && pack}
+		<PackCard {lang} id={pack} />
 	{:else if off || !usable}
 		<section class="card problem" role="note">
 			<span class="badge warn"><Ui name="desktop" w="fill" /></span>

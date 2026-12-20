@@ -1,0 +1,338 @@
+{
+	"office": {
+		"name": "LibreOffice",
+		"version": "26.8.3.1",
+		"licence": "MPL-2.0",
+		"home": "https://www.libreoffice.org",
+		"win32": {
+			"unpacked": 1530,
+			"files": [
+				{
+					"url": "https://downloadarchive.documentfoundation.org/libreoffice/old/26.8.3.1/win/x86_64/LibreOffice_26.8.3.1_Win_x86-64.msi",
+					"name": "LibreOffice_26.8.3.1_Win_x86-64.msi",
+					"size": 376311808,
+					"sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94"
+				}
+			]
+		},
+		"linux": {
+			"unpacked": 800,
+			"files": [
+				{
+					"url": "https://downloadarchive.documentfoundation.org/libreoffice/old/26.8.3.1/deb/x86_64/LibreOffice_26.8.3.1_Linux_x86-64_deb.tar.gz",
+					"name": "LibreOffice_26.8.3.1_Linux_x86-64_deb.tar.gz",
+					"size": 221377373,
+					"sha256": "e7cd3538e85818ff9dd9bb65386769fde927011242aace5a144989f4000dcabf"
+				}
+			]
+		}
+	},
+	"pdf": {
+		"name": "Ghostscript, qpdf",
+		"version": "10.08.1-12.4.3",
+		"licence": "AGPL-3.0, Apache-2.0",
+		"home": "https://ghostscript.com",
+		"win32": {
+			"unpacked": 180,
+			"files": [
+				{
+					"url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/gs10081w64.exe",
+					"name": "gs10081w64.exe",
+					"size": 65097816,
+					"sha256": "e661bfbbbbbd3935a5b6f26dd5e5856e3b1434288178a1132be1cdd5fc28adb8"
+				},
+				{
+					"url": "https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-msvc64.zip",
+					"name": "qpdf-12.4.3-msvc64.zip",
+					"size": 28114690,
+					"sha256": "ca71e0cf021ba87613d791ac4c5ce735c10b6e21aee3ed1dae40a87f48cb7e30"
+				},
+				{
+					"url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+					"name": "7z2606-x64.msi",
+					"size": 2003456,
+					"sha256": "6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f"
+				}
+			]
+		},
+		"linux": {
+			"unpacked": 185,
+			"files": [
+				{
+					"url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/gs_10.08.1_amd64_snap.tgz",
+					"name": "gs_10.08.1_amd64_snap.tgz",
+					"size": 55544623,
+					"sha256": "54b2f1316127cafc02e5d474a6433831fb71efdcb2187474077c8e0f0abcf714"
+				},
+				{
+					"url": "https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-bin-linux-x86_64.zip",
+					"name": "qpdf-12.4.3-bin-linux-x86_64.zip",
+					"size": 4045728,
+					"sha256": "03de273657212297dd27d1c7d827e30b181a96dac7f0ce8466f20b38455c1781"
+				},
+				{
+					"url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-linux-x64.tar.xz",
+					"name": "7z2606-linux-x64.tar.xz",
+					"size": 1575552,
+					"sha256": "2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e"
+				}
+			]
+		}
+	},
+	"word": {
+		"name": "Python, PyMuPDF, pdf2docx, openpyxl",
+		"version": "1.28.2-0.5.13",
+		"licence": "PSF-2.0, AGPL-3.0, MIT, Apache-2.0, BSD-3-Clause",
+		"home": "https://github.com/ArtifexSoftware/pdf2docx",
+		"win32": {
+			"unpacked": 380,
+			"files": [
+				{
+					"url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+					"name": "cpython-3.13.18+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+					"size": 22419587,
+					"sha256": "8eeb270d51cc9cd544cb6c314719f170b251859b61016ec7915494d016ef5932"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl",
+					"name": "et_xmlfile-2.0.0-py3-none-any.whl",
+					"size": 18059,
+					"sha256": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/e5/4c/93d0f85318da65923e4b91c1c2ff03d8a458cbefebe3bc612a6693c7906d/fire-0.7.1-py3-none-any.whl",
+					"name": "fire-0.7.1-py3-none-any.whl",
+					"size": 115945,
+					"sha256": "e43fd8a5033a9001e7e2973bab96070694b9f12f2e0ecf96d4683971b5ab1882"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/4e/ea/c23aa74379403076715fe3ba0b30528b0eed177c8003ad92c98fd881cafe/fonttools-4.69.1-cp313-cp313-win_amd64.whl",
+					"name": "fonttools-4.69.1-cp313-cp313-win_amd64.whl",
+					"size": 2966198,
+					"sha256": "a1dedfe496cf57d0ff5f3874aaa87f618a61062e39d9cb6a8b809b87a8fe2ee9"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/44/6b/c168017b37756c556810023f65fb3cb19ee7ec2fdf06dd40801d1e7c899a/lxml-6.2.1-cp313-cp313-win_amd64.whl",
+					"name": "lxml-6.2.1-cp313-cp313-win_amd64.whl",
+					"size": 4063214,
+					"sha256": "312dcab1b25318de631490c7ba849bf4fcaa93715a3f79ac1ef05c4f2835a368"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/45/74/bb9161943fb65caf24e4bb04c788f5c7815e6cb78ac595e7f46781033c82/numpy-2.5.5-cp313-cp313-win_amd64.whl",
+					"name": "numpy-2.5.5-cp313-cp313-win_amd64.whl",
+					"size": 12573354,
+					"sha256": "e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/26/d1/a52c8d8e1cecf86725930170dfba1c7c1f59674ac8f131e96583aa41433d/opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl",
+					"name": "opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl",
+					"size": 47789463,
+					"sha256": "2fd11ce2e88feb28869ad5762a31546ce0062e7c55c130c425ccd3918a19e4fa"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl",
+					"name": "openpyxl-3.1.5-py2.py3-none-any.whl",
+					"size": 250910,
+					"sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/71/4d/4041fddff079a2cd0c87612afe74a16d2cf032b2aa73ecddbc6bca2a04fe/pdf2docx-0.5.13-py3-none-any.whl",
+					"name": "pdf2docx-0.5.13-py3-none-any.whl",
+					"size": 123863,
+					"sha256": "a293e9e78d89b12a4a43fcefba1346de220681c3daf20b8a7d3e1fce77f0fe97"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/4a/61/d563bbccba262f9dd6d2d35ccb72593648184d886188efb12d9ce8f34dd6/pymupdf-1.28.2-cp310-abi3-win_amd64.whl",
+					"name": "pymupdf-1.28.2-cp310-abi3-win_amd64.whl",
+					"size": 19826532,
+					"sha256": "ebd244918798502d7b4504c90410d1711a4d7675a32584ca30f1bab419ecbffe"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/d0/00/1e03a4989fa5795da308cd774f05b704ace555a70f9bf9d3be057b680bcf/python_docx-1.2.0-py3-none-any.whl",
+					"name": "python_docx-1.2.0-py3-none-any.whl",
+					"size": 252987,
+					"sha256": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/af/8c/27924909b4745a90d931978b76d182b9fb3372e5b88dea6f0221e647ab7b/termcolor-3.4.0-py3-none-any.whl",
+					"name": "termcolor-3.4.0-py3-none-any.whl",
+					"size": 11620,
+					"sha256": "eacb73868bc126e423bce347b91a8bbe437851dd2ac6adaf917bfcb087b44d76"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+					"name": "typing_extensions-4.16.0-py3-none-any.whl",
+					"size": 45571,
+					"sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+				}
+			]
+		},
+		"linux": {
+			"unpacked": 480,
+			"files": [
+				{
+					"url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+					"name": "cpython-3.13.18+20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+					"size": 31647691,
+					"sha256": "ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl",
+					"name": "et_xmlfile-2.0.0-py3-none-any.whl",
+					"size": 18059,
+					"sha256": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/e5/4c/93d0f85318da65923e4b91c1c2ff03d8a458cbefebe3bc612a6693c7906d/fire-0.7.1-py3-none-any.whl",
+					"name": "fire-0.7.1-py3-none-any.whl",
+					"size": 115945,
+					"sha256": "e43fd8a5033a9001e7e2973bab96070694b9f12f2e0ecf96d4683971b5ab1882"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/96/b2/5f331aaaa041a10e63e7bf171ab7002f2f8ee9c07f3a35f2907193d36e20/fonttools-4.69.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+					"name": "fonttools-4.69.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+					"size": 6700953,
+					"sha256": "845682da756e7d04f194778a9bdde667f34ab12da9d51068fbc752043d125150"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/88/41/0d91bfe45f8a2c6895a2e9e62d9f90b33191d43d1a68b2bdae310e662d58/lxml-6.2.1-cp313-cp313-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
+					"name": "lxml-6.2.1-cp313-cp313-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl",
+					"size": 5261248,
+					"sha256": "81307344fdc473cb0755f9162dde016dee27eb33de29066b87c35a2c4b6cc169"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/40/d6/68dd5a83914bbcaf32b3165993f7955979916708cb0156d1e28231e18803/numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+					"name": "numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+					"size": 15713899,
+					"sha256": "824025655df929268bfe6b47ed91a00d14209a6f760847cf150be446829e1ce4"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/c2/be/cdf44e32b580af6c0e8f237665c538e6a5a37872f865e92e08fb854d5fd9/opencv_python_headless-5.1.0.95-cp37-abi3-manylinux_2_28_x86_64.whl",
+					"name": "opencv_python_headless-5.1.0.95-cp37-abi3-manylinux_2_28_x86_64.whl",
+					"size": 63704594,
+					"sha256": "7d387d4a64abe0c737440d38b5a90822f9bbcc10c8ce06a35904d6ecf7a2fb30"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl",
+					"name": "openpyxl-3.1.5-py2.py3-none-any.whl",
+					"size": 250910,
+					"sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/71/4d/4041fddff079a2cd0c87612afe74a16d2cf032b2aa73ecddbc6bca2a04fe/pdf2docx-0.5.13-py3-none-any.whl",
+					"name": "pdf2docx-0.5.13-py3-none-any.whl",
+					"size": 123863,
+					"sha256": "a293e9e78d89b12a4a43fcefba1346de220681c3daf20b8a7d3e1fce77f0fe97"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/c7/06/dace3e27af26690cb20bead80dbac42941b0841eb689b8aabbd67dde16f0/pymupdf-1.28.2-cp310-abi3-manylinux_2_28_x86_64.whl",
+					"name": "pymupdf-1.28.2-cp310-abi3-manylinux_2_28_x86_64.whl",
+					"size": 25762500,
+					"sha256": "397d6715c1f0df7548a92d0afd8ce370fc48fa47aeefac16be2bc04a16a8227f"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/d0/00/1e03a4989fa5795da308cd774f05b704ace555a70f9bf9d3be057b680bcf/python_docx-1.2.0-py3-none-any.whl",
+					"name": "python_docx-1.2.0-py3-none-any.whl",
+					"size": 252987,
+					"sha256": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/af/8c/27924909b4745a90d931978b76d182b9fb3372e5b88dea6f0221e647ab7b/termcolor-3.4.0-py3-none-any.whl",
+					"name": "termcolor-3.4.0-py3-none-any.whl",
+					"size": 11620,
+					"sha256": "eacb73868bc126e423bce347b91a8bbe437851dd2ac6adaf917bfcb087b44d76"
+				},
+				{
+					"url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+					"name": "typing_extensions-4.16.0-py3-none-any.whl",
+					"size": 45571,
+					"sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+				}
+			]
+		}
+	},
+	"docs": {
+		"name": "pandoc",
+		"version": "3.15",
+		"licence": "GPL-2.0-or-later",
+		"home": "https://pandoc.org",
+		"win32": {
+			"unpacked": 230,
+			"files": [
+				{
+					"url": "https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-windows-x86_64.zip",
+					"name": "pandoc-3.15-windows-x86_64.zip",
+					"size": 46261717,
+					"sha256": "e2a4ef90759932b574f4e4afcf624b7f8b9b14cbba8744e86266a9096d351247"
+				}
+			]
+		},
+		"linux": {
+			"unpacked": 160,
+			"files": [
+				{
+					"url": "https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz",
+					"name": "pandoc-3.15-linux-amd64.tar.gz",
+					"size": 38867415,
+					"sha256": "b1b952cf00581713d9141f571b1855bc40fc766061ea97e51bba6f48efa0ddac"
+				}
+			]
+		}
+	},
+	"books": {
+		"name": "calibre",
+		"version": "9.21.0",
+		"licence": "GPL-3.0",
+		"home": "https://calibre-ebook.com",
+		"win32": {
+			"unpacked": 945,
+			"files": [
+				{
+					"url": "https://github.com/kovidgoyal/calibre/releases/download/v9.21.0/calibre-64bit-9.21.0.msi",
+					"name": "calibre-64bit-9.21.0.msi",
+					"size": 296878080,
+					"sha256": "7cf0b104dc427adebd89284b6d3324da687be29a14a956ec734c14557d9d682c"
+				}
+			]
+		},
+		"linux": {
+			"unpacked": 900,
+			"files": [
+				{
+					"url": "https://github.com/kovidgoyal/calibre/releases/download/v9.21.0/calibre-9.21.0-x86_64.txz",
+					"name": "calibre-9.21.0-x86_64.txz",
+					"size": 249736356,
+					"sha256": "170e9d92f522a9fa0f9d4f66598d0431ebf5fed81c4874131117d132f2d470de"
+				}
+			]
+		}
+	},
+	"media": {
+		"name": "FFmpeg",
+		"version": "9.1-7",
+		"licence": "GPL-3.0-or-later",
+		"home": "https://ffmpeg.org",
+		"win32": {
+			"unpacked": 260,
+			"files": [
+				{
+					"url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip",
+					"name": "ffmpeg-n9.1-7-gb19b76de55-win64-gpl-shared-9.1.zip",
+					"size": 92165160,
+					"sha256": "65b78c3dd8e2885e1ac98f8ff39ae04fde4d88e9373fe30f24b87a4644ff3df4"
+				}
+			]
+		},
+		"linux": {
+			"unpacked": 210,
+			"files": [
+				{
+					"url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-shared-9.1.tar.xz",
+					"name": "ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-shared-9.1.tar.xz",
+					"size": 54834744,
+					"sha256": "85073619134aceab23f39b27e60fc7fed27a59e15b40ad12555b172bf4b595a5"
+				}
+			]
+		}
+	}
+}

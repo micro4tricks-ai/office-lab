@@ -105,9 +105,19 @@ const adapter: Adapter = {
 		try {
 			if (isPdf) {
 				const pdf = await openPdf(input);
-				total = Math.min(pdf.numPages, MAX_PAGES);
-				limited = pdf.numPages > MAX_PAGES;
+				const cap = options.allPages === true ? Infinity : MAX_PAGES;
+				total = Math.min(pdf.numPages, cap);
+				limited = pdf.numPages > cap;
 				for (let n = 1; n <= total; n++) {
+					if (options.allPages === true) {
+						// A page that has its text already is left alone.
+						const { items } = await (await pdf.getPage(n)).getTextContent();
+						if (items.map((i) => ('str' in i ? i.str.trim() : '')).join('').length > 20) {
+							pages.push({ text: ' ', words: [], width: 1, height: 1 });
+							done = n;
+							continue;
+						}
+					}
 					const img = await renderPage(pdf, n, DPI / 72);
 					pages.push(await recognise(worker, img));
 					done = n;

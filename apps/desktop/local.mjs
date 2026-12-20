@@ -5,14 +5,11 @@
  * that does not know the app:// address.
  */
 import { BrowserWindow, session } from 'electron';
+import { convert, ENGINE_TOOLS } from './engines.mjs';
+import { STATUS, ToolError } from './error.mjs';
+import { install, list, remove } from './packs.mjs';
+import { cancel, stops } from './run.mjs';
 
-/** An answer the page can explain (the codes of server/app/errors.py). */
-class ToolError extends Error {
-	constructor(code, message = code) {
-		super(message);
-		this.code = code;
-	}
-}
 const TIMEOUT = 90_000;
 const PAPER = { a4: 'A4', letter: 'Letter' };
 const DEVICES = { desktop: [1366, 768], tablet: [820, 1180], phone: [390, 844] };
@@ -163,25 +160,45 @@ const TOOLS = {
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const stem = (name) => name.replace(/\.[^.]+$/, '').replace(/[\u0000-\u001f<>:"/\\|?*]/g, '').slice(0, 120) || 'document';
 
-/** Hidden browser windows are heavy: one job at a time. */
+/** One job at a time: these programs take all the computer has. */
 let queue = Promise.resolve();
 
 export async function answer(req, path) {
-	if (path === 'capabilities' && req.method === 'GET') return json({ tools: Object.keys(TOOLS), maxMB: 500, maxFiles: 500, dailyJobs: 0 });
+	const { method } = req;
+	if (path === 'capabilities' && method === 'GET')
+		return json({
+			tools: [...Object.keys(TOOLS), ...Object.keys(ENGINE_TOOLS)],
+			packs: Object.fromEntries(Object.entries(ENGINE_TOOLS).map(([id, t]) => [id, t.pack])),
+			maxMB: 1000,
+			maxFiles: 500,
+			dailyJobs: 0
+		});
+	if (path === 'packs' && method === 'GET') return json(await list());
+	if (path.startsWith('packs/')) {
+		const id = path.slice('packs/'.length);
+		const ok = method === 'POST' ? install(id) : method === 'DELETE' ? await remove(id).catch(() => false) : false;
+		return json({ ok }, ok ? 200 : 409);
+	}
+	if (path === 'cancel' && method === 'POST') return cancel(), json({ ok: true });
 	const id = path.startsWith('convert/') ? path.slice('convert/'.length) : '';
-	if (req.method !== 'POST' || !Object.hasOwn(TOOLS, id)) return json({ code: 'not-found' }, 404);
+	const own = Object.hasOwn(TOOLS, id);
+	if (method !== 'POST' || !(own || Object.hasOwn(ENGINE_TOOLS, id))) return json({ code: 'not-found' }, 404);
 	try {
+		const stop = stops();
 		const form = await req.formData();
 		const options = JSON.parse(form.get('options') ?? '{}') ?? {};
 		const job = { file: form.get('file'), assets: form.getAll('assets'), url: form.get('url'), options };
-		const run = queue.then(() => TOOLS[id](job));
+		const run = queue.then(() => (own ? TOOLS[id](job) : convert(id, job.file, options, stop)));
 		queue = run.catch(() => {});
 		const out = await run;
 		const name = encodeURIComponent(`${job.file ? stem(job.file.name) : 'page'}.${out.ext}`);
-		return new Response(out.bytes, { headers: { 'content-type': out.type, 'content-disposition': `attachment; filename*=UTF-8''${name}` } });
+		const headers = { 'content-type': out.type, 'content-disposition': `attachment; filename*=UTF-8''${name}` };
+		if (out.note) headers['x-office-lab-note'] = out.note;
+		return new Response(out.bytes, { headers });
 	} catch (e) {
-		if (!(e instanceof ToolError)) console.error(`[office-lab] ${id}:`, e); // never the file's name or content
-		return json({ code: e.code in CODES ? e.code : 'unknown' }, CODES[e.code] ?? 500);
+		// Never the file's name or content.
+		if (!(e instanceof ToolError)) console.error(`[office-lab] ${id}:`, e);
+		else if (process.env.OFFICE_LAB_DEBUG) console.error(`[office-lab] ${id}: ${e.code}: ${e.message}`);
+		return json({ code: e.code in STATUS ? e.code : 'unknown' }, STATUS[e.code] ?? 500);
 	}
 }
-const CODES = { 'bad-options': 422, 'wrong-type': 415, corrupted: 422, unreachable: 502, timeout: 504 };

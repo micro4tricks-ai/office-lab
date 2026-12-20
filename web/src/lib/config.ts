@@ -25,6 +25,8 @@ export type ServerInfo = {
 	/** Conversions per visitor per day; 0 = no limit. */
 	dailyJobs: number;
 	deleteAfterMin: number;
+	/** Desktop app: which helper program a tool needs (tool id → pack id). */
+	packs: Record<string, string>;
 };
 
 let info: Promise<ServerInfo> | null = null;
@@ -38,7 +40,7 @@ export function errorVars(): Record<string, number> {
 
 /** What the server can do and its limits (from /api/capabilities); defaults when there is none. */
 export function serverInfo(): Promise<ServerInfo> {
-	const none = (): ServerInfo => ({ tools: new Set(), maxMB: 100, maxFiles: 40, dailyJobs: 0, deleteAfterMin: DELETE_AFTER_MIN });
+	const none = (): ServerInfo => ({ tools: new Set(), maxMB: 100, maxFiles: 40, dailyJobs: 0, deleteAfterMin: DELETE_AFTER_MIN, packs: {} });
 	if (!answered()) return Promise.resolve(none());
 	info ??= fetch(`${API_URL}/api/capabilities`)
 		.then((r) => (r.ok ? r.json() : {}))
@@ -50,7 +52,8 @@ export function serverInfo(): Promise<ServerInfo> {
 				maxMB: num(j.maxMB, d.maxMB),
 				maxFiles: num(j.maxFiles, d.maxFiles),
 				dailyJobs: num(j.dailyJobs, d.dailyJobs),
-				deleteAfterMin: num(j.deleteAfterMin, d.deleteAfterMin) || d.deleteAfterMin
+				deleteAfterMin: num(j.deleteAfterMin, d.deleteAfterMin) || d.deleteAfterMin,
+				packs: j.packs ?? {}
 			};
 		})
 		.then((s) => (known = s))

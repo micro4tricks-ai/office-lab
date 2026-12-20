@@ -5,7 +5,8 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done
 
 ## Apps, stage 3: desktop (branch `apps-stage-3`)
 - [x] html-to-pdf, url-to-pdf, url-to-image run inside the app (`apps/desktop/local.mjs`): it answers the server version's own addresses, so the page did not change. A saved HTML page opens with the network shut.
-- [ ] Engine packs: table in `docs/ENGINE-PACKS.md`, waits for the owner's OK before building.
+- [x] Engine packs (`docs/ENGINE-PACKS.md`): all 21 server tools now run in the desktop app; on Windows all 17 engine tools passed on real files.
+- [ ] Next: native dialogs and folders, several windows, "Open with", batch folders, updates, signing research, photos from the phone by QR.
 
 ## Apps, stage 2: scanner (merged 2026-12-20)
 - Code: `web/src/lib/scan/`. Page finder `detect.ts`, flattening and looks `enhance.ts`, one long-lived worker (OpenCV 5 WASM, Apache-2.0, copied to `static/opencv`), pages kept in IndexedDB `office-lab-scan` as they are taken, export engines in `adapters/pdf/scan-pdf.ts` (no page cap).

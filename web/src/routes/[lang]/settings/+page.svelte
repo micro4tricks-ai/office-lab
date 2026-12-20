@@ -8,6 +8,7 @@
 	import { forgetAll, loadRecent, recent } from '#lib/recent.svelte.ts';
 	import { rememberLang, setKeepFiles, settings, setTheme } from '#lib/settings.svelte.ts';
 	import { VERSION } from '#lib/version.ts';
+	import { dropPack, getPack, loadPacks, packs } from '#lib/packs.svelte.ts';
 	import { facts, line } from '#lib/scan/facts.ts';
 	import CopyButton from '#lib/widgets/CopyButton.svelte';
 	import type { PageProps } from './$types';
@@ -18,6 +19,7 @@
 	let scanner = $state('');
 	onMount(() => {
 		loadRecent();
+		loadPacks();
 		scanner = line(facts());
 	});
 
@@ -71,6 +73,35 @@
 			</section>
 		</div>
 		<div class="stack">
+			{#if packs.list.length}
+				<section class="card setcard" aria-labelledby="s-packs">
+					<h2 class="h2" id="s-packs"><Ui name="package" />{t(lang, 'set.packs')}</h2>
+					<p class="muted">{t(lang, 'set.packsHint')}</p>
+					{#each packs.list as p (p.id)}
+						{@const name = t(lang, `pack.${p.id}`)}
+						{@const working = p.state === 'downloading' || p.state === 'unpacking'}
+						<div class="srow" data-testid="pack-{p.id}" data-state={p.state}>
+							<div class="stx">
+								<strong>{name}</strong>
+								<small>{p.name}</small>
+								<small>
+									{#if p.state === 'ready'}{p.source === 'system' ? t(lang, 'set.packSystem') : t(lang, 'set.packHere', { size: formatSize(lang, p.unpacked) })}
+									{:else if p.state === 'downloading'}{t(lang, 'pack.progress', { done: formatSize(lang, p.done), size: formatSize(lang, p.size) })}
+									{:else if p.state === 'unpacking'}{t(lang, 'pack.unpacking')}
+									{:else if p.state === 'failed'}{t(lang, `pack.error.${p.error ?? 'unpack'}`)}
+									{:else if p.state === 'unsupported'}{t(lang, 'pack.unsupported')}
+									{:else}{t(lang, 'set.packSize', { size: formatSize(lang, p.size) })}{/if}
+								</small>
+								{#if working}<div class="bar" style="--p:{p.state === 'unpacking' ? 100 : Math.max(2, (100 * p.done) / p.size)}%"><i></i></div>{/if}
+							</div>
+							{#if working}<button class="iconbtn" type="button" aria-label={t(lang, 'set.packStop', { name })} onclick={() => dropPack(p.id)}><Ui name="x" /></button>
+							{:else if p.state === 'ready' && p.source === 'pack'}<button class="iconbtn" type="button" aria-label={t(lang, 'set.packDelete', { name })} onclick={() => dropPack(p.id)}><Ui name="trash" /></button>
+							{:else if p.state === 'ready'}<span class="here"><Ui name="check-circle" w="fill" /></span>
+							{:else if p.state !== 'unsupported'}<button class="iconbtn" type="button" aria-label={t(lang, 'set.packGet', { name })} onclick={() => getPack(p.id)}><Ui name="download-simple" /></button>{/if}
+						</div>
+					{/each}
+				</section>
+			{/if}
 			<section class="card setcard" aria-labelledby="s-about">
 				<h2 class="h2" id="s-about"><Ui name="info" />{t(lang, 'set.about')}</h2>
 				<div class="about">
@@ -103,6 +134,15 @@
 		color: var(--ink);
 		font-weight: 600;
 		box-shadow: 0 1px 3px rgb(11 26 42 / 0.18);
+	}
+	.here {
+		width: var(--touch);
+		display: grid;
+		place-items: center;
+		color: var(--ok);
+	}
+	.srow .bar {
+		margin-top: 6px;
 	}
 	.facts {
 		font-family: ui-monospace, monospace;

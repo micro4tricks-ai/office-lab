@@ -1,4 +1,5 @@
 import { API_URL } from './config';
+import { platform } from './platform';
 import { ConvertError, type Adapter, type ErrorCode, type FileData, type NoteKey, type Options } from './registry/types';
 
 /** Codes the API returns (server/app/errors.py) mapped to what the page can explain. */
@@ -16,7 +17,9 @@ const KNOWN: Record<string, ErrorCode> = {
 	'too-many-files': 'too-many-files',
 	'daily-limit': 'daily-limit',
 	disabled: 'disabled',
-	unreachable: 'offline'
+	unreachable: 'offline',
+	engine: 'engine',
+	cancelled: 'cancelled'
 };
 const NOTES: NoteKey[] = ['kept-original', 'target-missed'];
 
@@ -49,6 +52,8 @@ function errorOf(status: number, body: ArrayBuffer | null): ConvertError {
 	return new ConvertError('unknown', `server ${status}`);
 }
 
+const active = new Set<XMLHttpRequest>();
+
 /** Only plain values go to the server (no files, no UI language). */
 const plain = (o: Options) =>
 	Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== 'uiLang' && (v === null || typeof v !== 'object')));
@@ -66,6 +71,9 @@ export function sendToServer(tool: string, up: Upload, options: Options, progres
 
 	return new Promise((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
+		active.add(xhr);
+		xhr.onloadend = () => active.delete(xhr);
+		xhr.onabort = () => reject(new ConvertError('cancelled'));
 		xhr.open('POST', `${API_URL}/api/convert/${encodeURIComponent(tool)}`);
 		xhr.responseType = 'arraybuffer';
 		xhr.upload.onprogress = (e) => e.lengthComputable && progress?.((0.9 * e.loaded) / e.total);
@@ -86,6 +94,14 @@ export function sendToServer(tool: string, up: Upload, options: Options, progres
 		xhr.ontimeout = () => reject(new ConvertError('timeout'));
 		xhr.send(form);
 	});
+}
+
+/** Stops what was sent and is not back yet. On the server it ends by itself; the desktop app stops its program. */
+export function cancelRemote() {
+	if (!active.size) return;
+	for (const x of active) x.abort();
+	active.clear();
+	if (platform() === 'desktop') fetch('/api/cancel', { method: 'POST' }).catch(() => {});
 }
 
 /** The registry's `load` for server tools. */

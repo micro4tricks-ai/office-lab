@@ -1,3 +1,4 @@
+import { cancelRemote } from '../remote';
 import { ConvertError, type FileData, type Options, type Tool } from '../registry/types';
 import type { WorkerRequest, WorkerResponse } from './convert.worker';
 import { prepare } from './prepare';
@@ -117,6 +118,7 @@ export function createRunner() {
 	}
 
 	function dispose() {
+		cancelRemote();
 		for (const w of [...idle, ...busy.keys()]) w.terminate();
 		for (const job of [...busy.values(), ...queue]) job.reject(new ConvertError('unknown', 'cancelled'));
 		idle.length = 0;

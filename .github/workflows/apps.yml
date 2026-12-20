@@ -52,6 +52,18 @@ jobs:
         env:
           APP_NAME: linux
           APP_EXECUTABLE: /opt/Office Lab/office-lab-desktop
+      # 740 MB of downloads: only when a commit says [engines], or by hand.
+      - name: Engine packs, downloaded and used for real
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[engines]')
+        run: xvfb-run -a npx playwright test -c playwright.apps.config.ts engines --workers 1
+        working-directory: web
+        env:
+          ENGINES: '1'
+          OFFICE_LAB_ONLY_PACKS: '1'
+          OFFICE_LAB_DEBUG: '1'
+          OFFICE_LAB_ENGINES: ${{ runner.temp }}/engines
+          APP_NAME: linux-engines
+          APP_EXECUTABLE: /opt/Office Lab/office-lab-desktop
       - name: The AppImage starts
         run: |
           chmod +x apps/desktop/dist/*.AppImage

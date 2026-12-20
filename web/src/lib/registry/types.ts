@@ -41,7 +41,10 @@ export type ErrorCode =
 	// Switched off in the admin dashboard.
 	| 'disabled'
 	// An ebook with the publisher's copy protection.
-	| 'drm';
+	| 'drm'
+	// Desktop app: the tool's helper program is not on the computer yet.
+	| 'engine'
+	| 'cancelled';
 
 export class ConvertError extends Error {
 	constructor(

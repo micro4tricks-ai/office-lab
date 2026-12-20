@@ -53,6 +53,9 @@ const MODELS = {
 };
 for (const [name, license] of Object.entries(MODELS)) seen.set(name, { name, version: '', license });
 
+// The helper programs the desktop app can download (apps/desktop/packs.json).
+for (const p of Object.values(JSON.parse(readFileSync(join(root, '../apps/desktop/packs.json'), 'utf8')))) seen.set(p.name, { name: p.name, version: p.version, license: p.licence });
+
 const byName = new Map([...seen.values()].map((p) => [p.name, p]));
 const list = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 writeFileSync(join(root, 'src/lib/licenses.json'), JSON.stringify(list, null, '\t') + '\n');

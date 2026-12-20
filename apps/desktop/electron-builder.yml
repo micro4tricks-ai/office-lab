@@ -3,8 +3,9 @@ productName: Office Lab
 directories:
   output: dist
 files:
-  - main.mjs
-  - local.mjs
+  - '*.mjs'
+  - packs.json
+  - srgb.icc
   - package.json
   - from: ../../web/build-app
     to: site
@@ -13,6 +14,10 @@ files:
       - '!models' # ~345 MB of AI models: downloaded on first use (stage 3)
       - '!admin'
       - '!**/_app/immutable/**/ort-wasm*' # unused second copy of the ONNX runtime (static/ort is used)
+extraResources: # Python reads these as plain files
+  - from: ../../server/app/scripts
+    to: scripts
+    filter: ['*.py']
 icon: ../../web/static/icons/icon-512.png
 win:
   target: [nsis, portable]

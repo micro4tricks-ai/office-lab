@@ -48,7 +48,11 @@ export function homeTools(cfg: SiteConfig = BUNDLED, all: Tool[] = registry): Ho
 	return cfg.tools
 		.filter((e) => e.enabled && byId.has(e.id) && CATEGORIES.includes(e.category))
 		.sort((a, b) => a.order - b.order)
-		.map((e) => ({ ...e, tool: byId.get(e.id)! }));
+		.map((e) => {
+			const tool = byId.get(e.id)!;
+			// The apps do some of the server's work themselves.
+			return { ...e, runsOn: tool.runtime === 'browser' ? 'device' : e.runsOn, tool };
+		});
 }
 
 /**

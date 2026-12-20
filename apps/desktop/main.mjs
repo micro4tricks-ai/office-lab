@@ -6,7 +6,10 @@ import { app, BrowserWindow, net, protocol, session, shell } from 'electron';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { sweep } from './engines.mjs';
 import { answer } from './local.mjs';
+import { start as startPacks } from './packs.mjs';
+import { cancel } from './run.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE = app.isPackaged ? join(here, 'site') : resolve(here, '../../web/build-app');
@@ -83,10 +86,13 @@ function createWindow() {
 
 app.whenReady().then(() => {
 	protocol.handle('app', serve);
+	startPacks(process.env.OFFICE_LAB_ENGINES ?? join(app.getPath('userData'), 'engines')).catch((e) => console.error('[office-lab] engines:', e));
+	sweep().catch(() => {});
 	// The camera and "copy" are the only permissions any tool needs.
 	const allowed = new Set(['media', 'clipboard-sanitized-write']);
 	session.defaultSession.setPermissionRequestHandler((wc, permission, done) => done(isOurs(wc.getURL()) && allowed.has(permission)));
 	createWindow();
 	app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow());
 });
+app.on('before-quit', cancel); // a conversion does not go on without its window
 app.on('window-all-closed', () => process.platform !== 'darwin' && app.quit());

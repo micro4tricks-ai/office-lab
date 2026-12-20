@@ -1,3 +1,5 @@
+import { engines } from '../adapters';
+import { IS_APP } from '../platform';
 import { onServer } from '../remote';
 import { MEDIA_HEIGHT, MEDIA_KBPS, MEDIA_QUALITY } from './media-tools';
 import type { OptionSpec, Tool } from './types';
@@ -9,6 +11,24 @@ import type { OptionSpec, Tool } from './types';
 type Spec = Omit<Tool, 'runtime' | 'engine' | 'load' | 'maxMB' | 'batch'> & { batch?: boolean };
 
 const server = (t: Spec): Tool => ({ runtime: 'server', engine: 'server', load: onServer(t.id), maxMB: 100, batch: true, ...t });
+
+/** In the apps this one needs no helper program: the app's own text reader takes every page. */
+const bigOcr = (t: Tool): Tool =>
+	!IS_APP
+		? t
+		: {
+				...t,
+				runtime: 'browser',
+				engine: 'ocr',
+				load: () => engines.ocr(),
+				params: { output: 'pdf', allPages: true },
+				options: t.options?.filter((o) => o.id === 'lang'),
+				batch: false,
+				i18n: {
+					ar: { ...t.i18n.ar, desc: 'اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته. الصفحات التي بها نص تبقى كما هي.' },
+					en: { ...t.i18n.en, desc: 'Make a scanned PDF searchable and copyable, any number of pages. Pages that already have text stay as they are.' }
+				}
+			};
 
 const pdfa: OptionSpec = { id: 'pdfa', type: 'checkbox', label: { ar: 'PDF/A للأرشفة', en: 'PDF/A for archiving' }, default: false };
 const landscape: OptionSpec = { id: 'landscape', type: 'checkbox', label: { ar: 'الصفحة بالعرض', en: 'Landscape' }, default: false };
@@ -255,7 +275,8 @@ export const serverTools: Tool[] = [
 			en: { title: 'Repair PDF', desc: 'Try to fix a damaged PDF that won’t open by recovering what can still be read.', keywords: ['repair pdf', 'fix pdf', 'corrupted pdf'] }
 		}
 	}),
-	server({
+	bigOcr(
+		server({
 		id: 'ocr-pdf-server',
 		category: 'ocr',
 		from: ['pdf'],
@@ -280,7 +301,8 @@ export const serverTools: Tool[] = [
 			ar: { title: 'OCR لملفات PDF الكبيرة', desc: 'اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته (OCRmyPDF)، مع تعديل الصفحات المائلة.', keywords: ['ocr', 'pdf ممسوح', 'بحث في pdf', 'ocrmypdf'] },
 			en: { title: 'OCR for large PDFs', desc: 'Make a scanned PDF searchable and copyable, any number of pages (OCRmyPDF), and straighten tilted pages.', keywords: ['ocr', 'scanned pdf', 'searchable pdf', 'ocrmypdf'] }
 		}
-	}),
+	})
+	),
 	server({
 		id: 'ebook-convert',
 		category: 'ebook',
