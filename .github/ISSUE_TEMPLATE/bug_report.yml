@@ -25,8 +25,8 @@ body:
   - type: input
     id: device
     attributes:
-      label: Device and browser · الجهاز والمتصفح
-      placeholder: e.g. Android 14, Chrome 130 / Windows 11, Edge
+      label: Device, system and app version · الجهاز والنظام وإصدار البرنامج
+      placeholder: e.g. Windows 11, Office Lab 0.1.0 / Android 16 phone
   - type: dropdown
     id: lang
     attributes:

@@ -1,10 +1,12 @@
 # Office Lab / «المعمل» — notes for Claude
 
-Open-source, privacy-first file converter for offices. Arabic-first (RTL), English second.
-Spec: `docs/BUILD_PROMPT.md`. State + next step: `docs/PROGRESS.md`.
+Free, open-source, offline apps for office files: Windows, Linux, Android. Arabic-first (RTL), English second.
+**Plan (source of truth): `office-lab-apps-roadmap.md`**: one stage at a time, stop for the owner's approval after each.
+Owner's decision 2026-12-20: apps only. The website and the server version are not developed further; leave them working.
+State + next step: `docs/PROGRESS.md`. `docs/BUILD_PROMPT.md` is the original website spec (history).
 
 ## Session rules (summary of BUILD_PROMPT §2)
-- Start by reading only this file, `docs/PROGRESS.md`, and the current phase in `docs/BUILD_PROMPT.md`.
+- Start by reading only this file, `docs/PROGRESS.md`, and the current stage in `office-lab-apps-roadmap.md`.
 - Never read `node_modules`, `build`, `.svelte-kit`, lockfiles, WASM/binaries, big fixtures. Pipe long output through `tail -n 40`.
 - One phase per session. When acceptance passes: update PROGRESS.md, commit, push, stop with a ≤8-line summary.
 - Every tool lives ONLY in `web/src/lib/registry/tools.ts`; UI, routes and SEO pages come from it.
@@ -12,6 +14,11 @@ Spec: `docs/BUILD_PROMPT.md`. State + next step: `docs/PROGRESS.md`.
 - Lazy-load heavy libs; first load < 300 KB JS. No third-party CDNs at runtime — self-host fonts/WASM/models.
 - All UI strings in `web/src/lib/i18n/{ar,en}.json` (same keys — a unit test checks it).
 - Run the tests before claiming anything works. Commit per task, push at phase end.
+
+## Apps
+- `apps/desktop` = Electron (Windows, Linux); `apps/android` = Capacitor. Both load `web/build-app` (`APP=1 npm run build`: no service worker, CSP in the page).
+- Platform differences only in `web/src/lib/platform/`.
+- Tests inside the apps: `npx playwright test -c playwright.apps.config.ts` (desktop; `APP_EXECUTABLE` = a packaged app). Linux + Android run in `.github/workflows/apps.yml` on branches named `apps-*` (no Android SDK on the owner's PC).
 
 ## SvelteKit 3 gotchas (this repo)
 - Kit config lives in `web/vite.config.ts` (`sveltekit({...})`), no `svelte.config.js`.

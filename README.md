@@ -2,82 +2,106 @@
 
 <div dir="rtl">
 
-**المعمل** أدوات مجانية ومفتوحة المصدر لتحويل ملفات المكاتب ومعالجتها: الصور، وPDF، والمستندات، والبيانات.
-الأدوات التي تعمل في المتصفح لا ترفع ملفك إلى أي مكان؛ كل شيء يحدث على جهازك.
+**المعمل** برنامج مجاني ومفتوح المصدر لملفات المكاتب: PDF والصور والمستندات والجداول والصوت والفيديو.
+يعمل على جهازك **دون إنترنت ودون حساب**، ولا يرفع ملفاتك إلى أي مكان. بلا إعلانات وبلا ميزات مدفوعة.
 
-![الصفحة الرئيسية للمعمل](docs/screenshots/home-ar.png)
+**ويندوز · لينكس · أندرويد (هاتف وتابلت)**
 
-- **ثبّته كتطبيق** على الكمبيوتر أو الموبايل، ويعمل بدون إنترنت، ويستقبل الملفات من قائمة «مشاركة».
-- **سلاسل الأدوات:** عدة تحويلات بضغطة واحدة (مثل صور الآيفون ← JPG ← ضغط ← PDF واحد)، وتحفظ سلسلتك.
-- **الصوت والفيديو:** تحويل إلى MP4/MP3، ضغط، قص، كتم، تدوير، فيديو إلى GIF — في المتصفح؛ والملفات الكبيرة والصيغ القديمة (AVI، WMV، AMR…) على الخادم بـ FFmpeg.
-- **محادثة واتساب إلى PDF** بالفقاعات والتواريخ والصور، وقابل للبحث.
-- **ذكاء اصطناعي على جهازك:** إزالة خلفية الصور وتكبيرها (Real-ESRGAN) بدون رفع.
-- **واجهة برمجة (API) بمفاتيح** في نسخة الخادم، موثّقة في صفحة «واجهة البرمجة».
-- **النسخة الثابتة (المتصفح فقط):** تُنشر على GitHub Pages — https://micro4tricks-ai.github.io/office-lab/
-- **نسخة الخادم (Docker):** للتحويلات الثقيلة (Office ↔ PDF، PDF → Word، الكتب الإلكترونية، OCR للملفات الكبيرة…). التشغيل: `docker compose -f deploy/docker-compose.yml up -d --build` ثم http://localhost — والتركيب على VPS في `deploy/HOSTINGER.md`.
+> **الحالة: قيد التطوير، ولا توجد نسخة للتنزيل بعد.** النسخ التجريبية فتحت واختُبرت على ويندوز 11 وUbuntu 24.04 ومحاكي أندرويد 16. عند صدور أول نسخة ستجدها في صفحة [Releases](https://github.com/micro4tricks-ai/office-lab/releases).
 
-### التشغيل محليًا
-</div>
+| النسخة التجريبية على ويندوز | على أندرويد |
+|---|---|
+| <img src="docs/screenshots/app-windows.png" width="620" alt="النسخة التجريبية على ويندوز"> | <img src="docs/screenshots/app-android.png" width="190" alt="النسخة التجريبية على أندرويد"> |
 
-```bash
-cd web
-npm install
-npm run dev
-```
+الشكل في الصور مؤقت؛ التصميم الجديد هو المرحلة الحالية.
 
-<div dir="rtl">
+### ما الذي يعمل الآن في النسخة التجريبية
 
-> الحالة الحالية: 101 أداة (81 في المتصفح و20 في نسخة الخادم). راجع `docs/PROGRESS.md` و`docs/FORMATS.md`.
+- **PDF:** دمج، وتقسيم، وترتيب، وتوقيع، وتعبئة نماذج، وضغط، وحماية بكلمة مرور، وإخفاء معلومات، وتحويل إلى صور.
+- **OCR** بالعربية والإنجليزية للصور وملفات PDF الممسوحة، والبيانات اللازمة داخل البرنامج.
+- **الصور:** تحويل (ومنها HEIC)، وضغط، وتغيير الحجم، وعلامة مائية، وحذف بيانات الموقع.
+- **الجداول والمستندات:** Excel وCSV وJSON وWord وMarkdown، ودمج الجداول وتنظيفها.
+- **الصوت والفيديو:** MP4 وMP3، وضغط، وقص، وتدوير، وتحويل إلى GIF.
+- **أدوات مكتبية:** التفقيط، والتاريخ الهجري، وحاسبة ضريبة بأي نسبة، وQR، وباركود، ومحادثة واتساب إلى PDF.
 
-| أداة (دمج PDF) | سلاسل الأدوات | على الموبايل |
-|---|---|---|
-| ![](docs/screenshots/tool-ar.png) | ![](docs/screenshots/chains-ar.png) | ![](docs/screenshots/phone-ar.png) |
+### خطة العمل
+
+- [x] المرحلة 0: الفحص والتجربة على المنصات الثلاث ([النتيجة وجدول الأدوات الـ114](docs/APPS-STAGE-0.md))
+- [ ] المرحلة 1: تصميم جديد للبرنامج
+- [ ] المرحلة 2: ماسح ضوئي بالكاميرا ينتج PDF
+- [ ] المرحلة 3: برنامج ويندوز ولينكس، ومنه تحويل Word وExcel وPowerPoint والكتب دون إنترنت
+- [ ] المرحلة 4: تطبيق أندرويد
+- [ ] المرحلة 5: الإصدار الأول
+
+التفاصيل في [خطة البرامج](office-lab-apps-roadmap.md).
+
+وجدت مشكلة أو لديك فكرة؟ [افتح بلاغًا](https://github.com/micro4tricks-ai/office-lab/issues/new/choose).
 
 </div>
 
 ---
 
-**Office Lab** is a free, open-source toolkit for everyday office files — images, PDF, documents and data.
-Browser tools never upload your file: everything runs on your device.
+**Office Lab** is a free, open-source app for everyday office files: PDF, images, documents, spreadsheets, audio and video.
+It runs on your own device, **offline and without an account**, and never uploads your files. No ads, nothing to buy.
 
-![Office Lab in English, dark mode](docs/screenshots/home-en-dark.png)
+**Windows · Linux · Android (phone and tablet)**
 
-- **Installable app (PWA):** works offline, and receives files from the phone's Share menu.
-- **Tool chains:** several conversions in one go (e.g. HEIC → JPG → compress → one PDF), saved as presets.
-- **Audio & video:** to MP4/MP3, compress, trim, mute, rotate, video → GIF in the browser (WebCodecs);
-  big files and old formats (AVI, WMV, AMR…) on the server with FFmpeg.
-- **WhatsApp chat → PDF** with bubbles, dates and photos, searchable.
-- **On-device AI:** background removal and upscaling (Real-ESRGAN), nothing uploaded.
-- **HTTP API with keys** in the server version, documented on the site's API page.
-- **SEO:** a prerendered page per tool and language, sitemap.xml, Open Graph pictures. Every tool and
-  format is listed in [`docs/FORMATS.md`](docs/FORMATS.md) (generated from the registry).
+> **Status: in development, nothing to download yet.** Trial builds run on Windows 11, Ubuntu 24.04 and an Android 16 emulator. The first release will appear under [Releases](https://github.com/micro4tricks-ai/office-lab/releases).
 
-- **Static site (browser-only):** deployed to GitHub Pages — https://micro4tricks-ai.github.io/office-lab/
-- **Server version (Docker):** heavy conversions (Office ↔ PDF, PDF → Word, ebooks, OCR for long scans…).
-  `docker compose -f deploy/docker-compose.yml up -d --build` → http://localhost. VPS guide: `deploy/HOSTINGER.md` (Arabic).
+### What already works in the trial builds
 
-### Run locally
+- **PDF:** merge, split, organize, sign, fill forms, compress, protect, redact, turn into images.
+- **OCR** in Arabic and English for photos and scanned PDFs, with the language data included.
+- **Images:** convert (HEIC too), compress, resize, watermark, remove location data.
+- **Spreadsheets and documents:** Excel, CSV, JSON, Word, Markdown; merge and clean tables.
+- **Audio and video:** MP4, MP3, compress, trim, rotate, GIF.
+- **Office helpers:** amounts in Arabic words, Hijri dates, a tax calculator for any rate, QR codes, barcodes, WhatsApp chat to PDF.
+
+Next: a new design, a camera scanner, Office and ebook conversion on the desktop, then the first release. See the [apps roadmap](office-lab-apps-roadmap.md) and the [stage 0 report with all 114 tools](docs/APPS-STAGE-0.md) (Arabic).
+
+### Build from source
+
+Needs Node.js 24. The Android app also needs JDK 21 and the Android SDK.
+
+```bash
+# The shared interface and tools
+cd web
+npm ci
+APP=1 npm run build        # → web/build-app
+
+# Windows or Linux
+cd ../apps/desktop
+npm ci
+npm start                  # run it
+npm run dist               # installers in apps/desktop/dist
+
+# Android (trial APK)
+cd ../android
+npm ci
+npm run sync
+cd android && ./gradlew assembleDebug
+```
+
+In PowerShell, set the variable first: `$env:APP = '1'`.
+
+Tests:
 
 ```bash
 cd web
-npm install
-npm run dev            # http://localhost:5173
-npm run check          # type check
-npx vitest run         # unit tests
-npx playwright test    # end-to-end (after a build)
-node scripts/make-images.mjs                          # Open Graph pictures + app icons
-node scripts/screenshots.mjs http://localhost:4173/   # README screenshots (from a running preview)
+npm run check                                          # types
+npx vitest run                                         # unit tests
+npx playwright test -c playwright.apps.config.ts       # every on-device tool, inside the desktop app
 ```
 
 ### Layout
 
 | Path | What |
 |---|---|
-| `web/` | SvelteKit static site — registry, adapters, workers, i18n |
-| `server/` | FastAPI conversion API (Docker image with calibre, pandoc, OCRmyPDF, Ghostscript, qpdf) |
-| `deploy/` | docker compose (Caddy + API + Gotenberg), Caddyfile, VPS install script and guide |
-| `docs/` | Build spec, progress log, supported formats |
-| `.github/workflows/` | CI (build + tests) and GitHub Pages deploy |
+| `apps/desktop/` | Windows and Linux app (Electron) |
+| `apps/android/` | Android app (Capacitor) |
+| `web/` | The interface and the on-device tools, shared by all apps (SvelteKit) |
+| `server/`, `deploy/` | An earlier server version. Not developed further; its conversion code is the base for the desktop engines |
+| `docs/` | Reports, progress log, supported formats |
 
 ### License
 

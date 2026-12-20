@@ -1,5 +1,6 @@
 # Progress
-Current phase: done through 6; now the owner's roadmap (`office-lab-roadmap.md`, the source of truth for this work).
+Current work: **the apps** (`office-lab-apps-roadmap.md`, the source of truth since 2026-12-20). Stage 0 approved; stage 1 (new design) in progress.
+The website and server phases below are finished history; the owner stopped developing them on 2026-12-20.
 Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done, live), Stage 2 (done, live), then Stage 3 Part B (admin dashboard: done, awaiting the owner's OK).
 
 ## Done
