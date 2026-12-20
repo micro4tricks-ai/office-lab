@@ -12,14 +12,14 @@ test('root sends visitors to Arabic', async ({ page }) => {
 
 test('home works in both languages, switched in Settings and remembered', async ({ page }) => {
 	await page.goto('ar/');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('المعمل');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('رزمة');
 	await page.goto('ar/settings/');
 	await page.getByRole('link', { name: 'English' }).click();
 	await expect(page).toHaveURL(/\/en\/settings\/$/);
 	await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 	await page.goto('./');
 	await expect(page).toHaveURL(/\/en\/$/);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Office Lab');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rizma');
 });
 
 test('search finds tools by name first, then close ones', async ({ page }) => {
@@ -221,7 +221,7 @@ test('download all as ZIP with two outputs', async ({ page }) => {
 	await page.getByTestId('run').click();
 	const dl = page.waitForEvent('download');
 	await page.getByRole('button', { name: 'Save all (ZIP)' }).click();
-	expect((await dl).suggestedFilename()).toBe('office-lab.zip');
+	expect((await dl).suggestedFilename()).toBe('rizma.zip');
 });
 
 for (const path of ['ar/', 'en/', 'ar/txt-to-html/', 'ar/files/', 'ar/pipelines/', 'ar/settings/', 'ar/scan/', 'en/licenses/']) {

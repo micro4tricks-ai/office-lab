@@ -113,8 +113,8 @@ const PDF = ['pdf'];
 const PICTURES = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'bmp', 'tif', 'tiff'];
 const OFFICE = { 'word-to-pdf': ['doc', 'docx', 'odt', 'rtf'], 'excel-to-pdf': ['xls', 'xlsx', 'ods'], 'powerpoint-to-pdf': ['ppt', 'pptx', 'odp'] };
 const WORDS = {
-	ar: { merge: 'دمج في ملف PDF واحد (المعمل)', compress: 'ضغط (المعمل)', pdf: 'تحويل إلى PDF (المعمل)' },
-	en: { merge: 'Merge into one PDF (Office Lab)', compress: 'Compress (Office Lab)', pdf: 'Convert to PDF (Office Lab)' }
+	ar: { merge: 'دمج في ملف PDF واحد (رزمة)', compress: 'ضغط (رزمة)', pdf: 'تحويل إلى PDF (رزمة)' },
+	en: { merge: 'Merge into one PDF (Rizma)', compress: 'Compress (Rizma)', pdf: 'Convert to PDF (Rizma)' }
 };
 /** The portable version unpacks itself somewhere new each time: its own file is the one to start. */
 const program = () => process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath;
@@ -123,7 +123,7 @@ const actions = (w) => [
 	...PICTURES.flatMap((e) => [[e, 'pdf', w.pdf, 'image-to-pdf'], [e, 'compress', w.compress, 'compress-image']]),
 	...Object.entries(OFFICE).flatMap(([tool, list]) => list.map((e) => [e, 'pdf', w.pdf, tool]))
 ];
-const verbKey = (ext, verb) => `${CLASSES}\\SystemFileAssociations\\.${ext}\\shell\\OfficeLab.${verb}`;
+const verbKey = (ext, verb) => `${CLASSES}\\SystemFileAssociations\\.${ext}\\shell\\Rizma.${verb}`;
 const APP_KEY = () => `${CLASSES}\\Applications\\${basename(program())}`;
 const reg = (...args) => new Promise((done) => execFile(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'reg.exe'), args, { windowsHide: true }, (e, out) => done({ ok: !e, out: String(out) })));
 /** Many values at once: one .reg file instead of a hundred programs. */
@@ -161,7 +161,7 @@ async function setMenu(on, lang) {
 		[`${verbKey(ext, verb)}\\command`, { '': `"${exe}" --tool=${tool} "%1"` }]
 	]);
 	const types = Object.fromEntries([...new Set(all.map(([ext]) => `.${ext}`))].map((e) => [e, '']));
-	entries.push([APP_KEY(), { FriendlyAppName: 'Office Lab' }], [`${APP_KEY()}\\shell\\open\\command`, { '': `"${exe}" "%1"` }], [`${APP_KEY()}\\SupportedTypes`, types]);
+	entries.push([APP_KEY(), { FriendlyAppName: 'Rizma' }], [`${APP_KEY()}\\shell\\open\\command`, { '': `"${exe}" "%1"` }], [`${APP_KEY()}\\SupportedTypes`, types]);
 	return importReg(entries);
 }
 

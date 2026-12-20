@@ -30,7 +30,7 @@ export async function loadPdf(file: FileData, password?: string): Promise<PDFDoc
 }
 
 export async function savePdf(doc: PDFDocument): Promise<Uint8Array> {
-	doc.setProducer('Office Lab');
+	doc.setProducer('Rizma');
 	return doc.save({ useObjectStreams: true });
 }
 

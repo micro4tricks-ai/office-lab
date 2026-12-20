@@ -2,7 +2,7 @@
 export const SAMPLE = {
 	ar: `# تقرير الزيارة الشهرية
 
-هذا مثال يوضح ما يدعمه **المعمل**: عناوين، قوائم، جداول، أكواد، معادلات ورسوم.
+هذا مثال يوضح ما يدعمه **رزمة**: عناوين، قوائم، جداول، أكواد، معادلات ورسوم.
 اكتب بالعربية أو بالإنجليزية — كل فقرة تأخذ اتجاهها تلقائيًا.
 
 This English paragraph stays left-to-right inside an Arabic document.
@@ -44,7 +44,7 @@ const total = items.reduce((s, i) => s + i.cost, 0);
 `,
 	en: `# Monthly visit report
 
-This sample shows what **Office Lab** supports: headings, lists, tables, code, math and diagrams.
+This sample shows what **Rizma** supports: headings, lists, tables, code, math and diagrams.
 Write in English or Arabic — every paragraph picks its own direction.
 
 فقرة عربية داخل مستند إنجليزي تبقى من اليمين لليسار.

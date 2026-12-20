@@ -53,7 +53,7 @@ const adapter: Adapter = {
 			}
 			progress?.(Math.min(0.9, done / objects.length));
 		}
-		doc.setProducer('Office Lab');
+		doc.setProducer('Rizma');
 		const bytes = await doc.save({ useObjectStreams: true });
 		if (bytes.length >= input.bytes.length) return [{ ...pdfOut(input.name, input.bytes), note: 'kept-original' }];
 		return [pdfOut(input.name, bytes)];

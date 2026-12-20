@@ -1,6 +1,6 @@
 {
-	"appId": "io.github.micro4tricks_ai.officelab",
-	"appName": "المعمل",
+	"appId": "io.github.micro4tricks_ai.rizma",
+	"appName": "رزمة",
 	"webDir": "www",
 	"android": { "backgroundColor": "#f6f5f1" }
 }

@@ -21,13 +21,13 @@
 <svelte:head>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own fixed line -->
 	{#if IS_APP}{@html GO}{/if}
-	<title>المعمل · Office Lab</title>
+	<title>رزمة · Rizma</title>
 	{#if SITE_ORIGIN}<link rel="canonical" href={absolute(`${BASE}/ar/`)} />{/if}
 	<noscript><meta http-equiv="refresh" content="0; url=./ar/" /></noscript>
 </svelte:head>
 
 {#if !IS_APP}
 <main style="padding:2rem;text-align:center">
-	<a href="./ar/">المعمل — اذهب إلى الموقع</a> · <a href="./en/" lang="en">Office Lab — Go to the site</a>
+	<a href="./ar/">رزمة — اذهب إلى الموقع</a> · <a href="./en/" lang="en">Rizma — Go to the site</a>
 </main>
 {/if}

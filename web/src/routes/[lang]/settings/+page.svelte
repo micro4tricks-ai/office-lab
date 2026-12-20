@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import Logo from '#lib/components/Logo.svelte';
 	import Ui from '#lib/components/Ui.svelte';
 	import { REPO_URL } from '#lib/config.ts';
 	import { formatSize, t } from '#lib/i18n/index.ts';
@@ -122,7 +123,7 @@
 			<section class="card setcard" aria-labelledby="s-about">
 				<h2 class="h2" id="s-about"><Ui name="info" />{t(lang, 'set.about')}</h2>
 				<div class="about">
-					<span class="logo"><Ui name="flask" w="fill" /></span>
+					<Logo />
 					<div class="grow"><strong>{t(lang, 'app.name')}</strong><div class="muted">{t(lang, 'set.version')} <span class="num">{VERSION}</span>. {t(lang, 'set.promise')}</div></div>
 				</div>
 				<a class="srow" href={resolve('/[lang]/privacy', { lang }) + '/'}><span class="stx"><strong>{t(lang, 'privacy.title')}</strong><small>{t(lang, 'set.privacyHint')}</small></span><Ui name={chevron} w="bold" /></a>

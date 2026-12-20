@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs in web/ with a device connected: installs the test app and runs the tool tests inside it.
 set -uo pipefail
-id=io.github.micro4tricks_ai.officelab
+id=io.github.micro4tricks_ai.rizma
 adb install -r ../apps/android/out/test.apk || exit 1
 adb shell dumpsys webviewupdate | grep -i "current webview"
 # The global limit ends a stuck run while its results can still be written.

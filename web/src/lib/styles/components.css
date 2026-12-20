@@ -1,4 +1,4 @@
-/* Office Lab «المعمل» — components. Needs tokens.css. Logical properties only, so the same rules serve RTL and LTR.
+/* Rizma «رزمة» — components. Needs tokens.css. Logical properties only, so the same rules serve RTL and LTR.
    Sections: base · shell · buttons · fields · home · tool page · files in order · page editor · results · notes ·
    overlays · scanner · lists (files, chains, settings) · responsive rules. */
 
@@ -20,8 +20,8 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .page{padding:18px 28px 40px;max-width:1920px;margin-inline:auto;width:100%;flex:1 0 auto;display:flex;flex-direction:column}
 .rail{background:var(--card);display:flex;flex-direction:column;align-items:center;padding:16px 0 12px;gap:4px;padding-inline-start:env(safe-area-inset-left)}
 .brand{min-width:48px;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:700;font-size:var(--fs-sm);margin-bottom:14px}
-.logo{width:42px;height:42px;border-radius:14px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center}
-.logo .ui{width:24px;height:24px}
+.logo{width:42px;height:42px;border-radius:14px;background:#0f6e66;display:grid;place-items:center}
+.logo .ui{width:30px;height:30px}
 .brand.mob{display:none}
 .nav{display:flex;flex-direction:column;gap:6px;align-items:center}
 .navi{width:76px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-xs);font-weight:500;color:var(--muted);text-align:center;line-height:1.25}
@@ -453,7 +453,7 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
 .meter i{display:block;height:100%;width:var(--w);background:var(--brand);border-radius:4px}
 .about{display:flex;align-items:center;gap:14px}
 .about .logo{width:56px;height:56px;border-radius:18px}
-.about .logo .ui{width:32px;height:32px}
+.about .logo .ui{width:40px;height:40px}
 
 /* ---------- extras ---------- */
 .hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px;margin-top:10px}
@@ -514,7 +514,7 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
   .top{flex-wrap:wrap;gap:10px}
   .brand.mob{display:flex;flex-direction:row;gap:9px;font-size:var(--fs-xl);margin:0;min-height:48px}
   .brand.mob .logo{width:36px;height:36px;border-radius:12px}
-  .brand.mob .logo .ui{width:21px;height:21px}
+  .brand.mob .logo .ui{width:26px;height:26px}
   .search{order:3;flex:1 0 100%;max-width:none}
   .tabswrap{margin-inline:-12px;margin-top:10px}
   .tabs{padding-inline:12px}

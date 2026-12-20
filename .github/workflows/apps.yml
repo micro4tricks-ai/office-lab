@@ -45,13 +45,13 @@ jobs:
         working-directory: apps/desktop
       - run: ls -l apps/desktop/dist/*.AppImage apps/desktop/dist/*.deb
       - name: Install the .deb as a user would
-        run: sudo apt-get update -q && sudo apt-get install -y ./apps/desktop/dist/*.deb && ls "/opt/Office Lab" | head -40
+        run: sudo apt-get update -q && sudo apt-get install -y ./apps/desktop/dist/*.deb && ls "/opt/Rizma" | head -40
       - name: Tool tests inside the installed app
         run: xvfb-run -a npx playwright test -c playwright.apps.config.ts
         working-directory: web
         env:
           APP_NAME: linux
-          APP_EXECUTABLE: /opt/Office Lab/office-lab-desktop
+          APP_EXECUTABLE: /opt/Rizma/rizma
       # 740 MB of downloads: only when a commit says [engines], or by hand.
       - name: Engine packs, downloaded and used for real
         if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[engines]')
@@ -63,7 +63,7 @@ jobs:
           OFFICE_LAB_DEBUG: '1'
           OFFICE_LAB_ENGINES: ${{ runner.temp }}/engines
           APP_NAME: linux-engines
-          APP_EXECUTABLE: /opt/Office Lab/office-lab-desktop
+          APP_EXECUTABLE: /opt/Rizma/rizma
       - name: The AppImage starts
         run: |
           chmod +x apps/desktop/dist/*.AppImage
@@ -116,7 +116,7 @@ jobs:
           node sync.mjs && cd android
           build() { bash ./gradlew -I ../mirror.init.gradle --no-daemon -q assembleDebug bundleRelease; }
           build || { sleep 60; build; } || { sleep 180; build; }
-          mkdir -p ../out && cp app/build/outputs/apk/debug/app-debug.apk ../out/office-lab-trial.apk
+          mkdir -p ../out && cp app/build/outputs/apk/debug/app-debug.apk ../out/rizma-trial.apk
           ls -l ../out app/build/outputs/bundle/release
         working-directory: apps/android
       - name: The test copy, with the models
@@ -127,7 +127,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-trial
-          path: apps/android/out/office-lab-trial.apk
+          path: apps/android/out/rizma-trial.apk
           retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

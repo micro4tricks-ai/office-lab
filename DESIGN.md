@@ -1,4 +1,4 @@
-# Office Lab «المعمل» design system (direction C2, "colour tiles")
+# Rizma «رزمة» design system (direction C2, "colour tiles")
 
 The owner chose this design on 2026-12-20. It is the interface of the apps; the code is in `web/src`.
 
@@ -16,7 +16,7 @@ The Scanner (`web/src/lib/scan/`) uses the scanner classes in `components.css`.
 
 ## 1. The idea
 
-Office Lab is a drawer of small, friendly apps. Every tool is a coloured app tile; you find the tile, it opens, you finish, you leave.
+Rizma is a drawer of small, friendly apps. Every tool is a coloured app tile; you find the tile, it opens, you finish, you leave.
 
 - **The tile is the identity.** Tools are recognised by tile colour and drawing first, name second. Colour means file family (red = PDF pages, blue-ink = edit and sign, teal = images, green = tables, orange = OCR, amber = office helpers, rose = media, slate = files and data, brown = e-books).
 - **White cards on a light grey page.** Cards group, they do not decorate. One soft shadow, large radii, plenty of air inside.

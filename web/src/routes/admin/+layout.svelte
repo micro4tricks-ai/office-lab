@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import Logo from '#lib/components/Logo.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { HAS_SERVER } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.ts';
@@ -37,7 +38,7 @@
 <header class="bar">
 	<div class="container row">
 		<a class="brand" href={resolve('/admin') + '/'}>
-			<span class="logo"><Icon name="flask" size={18} /></span>
+			<Logo />
 			{t(lang, 'admin.title')}
 		</a>
 		<nav class="actions" aria-label={t(lang, 'nav.settings')}>
@@ -83,14 +84,17 @@
 		text-decoration: none;
 		min-height: var(--tap);
 	}
-	.logo {
+	.bar :global(.logo) {
 		display: grid;
 		place-items: center;
 		width: 30px;
 		height: 30px;
 		border-radius: 8px;
-		background: var(--accent);
-		color: var(--on-accent);
+		background: #0f6e66;
+	}
+	.bar :global(.logo svg) {
+		width: 24px;
+		height: 24px;
 	}
 	.actions {
 		display: flex;

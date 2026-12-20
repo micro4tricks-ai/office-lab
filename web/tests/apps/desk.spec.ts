@@ -12,7 +12,8 @@ test.skip(process.env.APP_SHELL === 'android', 'desktop only');
 const fx = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
 const desktop = resolve(import.meta.dirname, '../../../apps/desktop');
 const packaged = process.env.APP_EXECUTABLE;
-const exe = packaged ?? (createRequire(join(desktop, 'package.json'))('electron') as string);
+// Electron is not installed where the Android app is tested, and this file is read there too.
+const exe = packaged ?? (process.env.APP_SHELL === 'android' ? '' : createRequire(join(desktop, 'package.json'))('electron') as string);
 const args = (...more: string[]) => [...(packaged ? [] : [desktop]), ...(process.env.APP_NO_SANDBOX ? ['--no-sandbox'] : []), ...more];
 const temp = (what: string) => mkdtempSync(join(tmpdir(), `office-lab-${what}-`));
 
@@ -132,11 +133,11 @@ test('Windows right-click actions: on, then off without a trace', async () => {
 		const sw = page.getByRole('switch', { name: /Right-click actions/ });
 		await sw.click();
 		await expect(sw).toHaveAttribute('aria-checked', 'true');
-		expect(asked('SystemFileAssociations\\.pdf\\shell\\OfficeLab.merge')).toContain('--tool=merge-pdf "%1"');
-		expect(asked('SystemFileAssociations\\.docx\\shell\\OfficeLab.pdf')).toContain('Convert to PDF (Office Lab)');
+		expect(asked('SystemFileAssociations\\.pdf\\shell\\Rizma.merge')).toContain('--tool=merge-pdf "%1"');
+		expect(asked('SystemFileAssociations\\.docx\\shell\\Rizma.pdf')).toContain('Convert to PDF (Rizma)');
 		await sw.click();
 		await expect(sw).toHaveAttribute('aria-checked', 'false');
-		for (const k of ['SystemFileAssociations\\.pdf\\shell\\OfficeLab.merge', 'SystemFileAssociations\\.docx\\shell\\OfficeLab.pdf', 'SystemFileAssociations\\.heic\\shell\\OfficeLab.compress']) expect(asked(k)).toBe('');
+		for (const k of ['SystemFileAssociations\\.pdf\\shell\\Rizma.merge', 'SystemFileAssociations\\.docx\\shell\\Rizma.pdf', 'SystemFileAssociations\\.heic\\shell\\Rizma.compress']) expect(asked(k)).toBe('');
 	});
 });
 

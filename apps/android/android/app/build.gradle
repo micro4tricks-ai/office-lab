@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "io.github.micro4tricks_ai.officelab"
+    namespace = "io.github.micro4tricks_ai.rizma"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.micro4tricks_ai.officelab"
+        applicationId "io.github.micro4tricks_ai.rizma"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

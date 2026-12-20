@@ -1,9 +1,9 @@
-# المعمل · Office Lab
+# رزمة · Rizma
 
 <div dir="rtl">
 
-**المعمل** برنامج مجاني ومفتوح المصدر لملفات المكاتب: PDF والصور والمستندات والجداول والصوت والفيديو.
-يعمل على جهازك **دون إنترنت ودون حساب**، ولا يرفع ملفاتك إلى أي مكان. بلا إعلانات وبلا ميزات مدفوعة.
+**رزمة** برنامج مجاني ومفتوح المصدر لملفات المكاتب: PDF والصور والمستندات والجداول والصوت والفيديو.
+تعمل على جهازك **دون إنترنت ودون حساب**، ولا ترفع ملفاتك إلى أي مكان. بلا إعلانات وبلا ميزات مدفوعة.
 
 **ويندوز · لينكس · أندرويد (هاتف وتابلت)**
 
@@ -13,7 +13,7 @@
 |---|---|
 | <img src="docs/screenshots/app-windows.png" width="620" alt="النسخة التجريبية على ويندوز"> | <img src="docs/screenshots/app-android.png" width="190" alt="النسخة التجريبية على أندرويد"> |
 
-الشكل في الصور مؤقت؛ التصميم الجديد هو المرحلة الحالية.
+الصور من نسخة تجريبية أقدم، قبل التصميم الجديد والاسم الجديد.
 
 ### ما الذي يعمل الآن في النسخة التجريبية
 
@@ -27,8 +27,8 @@
 ### خطة العمل
 
 - [x] المرحلة 0: الفحص والتجربة على المنصات الثلاث ([النتيجة وجدول الأدوات الـ114](docs/APPS-STAGE-0.md))
-- [ ] المرحلة 1: تصميم جديد للبرنامج
-- [ ] المرحلة 2: ماسح ضوئي بالكاميرا ينتج PDF
+- [x] المرحلة 1: تصميم جديد للبرنامج
+- [x] المرحلة 2: ماسح ضوئي بالكاميرا ينتج PDF
 - [ ] المرحلة 3: برنامج ويندوز ولينكس، ومنه تحويل Word وExcel وPowerPoint والكتب دون إنترنت
 - [ ] المرحلة 4: تطبيق أندرويد
 - [ ] المرحلة 5: الإصدار الأول
@@ -41,7 +41,7 @@
 
 ---
 
-**Office Lab** is a free, open-source app for everyday office files: PDF, images, documents, spreadsheets, audio and video.
+**Rizma** is a free, open-source app for everyday office files: PDF, images, documents, spreadsheets, audio and video.
 It runs on your own device, **offline and without an account**, and never uploads your files. No ads, nothing to buy.
 
 **Windows · Linux · Android (phone and tablet)**
@@ -57,7 +57,7 @@ It runs on your own device, **offline and without an account**, and never upload
 - **Audio and video:** MP4, MP3, compress, trim, rotate, GIF.
 - **Office helpers:** amounts in Arabic words, Hijri dates, a tax calculator for any rate, QR codes, barcodes, WhatsApp chat to PDF.
 
-Next: a new design, a camera scanner, Office and ebook conversion on the desktop, then the first release. See the [apps roadmap](office-lab-apps-roadmap.md) and the [stage 0 report with all 114 tools](docs/APPS-STAGE-0.md) (Arabic).
+Next: the Windows and Linux programs with Office and ebook conversion, the Android app, then the first release. See the [apps roadmap](office-lab-apps-roadmap.md) and the [stage 0 report with all 114 tools](docs/APPS-STAGE-0.md) (Arabic).
 
 ### Build from source
 

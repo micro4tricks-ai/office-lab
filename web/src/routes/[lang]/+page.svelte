@@ -4,6 +4,7 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import Tile from '#lib/components/Tile.svelte';
 	import ToolCell from '#lib/components/ToolCell.svelte';
+	import Logo from '#lib/components/Logo.svelte';
 	import Ui, { type IconName } from '#lib/components/Ui.svelte';
 	import { serverInfo } from '#lib/config.ts';
 	import { handOff } from '#lib/handoff.ts';
@@ -158,7 +159,7 @@
 		'@context': 'https://schema.org',
 		'@type': 'WebSite',
 		name: t(lang, 'app.name'),
-		alternateName: lang === 'ar' ? 'Office Lab' : 'المعمل',
+		alternateName: lang === 'ar' ? 'Rizma' : 'رزمة',
 		description: t(lang, 'app.description'),
 		inLanguage: lang,
 		url: absolute(`${base}/${lang}/`)
@@ -170,7 +171,7 @@
 	<div class="homehead">
 		<header class="top">
 			<a class="brand mob" href={resolve('/[lang]', { lang }) + '/'} aria-label={t(lang, 'app.name')}>
-				<span class="logo"><Ui name="flask" w="fill" /></span><span class="bname">{t(lang, 'app.name')}</span>
+				<Logo /><span class="bname">{t(lang, 'app.name')}</span>
 			</a>
 			<div class="search" role="search">
 				<Ui name="magnifying-glass" />

@@ -2,7 +2,7 @@ import arabicFont from '@fontsource-variable/cairo/files/cairo-arabic-wght-norma
 import latinFont from '@fontsource-variable/cairo/files/cairo-latin-wght-normal.woff2?url';
 
 /** Font family name used for everything drawn inside workers. */
-export const FAMILY = 'Office Lab Cairo';
+export const FAMILY = 'Rizma Cairo';
 let fonts: Promise<void> | null = null;
 
 /** Loads self-hosted Cairo into the worker so canvas text (Arabic included) is shaped properly. */

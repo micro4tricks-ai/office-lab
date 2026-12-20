@@ -13,8 +13,8 @@ import { basename, extname, join, resolve } from 'node:path';
 export * from 'playwright/test';
 
 const desktop = resolve(import.meta.dirname, '../../../apps/desktop');
-const ANDROID_ID = 'io.github.micro4tricks_ai.officelab';
-const SAVED = '/sdcard/Documents/Office Lab';
+const ANDROID_ID = 'io.github.micro4tricks_ai.rizma';
+const SAVED = '/sdcard/Documents/Rizma';
 
 const temp = (what: string) => mkdtempSync(join(tmpdir(), `office-lab-${what}-`));
 
@@ -94,13 +94,13 @@ async function electronPage(use: (page: Page) => Promise<void>) {
 const adb = (...args: string[]) => execFileSync('adb', args, { maxBuffer: 1 << 28 });
 /** Android keeps a list of files beside the files: `rm` alone leaves the names in it taken. */
 const emptySaved = () => {
-	adb('shell', `content delete --uri content://media/external/file --where "_data LIKE '/storage/emulated/0/Documents/Office Lab/%'"`);
+	adb('shell', `content delete --uri content://media/external/file --where "_data LIKE '/storage/emulated/0/Documents/Rizma/%'"`);
 	adb('shell', `rm -rf '${SAVED}'`);
 };
 const ls = () =>
 	adb('shell', `ls -1 '${SAVED}' 2>/dev/null || true`).toString().split(/\r?\n/).filter((n) => n && !n.endsWith('.part'));
 
-/** Android has no "download" event: wait for the file to appear, whole, in Documents/Office Lab. */
+/** Android has no "download" event: wait for the file to appear, whole, in Documents/Rizma. */
 async function savedFile(timeout = 30_000): Promise<Download> {
 	const end = Date.now() + timeout;
 	let before = '';
@@ -118,7 +118,7 @@ async function savedFile(timeout = 30_000): Promise<Download> {
 		}
 		await new Promise((r) => setTimeout(r, 300));
 	}
-	throw new Error(`no file was saved in Documents/Office Lab:\n${adb('shell', `ls -la '${SAVED}' 2>&1; logcat -d -t 400 | grep -iE 'capacitor|MediaProvider|Filesystem' | tail -25`)}`);
+	throw new Error(`no file was saved in Documents/Rizma:\n${adb('shell', `ls -la '${SAVED}' 2>&1; logcat -d -t 400 | grep -iE 'capacitor|MediaProvider|Filesystem' | tail -25`)}`);
 }
 
 const TYPES: Record<string, string> = {

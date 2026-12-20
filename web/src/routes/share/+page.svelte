@@ -13,6 +13,6 @@
 </script>
 
 <svelte:head>
-	<title>المعمل · Office Lab</title>
+	<title>رزمة · Rizma</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
