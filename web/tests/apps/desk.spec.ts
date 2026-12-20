@@ -100,7 +100,9 @@ test('pictures from the phone arrive in the scanner, and nobody gets in without 
 		const url = await sheet.getAttribute('data-url');
 		test.skip(!url, 'this computer has no local network');
 		const door = new URL(url!);
-		const local = `http://127.0.0.1:${door.port}`;
+		const local = door.origin;
+		// Not open on other addresses of this computer.
+		expect(await fetch(`http://127.0.0.1:${door.port}/`).then(() => 'open', () => 'closed')).toBe('closed');
 		expect((await fetch(`${local}/`)).status).toBe(404);
 		expect((await fetch(`${local}/${'x'.repeat(16)}/file?name=a.jpg`, { method: 'POST', body: 'x' })).status).toBe(404);
 		expect(await (await fetch(local + door.pathname)).text()).toContain('إرسال الصور إلى الحاسوب');

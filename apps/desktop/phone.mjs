@@ -15,18 +15,19 @@ import { jobFolder } from './temp.mjs';
 
 const MAX_FILE = 300 * 1024 * 1024;
 const MAX_FILES = 200;
+const MAX_ALL = 3 * 1024 * 1024 * 1024;
 const QUIET = 10 * 60_000;
 
 /** This computer's addresses on the local network, the likeliest first (not those of virtual machines and VPNs). */
 export function addresses(nets = networkInterfaces()) {
 	const out = [];
+	// Only addresses of private networks: a computer that sits on the internet itself opens no door there.
 	for (const [name, list] of Object.entries(nets))
 		for (const n of list ?? []) {
-			if (n.family !== 'IPv4' || n.internal || n.address.startsWith('169.254.')) continue;
-			const local = /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(n.address);
+			if (n.family !== 'IPv4' || n.internal || !/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(n.address)) continue;
 			const virtual = /vethernet|wsl|docker|virtual|vmware|vbox|tailscale|warp|vpn|tun|tap|zerotier|^br-|^veth/i.test(name);
 			const wifi = /wi-?fi|wlan|^wl/i.test(name);
-			out.push({ address: n.address, score: (local ? 4 : 0) + (virtual ? -8 : 0) + (wifi ? 2 : 0) + (n.address.startsWith('192.168.') ? 1 : 0) });
+			out.push({ address: n.address, score: (virtual ? -8 : 0) + (wifi ? 2 : 0) + (n.address.startsWith('192.168.') ? 1 : 0) });
 		}
 	return out.sort((a, b) => b.score - a.score).map((x) => x.address);
 }
@@ -48,8 +49,10 @@ export async function closePhone() {
 	live = null;
 	if (!l) return;
 	clearTimeout(l.alarm);
-	l.server.close();
-	l.server.closeAllConnections();
+	for (const s of l.servers) {
+		s.close();
+		s.closeAllConnections();
+	}
 	await rm(l.dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
 }
 
@@ -58,19 +61,23 @@ export async function openPhone() {
 	const key = randomBytes(12).toString('base64url');
 	const dir = await jobFolder();
 	mkdirSync(join(dir, 'in'));
-	const me = { dir, files: [], server: null, alarm: null, started: 0 };
+	const me = { dir, files: [], servers: [], alarm: null, started: 0, bytes: 0, phone: null };
 	const quiet = () => {
 		clearTimeout(me.alarm);
 		me.alarm = setTimeout(() => live === me && closePhone(), QUIET);
 	};
-	me.server = createServer(async (req, res) => {
+	const handle = async (req, res) => {
 		const url = new URL(req.url, 'http://x');
 		const end = (code, body = '', type = 'text/plain') => {
 			res.writeHead(code, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'" });
 			res.end(body);
 		};
-		if (url.pathname === `/${key}/` && req.method === 'GET') return quiet(), end(200, page, 'text/html');
-		if (url.pathname !== `/${key}/file` || req.method !== 'POST') return end(404);
+		const isPage = url.pathname === `/${key}/` && req.method === 'GET';
+		if (!isPage && !(url.pathname === `/${key}/file` && req.method === 'POST')) return end(404);
+		// The first phone that opens the page has it: someone who saw the address later does not get in.
+		me.phone ??= req.socket.remoteAddress;
+		if (me.phone !== req.socket.remoteAddress) return end(403);
+		if (isPage) return quiet(), end(200, page, 'text/html');
 		quiet();
 		if (Number(req.headers['content-length'] ?? 0) > MAX_FILE || me.started >= MAX_FILES) return end(413);
 		// Each file in a folder of its own: two phones' "image.jpg" do not meet.
@@ -84,7 +91,8 @@ export async function openPhone() {
 				req,
 				async function* (pieces) {
 					for await (const p of pieces) {
-						if ((size += p.length) > MAX_FILE) throw new Error('too big');
+						me.bytes += p.length;
+						if ((size += p.length) > MAX_FILE || me.bytes > MAX_ALL) throw new Error('too big');
 						quiet();
 						yield p;
 					}
@@ -97,13 +105,23 @@ export async function openPhone() {
 			await rm(own, { recursive: true, force: true }).catch(() => {});
 			if (!res.headersSent) end(413);
 		}
-	});
-	me.server.requestTimeout = 0;
-	await new Promise((ok, no) => me.server.once('error', no).listen(0, '0.0.0.0', ok));
+	};
 	live = me;
 	quiet();
-	const { port } = me.server.address();
-	return addresses().map((a) => `http://${a}:${port}/${key}/`);
+	// One door on each private address, not on all of the computer's addresses.
+	const urls = [];
+	for (const address of addresses()) {
+		const server = createServer(handle);
+		server.requestTimeout = 15 * 60_000; // a slow network may take long for one picture, but not for ever
+		try {
+			await new Promise((ok, no) => server.once('error', no).listen(0, address, ok));
+		} catch {
+			continue;
+		}
+		me.servers.push(server);
+		urls.push(`http://${address}:${server.address().port}/${key}/`);
+	}
+	return urls;
 }
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
