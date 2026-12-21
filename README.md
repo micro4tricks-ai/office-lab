@@ -1,9 +1,9 @@
-# المعمل · Office Lab
+# روزمة · Rozma
 
 <div dir="rtl">
 
-**المعمل** برنامج مجاني ومفتوح المصدر لملفات المكاتب: PDF والصور والمستندات والجداول والصوت والفيديو.
-يعمل على جهازك **دون إنترنت ودون حساب**، ولا يرفع ملفاتك إلى أي مكان. بلا إعلانات وبلا ميزات مدفوعة.
+**روزمة** برنامج مجاني ومفتوح المصدر لملفات المكاتب: PDF والصور والمستندات والجداول والصوت والفيديو.
+تعمل على جهازك **دون إنترنت ودون حساب**، ولا ترفع ملفاتك إلى أي مكان. بلا إعلانات وبلا ميزات مدفوعة.
 
 **ويندوز · لينكس · أندرويد (هاتف وتابلت)**
 
@@ -13,10 +13,9 @@
 |---|---|
 | <img src="docs/screenshots/app-windows.png" width="620" alt="النسخة التجريبية على ويندوز"> | <img src="docs/screenshots/app-android.png" width="190" alt="النسخة التجريبية على أندرويد"> |
 
-الشكل في الصور مؤقت؛ التصميم الجديد هو المرحلة الحالية.
-
 ### ما الذي يعمل الآن في النسخة التجريبية
 
+- **ماسح ضوئي بالكاميرا:** صوّر الأوراق بالهاتف واحفظها ملف PDF.
 - **PDF:** دمج، وتقسيم، وترتيب، وتوقيع، وتعبئة نماذج، وضغط، وحماية بكلمة مرور، وإخفاء معلومات، وتحويل إلى صور.
 - **OCR** بالعربية والإنجليزية للصور وملفات PDF الممسوحة، والبيانات اللازمة داخل البرنامج.
 - **الصور:** تحويل (ومنها HEIC)، وضغط، وتغيير الحجم، وعلامة مائية، وحذف بيانات الموقع.
@@ -27,9 +26,9 @@
 ### خطة العمل
 
 - [x] المرحلة 0: الفحص والتجربة على المنصات الثلاث ([النتيجة وجدول الأدوات الـ114](docs/APPS-STAGE-0.md))
-- [ ] المرحلة 1: تصميم جديد للبرنامج
-- [ ] المرحلة 2: ماسح ضوئي بالكاميرا ينتج PDF
-- [ ] المرحلة 3: برنامج ويندوز ولينكس، ومنه تحويل Word وExcel وPowerPoint والكتب دون إنترنت
+- [x] المرحلة 1: تصميم جديد للبرنامج
+- [x] المرحلة 2: ماسح ضوئي بالكاميرا ينتج PDF
+- [ ] المرحلة 3 (جارية): برنامج ويندوز ولينكس، ومنه تحويل Word وExcel وPowerPoint والكتب دون إنترنت. تم حتى الآن: حزم المحرّكات، وفتح الملفات والمجلدات كاملة من خارج البرنامج، والقائمة عند النقر بالزر الأيمن، وعدة نوافذ، ونقل صور الهاتف إلى الكمبيوتر برمز QR. بقي: التحديثات، والتوقيع، والتجربة على أجهزة نظيفة.
 - [ ] المرحلة 4: تطبيق أندرويد
 - [ ] المرحلة 5: الإصدار الأول
 
@@ -41,7 +40,7 @@
 
 ---
 
-**Office Lab** is a free, open-source app for everyday office files: PDF, images, documents, spreadsheets, audio and video.
+**Rozma** is a free, open-source app for everyday office files: PDF, images, documents, spreadsheets, audio and video.
 It runs on your own device, **offline and without an account**, and never uploads your files. No ads, nothing to buy.
 
 **Windows · Linux · Android (phone and tablet)**
@@ -50,6 +49,7 @@ It runs on your own device, **offline and without an account**, and never upload
 
 ### What already works in the trial builds
 
+- **Camera scanner:** photograph paper with your phone and save it as a PDF.
 - **PDF:** merge, split, organize, sign, fill forms, compress, protect, redact, turn into images.
 - **OCR** in Arabic and English for photos and scanned PDFs, with the language data included.
 - **Images:** convert (HEIC too), compress, resize, watermark, remove location data.
@@ -57,7 +57,7 @@ It runs on your own device, **offline and without an account**, and never upload
 - **Audio and video:** MP4, MP3, compress, trim, rotate, GIF.
 - **Office helpers:** amounts in Arabic words, Hijri dates, a tax calculator for any rate, QR codes, barcodes, WhatsApp chat to PDF.
 
-Next: a new design, a camera scanner, Office and ebook conversion on the desktop, then the first release. See the [apps roadmap](office-lab-apps-roadmap.md) and the [stage 0 report with all 114 tools](docs/APPS-STAGE-0.md) (Arabic).
+Now in progress: the Windows and Linux programs with offline Word, Excel, PowerPoint and ebook conversion (engine packs, opening whole folders, right-click actions, several windows and phone photos to the PC by QR are done; updates, signing and clean-machine checks are left). After that: the Android app, then the first release. See the [apps roadmap](office-lab-apps-roadmap.md) and the [stage 0 report with all 114 tools](docs/APPS-STAGE-0.md) (Arabic).
 
 ### Build from source
 
