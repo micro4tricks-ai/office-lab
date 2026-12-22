@@ -340,7 +340,7 @@ test('saved signature: save once, reuse after a reload, delete (roadmap Stage 2.
 	await page.getByTestId('place-image').setInputFiles(fx('images/alpha.png'));
 	await expect(page.getByTestId('placed-item')).toHaveCount(1);
 	await page.getByTestId('keep-signature').click();
-	await expect(page.getByText('Kept on this device.')).toBeVisible();
+	await expect(page.getByText('Saved on this device.')).toBeVisible();
 	await page.getByRole('button', { name: 'Use saved signature' }).click();
 	await expect(page.getByTestId('placed-item')).toHaveCount(2);
 

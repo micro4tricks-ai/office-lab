@@ -124,6 +124,8 @@ export type Tool = {
 	 * helper program's). `options` turns this tool's options into that tool's.
 	 */
 	via?: { tool: string; when: { id: string; in: string[] }; options: (o: Options) => Options };
+	/** The apps gave this tool another tool's job: Home takes its description from here, not from the site's list. */
+	absorbs?: string;
 	/** The apps show this tool as part of another one: off Home and the lists, its own page still works. */
 	mergedInto?: string;
 	i18n: Record<Lang, ToolText>;

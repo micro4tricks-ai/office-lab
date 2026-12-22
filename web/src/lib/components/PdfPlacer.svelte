@@ -205,7 +205,7 @@
 		try {
 			await saveAsset(kind, new File([item.png.bytes as BlobPart], `${kind}.png`, { type: 'image/png' }));
 			item.keep = false;
-			kept = t(lang, 'assets.kept');
+			kept = t(lang, 'assets.done');
 		} catch {
 			kept = t(lang, 'assets.tooBig');
 		}

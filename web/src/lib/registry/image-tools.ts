@@ -319,8 +319,8 @@ export const imageTools: Tool[] = [
 				label: { ar: 'ما في الصورة', en: 'What is in the picture' },
 				default: 'person',
 				choices: [
-					{ value: 'person', label: { ar: 'شخص (صورة شخصية) — سريع، 7 ميجا', en: 'A person (portrait) — fast, 7 MB' } },
-					{ value: 'any', label: { ar: 'أي شيء (منتج، شعار...) — 115 ميجا، يحتاج WebGPU', en: 'Anything (product, logo...) — 115 MB, needs WebGPU' } }
+					{ value: 'person', label: { ar: 'شخص (صورة شخصية) — سريع، 7 ميجابايت', en: 'A person (portrait) — fast, 7 MB' } },
+					{ value: 'any', label: { ar: 'أي شيء (منتج، شعار...) — 115 ميجابايت، يحتاج إلى معالجة رسومية', en: 'Anything (product, logo...) — 115 MB, needs WebGPU' } }
 				]
 			},
 			{

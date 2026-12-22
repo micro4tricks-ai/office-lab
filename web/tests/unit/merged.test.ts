@@ -46,6 +46,8 @@ describe('look-alike tools as one (the apps)', () => {
 	it('text from PDF reads every page', () => {
 		expect(byId('ocr-pdf')!.params).toMatchObject({ allPages: true });
 		expect(byId('ocr-pdf')!.i18n.ar.desc).not.toMatch(/20|٢٠/);
+		// Home says the same: the description comes from the merged tool.
+		expect(homeTools(undefined, merged).find((e) => e.id === 'ocr-pdf')!.ar.desc).not.toMatch(/20|٢٠/);
 	});
 
 	it('the website is unchanged', () => {

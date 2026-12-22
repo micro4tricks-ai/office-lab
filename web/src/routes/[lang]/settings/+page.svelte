@@ -101,7 +101,7 @@
 						<div class="srow" data-testid="pack-{p.id}" data-state={p.state}>
 							<div class="stx">
 								<strong>{name}</strong>
-								<small>{p.name}</small>
+								<small>{t(lang, `pack.${p.id}.why`)}</small>
 								<small>
 									{#if p.state === 'ready'}{p.source === 'system' ? t(lang, 'set.packSystem') : t(lang, 'set.packHere', { size: formatSize(lang, p.unpacked) })}
 									{:else if p.state === 'downloading'}{t(lang, 'pack.progress', { done: formatSize(lang, p.done), size: formatSize(lang, p.size) })}

@@ -12,6 +12,7 @@ export function mergeLookAlikes(list: Tool[]): Tool[] {
 		if (t.id === 'compress-pdf' && has('compress-pdf-strong')) {
 			return {
 				...t,
+				absorbs: 'compress-pdf-strong',
 				options: [
 					{
 						id: 'level',
@@ -42,6 +43,7 @@ export function mergeLookAlikes(list: Tool[]): Tool[] {
 		if (t.id === 'ocr-pdf' && has('ocr-pdf-server')) {
 			return {
 				...t,
+				absorbs: 'ocr-pdf-server',
 				params: { ...t.params, allPages: true },
 				i18n: {
 					ar: { ...t.i18n.ar, desc: 'اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ، أو استخرج نصه، مهما كان عدد صفحاته.' },

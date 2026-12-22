@@ -41,16 +41,16 @@
 | `pdf-split-halves` Split PDF pages in half | PDF → PDF | browser | Turn scanned two-page spreads into single pages, in Arabic (right first) or English order. |
 | `flatten-pdf` Flatten PDF | PDF → PDF | browser | Lock form values and comments so they can’t be changed, or turn the pages into images like a printed scan. |
 | `whatsapp-to-pdf` WhatsApp chat to PDF | TXT / ZIP → PDF | browser | Turn an exported WhatsApp chat (TXT, or the ZIP with photos) into a searchable PDF with bubbles, names, dates and pictures — to keep or submit. |
-| `word-to-pdf` Word to PDF | DOCX / DOC / ODT / RTF → PDF | server | Turn Word, ODT and RTF documents into PDF with their layout and Arabic fonts, using LibreOffice. |
+| `word-to-pdf` Word to PDF | DOCX / DOC / ODT / RTF → PDF | server | Turn Word, ODT and RTF documents into PDF with their layout and Arabic fonts. |
 | `excel-to-pdf` Excel to PDF | XLSX / XLS / ODS → PDF | server | Turn Excel and ODS spreadsheets into PDF, optionally one page per sheet. Formulas are calculated first. |
 | `powerpoint-to-pdf` PowerPoint to PDF | PPTX / PPT / PPSX / PPS / ODP → PDF | server | Turn presentations into PDF, one slide per page. |
-| `convert-to-pdf` Convert anything to PDF | DOC / DOCX / DOCM / DOT / DOTX / ODT / OTT / RTF / TXT / WPD / WPS / HWP / PAGES / XLS / XLSX / XLSM / XLSB / ODS / NUMBERS / PPT / PPTX / PPTM / PPS / PPSX / ODP / KEY / ODG / PUB / VSD / VSDX / SVG / EMF / WMF → PDF | server | Turn Publisher, Visio, drawings (ODG), plain text, Apple Pages/Numbers/Keynote and more into PDF, using LibreOffice. |
+| `convert-to-pdf` Convert anything to PDF | DOC / DOCX / DOCM / DOT / DOTX / ODT / OTT / RTF / TXT / WPD / WPS / HWP / PAGES / XLS / XLSX / XLSM / XLSB / ODS / NUMBERS / PPT / PPTX / PPTM / PPS / PPSX / ODP / KEY / ODG / PUB / VSD / VSDX / SVG / EMF / WMF → PDF | server | Turn Publisher, Visio, drawings (ODG), plain text, Apple Pages/Numbers/Keynote and more into PDF. |
 | `html-to-pdf` HTML to PDF | HTML / HTM → PDF | server | Print a saved HTML page to PDF with Chromium, with full Arabic support. |
 | `url-to-pdf` Web page to PDF | own page → PDF | server | Enter the address of any web page and save it as PDF. |
 | `pdf-to-word` PDF to Word | PDF → DOCX | server | Turn a PDF into an editable Word document, with tables and images. Works on text PDFs; scans need OCR first. |
 | `pdf-to-excel` PDF to Excel | PDF → XLSX | server | Pull the tables out of a PDF into Excel: one sheet per table, numbers as numbers, Arabic tables right to left. Tables with ruled lines come out most accurately; check the result if yours has none. |
 | `pdf-to-pdfa` PDF to PDF/A | PDF → PDF | server | Convert a PDF to the PDF/A archiving format that courts and government offices ask for. |
-| `compress-pdf-strong` Strong PDF compression | PDF → PDF | server | Stronger compression with Ghostscript, or pick a target size (e.g. 2 MB for an upload portal). |
+| `compress-pdf-strong` Strong PDF compression | PDF → PDF | server | Stronger compression, or pick a target size (e.g. 2 MB for an upload portal). |
 | `repair-pdf` Repair PDF | PDF → PDF | server | Try to fix a damaged PDF that won’t open by recovering what can still be read. |
 
 ## Images (16)
@@ -84,7 +84,7 @@
 | `word-to-html` Word to HTML | DOCX → HTML | browser | A clean web page from a Word document — headings, lists, tables, images; Arabic stays right-to-left. |
 | `word-to-markdown` Word to Markdown | DOCX → MD | browser | Turn a Word document into Markdown for sites, docs and GitHub. |
 | `translate-document` Translate documents (English ↔ Arabic) | own page → — | browser | Translate Word, PowerPoint, Excel and text files keeping layout and tables; Arabic output turns right-to-left by itself. The free translation runs on your device — the file is not uploaded. |
-| `document-convert` Document converter (pandoc) | MD / MARKDOWN / TXT / DOCX / ODT / EPUB / HTML / HTM / TEX / RST / ORG → DOCX / ODT / MD / HTML / EPUB / TEX / RST | server | Convert between Word, ODT, Markdown, HTML, EPUB and LaTeX, with automatic Arabic direction. |
+| `document-convert` Document converter | MD / MARKDOWN / TXT / DOCX / ODT / EPUB / HTML / HTM / TEX / RST / ORG → DOCX / ODT / MD / HTML / EPUB / TEX / RST | server | Convert between Word, ODT, Markdown, HTML, EPUB and LaTeX, with automatic Arabic direction. |
 | `latex-to-word` LaTeX to Word | TEX → DOCX | server | Turn a LaTeX file into a Word document with headings, lists and equations. |
 | `word-to-latex` Word to LaTeX | DOCX / ODT → TEX | server | Turn a Word or ODT document into an editable LaTeX file. |
 | `txt-to-html` Text to HTML | TXT → HTML | browser | Turn plain .txt files into ready-to-view HTML pages, with full Arabic support. |
@@ -128,8 +128,8 @@
 | Tool | In → Out | Runs | What it does |
 |---|---|---|---|
 | `ocr-image` Image to text (OCR) | JPG / PNG / WEBP / AVIF / GIF / BMP / TIFF / SVG / ICO / HEIC / JXL → TXT / PDF | browser | Turn a photo of a document or a screenshot into copyable Arabic and English text, or a searchable PDF. |
-| `ocr-pdf` OCR scanned PDFs | PDF → TXT / PDF | browser | Make a scanned PDF searchable and copyable, or get its text (up to 20 pages in the browser). |
-| `ocr-pdf-server` OCR for large PDFs | PDF → PDF | server | Make a scanned PDF searchable and copyable, any number of pages (OCRmyPDF), and straighten tilted pages. |
+| `ocr-pdf` OCR scanned PDFs | PDF → TXT / PDF | browser | Make a scanned PDF searchable and copyable, or get its text (up to 20 pages). |
+| `ocr-pdf-server` OCR for large PDFs | PDF → PDF | server | Make a scanned PDF searchable and copyable, any number of pages, and straighten tilted pages. |
 
 ## Files & archives (4)
 
@@ -144,7 +144,7 @@
 
 | Tool | In → Out | Runs | What it does |
 |---|---|---|---|
-| `ebook-convert` Ebook converter | EPUB / MOBI / AZW3 / AZW / FB2 / DOCX / ODT / RTF / TXT / PDF → EPUB / AZW3 / MOBI / FB2 / DOCX / PDF / TXT | server | Convert books between EPUB, Kindle (AZW3/MOBI), FB2, PDF and Word with calibre. |
+| `ebook-convert` Ebook converter | EPUB / MOBI / AZW3 / AZW / FB2 / DOCX / ODT / RTF / TXT / PDF → EPUB / AZW3 / MOBI / FB2 / DOCX / PDF / TXT | server | Convert books between EPUB, Kindle (AZW3/MOBI), FB2, PDF and Word. |
 | `epub-to-pdf` EPUB to PDF | EPUB → PDF | server | Turn an EPUB book into an A4 PDF with page numbers, to print or read anywhere. |
 | `pdf-to-epub` PDF to EPUB | PDF → EPUB | server | Turn a text PDF into a reflowable EPUB for phones and e-readers. |
 | `mobi-to-epub` Kindle (MOBI/AZW3) to EPUB | MOBI / AZW3 / AZW → EPUB | server | Turn DRM-free Kindle books into EPUB to read in any app. |
@@ -162,4 +162,4 @@
 | `mute-video` Remove sound from video | MP4 / M4V / MOV / WEBM / MKV → same format | browser | Take the audio out of a video without touching the picture, in seconds. |
 | `rotate-video` Rotate video | MP4 / M4V / MOV / WEBM / MKV → same format | browser | Fix a video filmed sideways or upside down. |
 | `video-to-gif` Video to GIF | MP4 / M4V / MOV / WEBM / MKV → GIF | browser | Make an animated GIF from a short part of a video, for slides and chats. |
-| `media-convert` Audio & video converter (FFmpeg) | MP4 / M4V / MOV / WEBM / MKV / AVI / WMV / ASF / FLV / 3GP / 3G2 / MPG / MPEG / TS / MTS / M2TS / VOB / OGV / MP3 / WAV / OGG / OGA / OPUS / M4A / AAC / FLAC / AMR / WMA / AIF / AIFF / AC3 / CAF / MKA → MP4 / WEBM / MP3 / M4A / WAV / OGG | server | For big files and old formats: AVI, WMV, FLV, 3GP, AMR, WMA to MP4, MP3 and more, with compression and resizing. |
+| `media-convert` Audio & video converter | MP4 / M4V / MOV / WEBM / MKV / AVI / WMV / ASF / FLV / 3GP / 3G2 / MPG / MPEG / TS / MTS / M2TS / VOB / OGV / MP3 / WAV / OGG / OGA / OPUS / M4A / AAC / FLAC / AMR / WMA / AIF / AIFF / AC3 / CAF / MKA → MP4 / WEBM / MP3 / M4A / WAV / OGG | server | For big files and old formats: AVI, WMV, FLV, 3GP, AMR, WMA to MP4, MP3 and more, with compression and resizing. |

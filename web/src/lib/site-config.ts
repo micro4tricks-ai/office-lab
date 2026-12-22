@@ -51,7 +51,8 @@ export function homeTools(cfg: SiteConfig = BUNDLED, all: Tool[] = registry): Ho
 		.map((e) => {
 			const tool = byId.get(e.id)!;
 			// The apps do some of the server's work themselves.
-			return { ...e, runsOn: tool.runtime === 'browser' ? 'device' : e.runsOn, tool };
+			const told = tool.absorbs ? { ar: { ...e.ar, desc: tool.i18n.ar.desc }, en: { ...e.en, desc: tool.i18n.en.desc } } : {};
+			return { ...e, ...told, runsOn: tool.runtime === 'browser' ? 'device' : e.runsOn, tool };
 		});
 }
 
