@@ -36,8 +36,13 @@ test('search: "/" focuses it, Arabic spellings and the other language match', as
 	const phone = process.env.APP_SHELL === 'android'; // no keyboard shortcuts there
 	await page.goto('ar/', { waitUntil: 'networkidle' }); // the key works once the page's scripts run
 	if (!phone) {
+		// With a mouse and keyboard, typing lands in search as soon as Home opens.
+		if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+			await expect(page.getByRole('searchbox')).toBeFocused();
+		}
 		await page.keyboard.press('/');
 		await expect(page.getByRole('searchbox')).toBeFocused();
+		await expect(page.getByRole('searchbox')).toHaveValue(''); // the shortcut types nothing
 	}
 	await page.getByRole('searchbox').fill('اضافه صوره'); // «إضافة … صورة» written without hamza and with ه
 	await expect(page.getByRole('link', { name: 'إضافة نص أو صورة إلى PDF' })).toBeVisible();

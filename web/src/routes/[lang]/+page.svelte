@@ -50,6 +50,11 @@
 		android = platform() === 'android';
 		mac = navigator.userAgent.includes('Mac');
 		if (fileInput.files?.length) picked(fileInput); // chosen before the scripts ran
+		// With a keyboard, search is where typing lands: no Tab stops to cross first. Not on a
+		// touch screen, where focusing the box would open the on-screen keyboard over the page.
+		if (!android && matchMedia('(hover: hover) and (pointer: fine)').matches && document.activeElement === document.body) {
+			box.focus({ preventScroll: true });
+		}
 		const [s, live] = await Promise.all([serverInfo(), siteConfig()]);
 		caps = s.tools;
 		cfg = live;
@@ -130,6 +135,8 @@
 		const k = (e.ctrlKey || e.metaKey) && e.code === 'KeyK';
 		if (!k) {
 			if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+			// Already in the empty search box: the shortcut has nothing to do, and must not type a slash.
+			if (e.target === box && !box.value) return e.preventDefault();
 			if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
 		}
 		e.preventDefault();
