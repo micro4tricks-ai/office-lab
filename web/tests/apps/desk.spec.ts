@@ -69,6 +69,20 @@ test('a whole folder: what fits is converted into another folder, nothing is rep
 	for (const d of [dir, out]) rmSync(d, { recursive: true, force: true });
 });
 
+test('many results go into a folder as files, not into a ZIP', async () => {
+	const out = temp('into');
+	await withApp([], { OFFICE_LAB_TEST_FOLDER: out }, async (_app, page) => {
+		await page.goto('app://office-lab/en/compress-image/');
+		await page.getByTestId('file-input').setInputFiles(['photo.jpg', 'photo.webp', 'alpha.png'].map((n) => fx(`images/${n}`)));
+		await page.getByTestId('run').click();
+		await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 60_000 });
+		await page.getByTestId('save-into').first().click();
+		await expect(page.getByTestId('saved-where').first()).toContainText('3');
+	});
+	expect(readdirSync(out).sort()).toEqual(['alpha.png', 'photo.jpg', 'photo.webp']);
+	rmSync(out, { recursive: true, force: true });
+});
+
 test('several windows, and the size is remembered', async () => {
 	await withApp([], {}, async (app, page) => {
 		const more = app.waitForEvent('window');

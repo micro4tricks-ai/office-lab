@@ -23,6 +23,17 @@ export async function saveInto(folder: Folder, name: string, bytes: Uint8Array):
 }
 export const showFolder = (folder: Folder) => post(`folder/${folder.token}`);
 
+/** The file the save dialog wrote after `since` (the dialog can stay open for long, or be closed without saving). */
+export type Saved = { name: string; folder: string; at: number };
+export async function savedSince(since: number, wait = 120_000): Promise<Saved | null> {
+	for (const end = Date.now() + wait; Date.now() < end; await new Promise((r) => setTimeout(r, 600))) {
+		const r = (await (await fetch(`/api/saved/${since}`)).json()) as Partial<Saved>;
+		if (r.at) return r as Saved;
+	}
+	return null;
+}
+export const showSaved = () => post('saved');
+
 /** The taskbar's progress, 0…1; null takes it away. */
 export const taskbar = (ratio: number | null) => void fetch(`/api/progress/${ratio === null ? 'off' : ratio.toFixed(3)}`, { method: 'POST' }).catch(() => {});
 

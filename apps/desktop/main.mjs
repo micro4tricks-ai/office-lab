@@ -7,7 +7,7 @@ import { app, BrowserWindow, Menu, net, protocol, session, shell } from 'electro
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { answerDesk, folderOf, keepOpened, lastBounds, openDialog, parseArgs, rememberBounds } from './desk.mjs';
+import { answerDesk, folderOf, noteSaved, keepOpened, lastBounds, openDialog, parseArgs, rememberBounds } from './desk.mjs';
 import { answer } from './local.mjs';
 import { start as startPacks } from './packs.mjs';
 import { answerPhone, closePhone } from './phone.mjs';
@@ -165,7 +165,9 @@ else {
 		session.defaultSession.on('will-download', (_e, item) => {
 			item.setSaveDialogOptions({ defaultPath: join(last, item.getFilename()) });
 			item.once('done', (_d, state) => {
-				if (state === 'completed' && item.getSavePath()) last = folderOf(item.getSavePath());
+				if (state !== 'completed' || !item.getSavePath()) return;
+				last = folderOf(item.getSavePath());
+				noteSaved(item.getSavePath());
 			});
 		});
 		// In development the first argument is the app's own folder.

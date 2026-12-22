@@ -88,6 +88,20 @@ test('MP4 conversion makes a real MP4', async ({ page }) => {
 	expect(['avc', 'vp9', 'av1', 'hevc']).toContain(codec);
 });
 
+test('after a merge: no size bars, the tools that follow a merge, and where the file went', async ({ page }) => {
+	test.skip(process.env.APP_SHELL === 'android', 'the phone says where it saved in a toast');
+	await page.goto('en/merge-pdf/');
+	await page.getByTestId('file-input').setInputFiles([fx('pdf/text3.pdf'), fx('pdf/photo.pdf')]);
+	await page.getByTestId('run').click();
+	await expect(page.locator('.done')).toBeVisible();
+	await expect(page.locator('.done .bars')).toHaveCount(0);
+	expect((await page.locator('.nexttools [data-tool]').evaluateAll((a) => a.map((x) => (x as HTMLElement).dataset.tool))).slice(0, 3)).toEqual(['organize-pdf', 'compress-pdf', 'pdf-page-numbers']);
+	const dl = page.waitForEvent('download');
+	await page.getByRole('button', { name: /^Save / }).first().click();
+	await dl;
+	await expect(page.getByTestId('saved-where')).toContainText('Saved in the folder');
+});
+
 test('a big file is saved whole', async ({ page }) => {
 	await page.goto('en/create-zip/');
 	const body = Buffer.alloc((process.env.APP_SHELL === 'android' ? 12 : 60) * 1024 * 1024);

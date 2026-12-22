@@ -179,10 +179,19 @@ export async function serveList(paths, rest) {
 	return new Response(await readFile(path), { headers: { 'content-type': typeOf(path) || 'application/octet-stream' } });
 }
 
+/** The file the save dialog last wrote, so the page can say where it went and show it. */
+let saved = null;
+export const noteSaved = (path) => (saved = { path, at: Date.now() });
+
 /** → a Response, or null when the address is not one of these. */
 export async function answerDesk(req, path) {
 	const [what, a, b] = path.split('/');
 	const post = req.method === 'POST';
+	if (what === 'saved' && req.method === 'GET') return json(saved && saved.at > Number(a ?? 0) ? { name: basename(saved.path), folder: basename(dirname(saved.path)), at: saved.at } : {});
+	if (what === 'saved' && post) {
+		if (saved && existsSync(saved.path)) shell.showItemInFolder(saved.path);
+		return json({ ok: !!saved });
+	}
 	if (what === 'opened' && req.method === 'GET') return opened.has(a) ? serveList(opened.get(a), b) : json({}, 404);
 	if (what === 'folder' && post && !a) return json(await chooseFolder());
 	if (what === 'folder' && post && folders.has(a)) {

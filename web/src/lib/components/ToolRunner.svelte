@@ -14,6 +14,7 @@
 	import { reportRun } from '../stats';
 	import { platform } from '../platform';
 	import { chooseFolder, saveInto, showFolder, taskbar, type Folder } from '../platform/desktop';
+	import { say } from '../toast.svelte';
 	import { takes } from '../suggest';
 	import { actionOf } from '../tools-ui';
 	import DonePanel from './DonePanel.svelte';
@@ -233,6 +234,21 @@
 	function reset() {
 		items = [];
 		wrongPassword = false;
+		wentInto = null;
+	}
+
+	// The desktop: many results are written into a folder as they are, not packed into a ZIP.
+	let wentInto = $state<{ folder: Folder; n: number } | null>(null);
+	async function saveAllInto() {
+		const to = await chooseFolder();
+		if (!to) return;
+		try {
+			for (const o of outputs) await saveInto(to, o.name, o.bytes);
+			wentInto = { folder: to, n: outputs.length };
+		} catch (e) {
+			console.error('[office-lab] save:', e);
+			say(t(lang, 'save.failed'));
+		}
 	}
 
 	const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
@@ -435,7 +451,16 @@
 				{#if only}
 					<div class="preview"><FilePreview file={only.outputs.length ? new File([only.outputs[0].bytes as Uint8Array<ArrayBuffer>], only.outputs[0].name, { type: only.outputs[0].type }) : only.file} width={380} /><span class="muted">{t(lang, 'done.preview')}</span></div>
 				{:else if outputs.length > 1}
-					<button class="btn act big wide" type="button" onclick={() => saveAll(lang, outputs)}><Ui name="floppy-disk" w="fill" />{t(lang, 'result.downloadAll')}</button>
+					{#if desktop}
+						<button class="btn act big wide" type="button" onclick={saveAllInto} data-testid="save-into"><Ui name="folder-simple" w="fill" />{t(lang, 'result.intoFolder')}</button>
+						{#if wentInto}
+							<div class="into" role="status" data-testid="saved-where"><Ui name="check-circle" w="fill" /><span class="grow">{t(lang, 'result.savedN', { n: wentInto.n })} <bdi class="fname">{wentInto.folder.path}</bdi></span>
+								<button class="iconbtn sm" type="button" onclick={() => showFolder(wentInto!.folder)} aria-label={t(lang, 'result.show')}><Ui name="folder-open" /></button></div>
+						{/if}
+						<button class="btn line wide" type="button" onclick={() => saveAll(lang, outputs)}>{t(lang, 'result.downloadAll')}</button>
+					{:else}
+						<button class="btn act big wide" type="button" onclick={() => saveAll(lang, outputs)}><Ui name="floppy-disk" w="fill" />{t(lang, 'result.downloadAll')}</button>
+					{/if}
 				{/if}
 				{#if visible.length && !tool.combine && !tool.editor}<button class="btn act-soft wide" type="button" onclick={retry}><Ui name="sliders-horizontal" />{t(lang, 'tool.settings')}</button>{/if}
 				<button class="btn ghost wide" type="button" onclick={reset}><Ui name="plus" />{t(lang, 'tool.again')}</button>
