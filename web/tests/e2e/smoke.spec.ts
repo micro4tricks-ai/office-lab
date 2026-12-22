@@ -54,7 +54,7 @@ test('every tool is on Home once, with its own icon that loads', async ({ page }
 	await page.goto('en/', { waitUntil: 'networkidle' });
 	const cells = page.locator('.shelves [data-tool]');
 	// The apps show two pairs of look-alike tools as one tool each.
-	const inApp = !!(process.env.APP_EXECUTABLE || process.env.APP_SHELL || process.env.APP_NAME);
+	const inApp = !!(process.env.APP_EXECUTABLE || process.env.APP_SHELL || process.env.APP_NAME) || (await page.evaluate(() => location.protocol === 'app:'));
 	await expect(cells).toHaveCount(inApp ? 112 : 114);
 	const broken = await page.locator('.shelves [data-tool] img').evaluateAll(async (imgs) => {
 		const bad: string[] = [];

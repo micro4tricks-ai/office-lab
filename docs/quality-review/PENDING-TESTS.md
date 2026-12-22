@@ -1,4 +1,4 @@
-# Tests put off until the PC is quiet (owner's decision, 2026-12-22)
+# Tests put off while the PC was loaded (owner's decision, 2026-12-22), and what they gave
 
 The processor was at 100% from other sessions, so timings and app starts were not reliable. Run these before part 3, with nothing else running, and compare with the baseline in `docs/QUALITY-REVIEW.md`.
 
@@ -16,3 +16,15 @@ The processor was at 100% from other sessions, so timings and app starts were no
 - [ ] Wording (step 9): unit tests pass (247); nothing was looked at in the app. Check the bottom bar on a 360px phone: the tab now reads «الماسح الضوئي» and must fit on one line.
 - [ ] Home (steps 4 and 5): seen in the app at 1366x768 and 360x800, Arabic, light (`docs/quality-review/after/`). Not run: `tests/e2e/smoke.spec.ts`, `tests/e2e/first-paint.spec.ts` (both changed), the other sizes, English, dark, and a real touch screen (the search box must not take the focus there; the back button must return from a job to the jobs).
 - [ ] Scanner review (step 6): seen in the app with five pictures at 1366x768 and 360x800 (`docs/quality-review/after/scan-review-*`); the five look previews took about 1.1 to 1.4 s on this PC under load. Not run: `tests/e2e/scan.spec.ts` (one test added), the scanner benchmark (the finder, the looks and the export were not touched; the review only calls the same page maker for small previews), and a real phone, where the previews will take longer and must not slow the first export.
+
+## Run on 2026-12-22 evening, with the PC quiet (processor at 9%), at `6a0e116` plus one test line
+
+- Whole in-app suite on Windows (`--workers=3`): 144 passed, 3 failed, 14 skipped in 6.3 min (baseline 139 passed, 1 flaky, 16 skipped in 11.3 min). The three were my run, not the app: I left out `APP_NAME=desktop`, so two browser-only scanner tests ran instead of being skipped and the tool count expected the website's 114. Run again with it: `smoke`, `first-paint`, `scan`, `scan-camera`, `scan-nogpu` gave 26 passed, 2 skipped, 0 failed. The count test now asks the page whether it is the app.
+- Unit tests: 249 passed, 1 skipped (baseline 204 of 205).
+- App start: 1.06, 1.07, 1.18 s (baseline 1.06 to 1.28 s).
+- A tool's page on screen after the click, from an idle Home: 81 to 216 ms over five tools (`review/open.mjs`; baseline about 170 ms). `review/last.mjs` printed 667 ms because it clicks while Home is still loading its pictures and then waits for the network to go quiet; that number is not comparable.
+- Five pictures into the scanner: 1.92 and 2.00 s (baseline 1.9 s). The five look previews then take about 0.87 s in the background.
+- Memory after a short session: 653 MB (baseline 771 MB after a longer one; not a like-for-like comparison).
+- The tests listed above as timed out or stopped under load (200-page merge, the two desk tests, HTML to PDF) passed in this whole-suite run.
+
+Still not done: the engine-pack suite (`ENGINES=1`), a hand check of Compress PDF "smallest" and "target size" with and without the helper program, text from a PDF longer than 20 pages, English and dark screenshots at every roadmap size, a real phone (share sheet, touch, the back button from a job), Linux by hand, the installer.
