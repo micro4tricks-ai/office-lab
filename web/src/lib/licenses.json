@@ -35,6 +35,11 @@
 		"license": "MIT"
 	},
 	{
+		"name": "@capacitor/share",
+		"version": "9.0.3",
+		"license": "MIT"
+	},
+	{
 		"name": "@chevrotain/cst-dts-gen",
 		"version": "13.2.0",
 		"license": "Apache-2.0"

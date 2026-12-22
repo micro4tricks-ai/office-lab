@@ -38,7 +38,7 @@ for (const d of ['svelte', '@sveltejs/kit', '@phosphor-icons/core']) {
 	const p = lock[`node_modules/${d}`];
 	seen.set(d, { name: d, version: p.version, license: p.license });
 }
-const shells = { electron: '../apps/desktop', '@capacitor/android': '../apps/android', '@capacitor/filesystem': '../apps/android' };
+const shells = { electron: '../apps/desktop', '@capacitor/android': '../apps/android', '@capacitor/filesystem': '../apps/android', '@capacitor/share': '../apps/android' };
 for (const [d, dir] of Object.entries(shells)) {
 	const p = json(join(root, dir, 'package-lock.json')).packages[`node_modules/${d}`];
 	seen.set(d, { name: d, version: p.version, license: p.license });

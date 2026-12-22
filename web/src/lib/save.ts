@@ -1,6 +1,6 @@
 import { downloadFile, downloadZip } from './download';
 import { t } from './i18n';
-import { platform } from './platform';
+import { canShareFiles, platform, shareFiles } from './platform';
 import type { FileData, Lang } from './registry/types';
 import { say } from './toast.svelte';
 
@@ -19,8 +19,7 @@ export const saveOne = (lang: Lang, file: FileData) => tell(lang, downloadFile(f
 export const saveAll = (lang: Lang, files: FileData[]) => tell(lang, downloadZip(files));
 
 const asFiles = (files: FileData[]) => files.map((f) => new File([f.bytes as Uint8Array<ArrayBuffer>], f.name, { type: f.type }));
-export const canShare = (files: FileData[]) =>
-	typeof navigator !== 'undefined' && !!navigator.canShare && files.length <= 10 && navigator.canShare({ files: asFiles(files) });
+export const canShare = (files: FileData[]) => canShareFiles(asFiles(files));
 export async function share(files: FileData[]) {
-	await navigator.share({ files: asFiles(files) }).catch(() => {}); // closed without sharing
+	await shareFiles(asFiles(files)).catch((e) => console.warn('[office-lab] share:', e)); // closed without sharing, mostly
 }

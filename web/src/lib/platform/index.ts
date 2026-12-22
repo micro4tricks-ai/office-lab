@@ -80,6 +80,41 @@ async function saveOnAndroid(blob: Blob, name: string) {
 	}
 }
 
+/**
+ * Android's share sheet (WhatsApp, e-mail, Drive…). The WebView has no `navigator.share` for
+ * files: each file is written to the app's own cache and handed over by its address. What was
+ * shared before is cleared first, so nothing piles up.
+ */
+async function shareOnAndroid(files: { name: string; blob: Blob }[]) {
+	const call = <T = unknown>(plugin: string, method: string, options: object) => capacitor()!.nativePromise<T>(plugin, method, options);
+	const dir = { path: 'shared', directory: 'CACHE' };
+	await call('Filesystem', 'rmdir', { ...dir, recursive: true }).catch(() => {});
+	const uris: string[] = [];
+	const taken = new Set<string>();
+	for (const f of files) {
+		let name = f.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') || 'file';
+		for (let n = 2; taken.has(name); n++) name = f.name.replace(/(\.[^./]+)?$/, ` (${n})$1`);
+		taken.add(name);
+		const at = { path: `shared/${name}`, directory: 'CACHE' };
+		await call('Filesystem', 'writeFile', { ...at, data: await base64(f.blob.slice(0, PIECE)), recursive: true });
+		for (let i = PIECE; i < f.blob.size; i += PIECE) await call('Filesystem', 'appendFile', { ...at, data: await base64(f.blob.slice(i, i + PIECE)) });
+		uris.push((await call<{ uri: string }>('Filesystem', 'getUri', at)).uri);
+	}
+	await call('Share', 'share', { files: uris });
+}
+
+/** Can these files be handed to another app from here? (The desktop shows the saved file in its folder instead.) */
+export function canShareFiles(files: File[]): boolean {
+	if (!files.length || files.length > 10) return false;
+	if (platform() === 'android') return true;
+	return platform() === 'web' && typeof navigator !== 'undefined' && !!navigator.canShare && navigator.canShare({ files });
+}
+/** Opens the system's share sheet; closing it without sharing is not an error. */
+export async function shareFiles(files: File[]): Promise<void> {
+	if (platform() === 'android') await shareOnAndroid(files.map((f) => ({ name: f.name, blob: f })));
+	else await navigator.share({ files });
+}
+
 export async function saveFile(blob: Blob, name: string): Promise<void> {
 	if (platform() === 'android') await saveOnAndroid(blob, name);
 	else saveByLink(blob, name);
