@@ -12,7 +12,7 @@
 	import { packShelves } from '#lib/pack.ts';
 	import { IS_APP, platform } from '#lib/platform/index.ts';
 	import { resolve } from '$app/paths';
-	import { haystack, matches, normalize } from '#lib/search-text.ts';
+	import { pageEntry, search as searchIn, toolEntry, type Entry } from '#lib/search-text.ts';
 	import { search } from '#lib/search.svelte.ts';
 	import { absolute, BASE as base } from '#lib/seo.ts';
 	import { BUNDLED, homeTools, siteConfig, type SiteConfig } from '#lib/site-config.ts';
@@ -60,12 +60,27 @@
 	const usable = (id: string) => on.get(id)!.runsOn === 'device' || caps.has(id);
 
 	const q = $derived(search.q.trim());
-	const hays = $derived(new Map(shown.map((e) => [e.id, haystack(e)])));
-	const found = $derived(q ? shown.filter((e) => matches(hays.get(e.id)!, q)) : []);
+	/** Search finds the other screens too, and the tools people use most come first. */
+	const PAGES: { id: string; path: '/[lang]/scan' | '/[lang]/files' | '/[lang]/pipelines' | '/[lang]/settings'; icon: IconName; key: 'scan' | 'files' | 'chains' | 'settings' }[] = [
+		{ id: 'scan', path: '/[lang]/scan', icon: 'scan', key: 'scan' },
+		{ id: 'files', path: '/[lang]/files', icon: 'folder-simple', key: 'files' },
+		{ id: 'pipelines', path: '/[lang]/pipelines', icon: 'flow-arrow', key: 'chains' },
+		{ id: 'settings', path: '/[lang]/settings', icon: 'gear-six', key: 'settings' }
+	];
+	const LABELS = new Map(GROUPS.flatMap((g) => g.tools.map((x) => [x.id, `${x.ar} ${x.en}`] as const)));
+	const COMMON = new Map(MOST_USED.map((m, i) => [m.id, i]));
+	type Found = { page: (typeof PAGES)[number]; entry: Entry } | { tool: (typeof shown)[number]; entry: Entry };
+	const searchable = $derived<Found[]>([
+		...PAGES.map((page) => ({ page, entry: pageEntry(page.id, `${t('ar', `nav.${page.key}`)} ${t('en', `nav.${page.key}`)}`) })),
+		...[...shown].sort((a, b) => (COMMON.get(a.id) ?? 99) - (COMMON.get(b.id) ?? 99)).map((tool) => ({ tool, entry: toolEntry(tool, LABELS.get(tool.id)) }))
+	]);
+	const result = $derived(q ? searchIn(searchable, (x) => x.entry, q) : { named: [], near: [] });
+	const pagesFound = $derived([...result.named, ...result.near].flatMap((x) => ('page' in x ? [x.page] : [])));
+	const toolsOf = (list: Found[]) => list.flatMap((x) => ('tool' in x ? [x.tool] : []));
 	/** Tools whose name says it come first, with their description; the rest follow as icons. */
-	const named = (e: (typeof shown)[number]) => matches(normalize(`${e.ar.name} ${e.en.name}`), q);
-	const hits = $derived(found.filter(named).slice(0, 8));
-	const near = $derived(found.filter((e) => !hits.includes(e)));
+	const hits = $derived(toolsOf(result.named).slice(0, 8));
+	const near = $derived([...toolsOf(result.named).slice(8), ...toolsOf(result.near)]);
+	const found = $derived([...pagesFound, ...hits, ...near]);
 	// A search that finds nothing is reported (server version only), once it has settled.
 	$effect(() => {
 		if (found.length || q.length < 2) return;
@@ -201,9 +216,16 @@
 
 	{#if q}
 		{#if found.length}
-			{#if hits.length}
-				<p class="found" role="status">{t(lang, 'search.hits', { n: hits.length, q })}</p>
+			{#if hits.length || pagesFound.length}
+				<p class="found" role="status">{t(lang, 'search.hits', { n: hits.length + pagesFound.length, q })}</p>
 				<div class="hits">
+					{#each pagesFound as pg (pg.id)}
+						<a class="hit card" href={resolve(pg.path, { lang }) + '/'} aria-label={t(lang, `nav.${pg.key}`)} data-testid="found-page">
+							<span class="pagetile"><Ui name={pg.icon} w="fill" /></span>
+							<span class="grow"><strong>{t(lang, `nav.${pg.key}`)}</strong><small>{t(lang, `search.page.${pg.key}`)}</small></span>
+							<Ui name={lang === 'ar' ? 'arrow-left' : 'arrow-right'} />
+						</a>
+					{/each}
 					{#each hits as e (e.id)}
 						<a class="hit card" href={at(e.id)} aria-label={e[lang].name}>
 							<Tile id={e.id} />

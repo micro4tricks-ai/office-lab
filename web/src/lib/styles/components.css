@@ -465,6 +465,8 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
 .hit strong{display:block;font-size:var(--fs-lg);font-weight:600}
 .hit small{color:var(--muted);font-size:var(--fs-sm)}
 .hit>.ui{color:var(--muted)}
+.pagetile{width:var(--icon);height:var(--icon);border-radius:var(--r-tile);background:var(--brand);color:var(--on-brand);display:grid;place-items:center;flex:none}
+.pagetile .ui{width:52%;height:52%}
 .paper.mini{width:44px;flex:none}
 .minipages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mp{padding:5px;border-radius:8px;text-align:center}

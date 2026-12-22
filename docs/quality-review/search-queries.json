@@ -11,20 +11,20 @@
  {
   "q": "ضم ملفات",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 1,
+  "none": false
  },
  {
   "q": "تجميع",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 1,
+  "none": false
  },
  {
   "q": "لزق",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 1,
+  "none": false
  },
  {
   "q": "تصغير",
@@ -41,71 +41,133 @@
  {
   "q": "تقليل الحجم",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 4,
+  "none": false
  },
  {
   "q": "تخفيف",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 4,
+  "none": false
  },
  {
   "q": "وورد",
-  "hits": [],
+  "hits": [
+   "PDF إلى Word",
+   "Word إلى PDF",
+   "Markdown إلى Word",
+   "تحويل Word إلى HTML",
+   "تحويل Word إلى Markdown",
+   "تفقيط المبالغ (المبلغ بالحروف)",
+   "LaTeX إلى Word",
+   "Word إلى LaTeX"
+  ],
   "near": 6,
   "none": false
  },
  {
   "q": "ورد",
-  "hits": [],
-  "near": 8,
+  "hits": [
+   "PDF إلى Word",
+   "Word إلى PDF",
+   "Markdown إلى Word",
+   "تحويل Word إلى HTML",
+   "تحويل Word إلى Markdown",
+   "تفقيط المبالغ (المبلغ بالحروف)",
+   "LaTeX إلى Word",
+   "Word إلى LaTeX"
+  ],
+  "near": 6,
   "none": false
  },
  {
   "q": "اكسل",
-  "hits": [],
-  "near": 11,
+  "hits": [
+   "تحويل Excel إلى CSV",
+   "تحويل Excel إلى JSON",
+   "تحويل Excel إلى جدول HTML",
+   "تحويل Excel إلى جدول Markdown",
+   "تحويل Excel إلى SQL",
+   "تحويل إلى Excel",
+   "دمج ملفات Excel",
+   "تقسيم ملف Excel"
+  ],
+  "near": 7,
   "none": false
  },
  {
   "q": "اكسيل",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "تحويل Excel إلى CSV",
+   "تحويل Excel إلى JSON",
+   "تحويل Excel إلى جدول HTML",
+   "تحويل Excel إلى جدول Markdown",
+   "تحويل Excel إلى SQL",
+   "تحويل إلى Excel",
+   "دمج ملفات Excel",
+   "تقسيم ملف Excel"
+  ],
+  "near": 7,
+  "none": false
  },
  {
   "q": "بي دي اف",
-  "hits": [],
-  "near": 2,
+  "hits": [
+   "دمج ملفات PDF",
+   "تقسيم PDF",
+   "ضغط PDF",
+   "توقيع PDF",
+   "تحويل الصور إلى PDF",
+   "تحويل PDF إلى صور",
+   "OCR لملفات PDF الممسوحة",
+   "PDF إلى Word"
+  ],
+  "near": 44,
   "none": false
  },
  {
   "q": "بدف",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "دمج ملفات PDF",
+   "تقسيم PDF",
+   "ضغط PDF",
+   "توقيع PDF",
+   "تحويل الصور إلى PDF",
+   "تحويل PDF إلى صور",
+   "OCR لملفات PDF الممسوحة",
+   "PDF إلى Word"
+  ],
+  "near": 44,
+  "none": false
  },
  {
   "q": "pdf to word",
   "hits": [
-   "Word إلى PDF",
-   "PDF إلى Word"
+   "PDF إلى Word",
+   "Word إلى PDF"
   ],
-  "near": 2,
+  "near": 3,
   "none": false
  },
  {
   "q": "تحويل pdf الى word",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "PDF إلى Word",
+   "Word إلى PDF"
+  ],
+  "near": 3,
+  "none": false
  },
  {
   "q": "تحويل الصور لبي دي اف",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "تحويل الصور إلى PDF",
+   "تحويل PDF إلى صور",
+   "إضافة نص أو صورة إلى PDF",
+   "استخراج الصور من PDF"
+  ],
+  "near": 5,
+  "none": false
  },
  {
   "q": "صورة الى pdf",
@@ -117,20 +179,24 @@
  },
  {
   "q": "امضاء",
-  "hits": [],
-  "near": 1,
+  "hits": [
+   "توقيع PDF"
+  ],
+  "near": 0,
   "none": false
  },
  {
   "q": "إمضا",
-  "hits": [],
-  "near": 1,
+  "hits": [
+   "توقيع PDF"
+  ],
+  "near": 0,
   "none": false
  },
  {
   "q": "ختم",
   "hits": [],
-  "near": 2,
+  "near": 4,
   "none": false
  },
  {
@@ -143,75 +209,94 @@
  },
  {
   "q": "سكانر",
-  "hits": [],
+  "hits": [
+   "الماسح"
+  ],
   "near": 0,
-  "none": true
+  "none": false
  },
  {
   "q": "اسكانر",
-  "hits": [],
+  "hits": [
+   "الماسح"
+  ],
   "near": 0,
-  "none": true
+  "none": false
  },
  {
   "q": "مسح ضوئي",
-  "hits": [],
+  "hits": [
+   "الماسح"
+  ],
   "near": 0,
-  "none": true
+  "none": false
  },
  {
   "q": "تصوير ورق",
-  "hits": [],
+  "hits": [
+   "الماسح"
+  ],
   "near": 0,
-  "none": true
+  "none": false
  },
  {
   "q": "تصوير مستند",
-  "hits": [],
+  "hits": [
+   "الماسح"
+  ],
   "near": 0,
-  "none": true
+  "none": false
  },
  {
   "q": "تحويل صورة لنص",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 1,
+  "none": false
  },
  {
   "q": "استخراج الكتابة",
-  "hits": [],
-  "near": 0,
-  "none": true
- },
- {
-  "q": "نسخ النص",
   "hits": [],
   "near": 4,
   "none": false
  },
  {
+  "q": "نسخ النص",
+  "hits": [],
+  "near": 5,
+  "none": false
+ },
+ {
   "q": "قفل",
   "hits": [],
-  "near": 1,
+  "near": 2,
   "none": false
  },
  {
   "q": "باسورد",
-  "hits": [],
+  "hits": [
+   "حماية PDF بكلمة مرور",
+   "مولّد كلمات المرور"
+  ],
   "near": 1,
   "none": false
  },
  {
   "q": "كلمة سر",
-  "hits": [],
+  "hits": [
+   "حماية PDF بكلمة مرور",
+   "مولّد كلمات المرور"
+  ],
   "near": 1,
   "none": false
  },
  {
   "q": "رقم سري",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "حماية PDF بكلمة مرور",
+   "مولّد كلمات المرور"
+  ],
+  "near": 1,
+  "none": false
  },
  {
   "q": "فك الحماية",
@@ -222,8 +307,8 @@
  {
   "q": "شيل الباسورد",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 1,
+  "none": false
  },
  {
   "q": "قص",
@@ -239,7 +324,7 @@
  {
   "q": "تقطيع",
   "hits": [],
-  "near": 1,
+  "near": 2,
   "none": false
  },
  {
@@ -252,31 +337,21 @@
   "q": "تدوير",
   "hits": [
    "تدوير PDF",
-   "قص وتدوير الصور",
    "تدوير الفيديو"
   ],
-  "near": 0,
+  "near": 1,
   "none": false
  },
  {
   "q": "لف",
-  "hits": [
-   "دمج ملفات PDF",
-   "مقارنة ملفين PDF",
-   "فتح ملف PDF محمي",
-   "إزالة خلفية الصورة",
-   "دمج ملفات Excel",
-   "تقسيم ملف Excel",
-   "OCR لملفات PDF الممسوحة",
-   "ضغط ملفات في ZIP"
-  ],
-  "near": 43,
+  "hits": [],
+  "near": 3,
   "none": false
  },
  {
   "q": "قلب",
   "hits": [],
-  "near": 1,
+  "near": 2,
   "none": false
  },
  {
@@ -308,7 +383,7 @@
   "hits": [
    "حاسبة ضريبة القيمة المضافة"
   ],
-  "near": 1,
+  "near": 0,
   "none": false
  },
  {
@@ -322,26 +397,35 @@
  {
   "q": "شيل الخلفية",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 1,
+  "none": false
  },
  {
   "q": "ازاله الخلفيه",
-  "hits": [],
-  "near": 1,
+  "hits": [
+   "إزالة خلفية الصورة"
+  ],
+  "near": 0,
   "none": false
  },
  {
   "q": "تفريغ",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 4,
+  "none": false
  },
  {
   "q": "كومبرس",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "ضغط PDF",
+   "ضغط الصور",
+   "ضغط ملفات في ZIP",
+   "فك ضغط ZIP",
+   "ضغط الفيديو",
+   "ضغط PDF قوي"
+  ],
+  "near": 1,
+  "none": false
  },
  {
   "q": "compres",
@@ -365,67 +449,96 @@
  },
  {
   "q": "دمح",
-  "hits": [],
+  "hits": [
+   "دمج ملفات PDF",
+   "دمج ملفات Excel"
+  ],
   "near": 0,
-  "none": true
+  "none": false
  },
  {
   "q": "ظغط",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "ضغط PDF",
+   "ضغط الصور",
+   "ضغط ملفات في ZIP",
+   "فك ضغط ZIP",
+   "ضغط الفيديو",
+   "ضغط PDF قوي"
+  ],
+  "near": 1,
+  "none": false
  },
  {
   "q": "تحوبل",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "تحويل الصور إلى PDF",
+   "تحويل PDF إلى صور",
+   "تحويل PDF إلى أبيض وأسود",
+   "تحويل PDF إلى كتيّب للطباعة",
+   "تحويل الصور إلى JPG",
+   "تحويل الصور إلى PNG",
+   "تحويل الصور إلى WebP",
+   "تحويل الصور إلى AVIF"
+  ],
+  "near": 24,
+  "none": false
  },
  {
   "q": "صوره",
   "hits": [
+   "إزالة خلفية الصورة",
    "إضافة نص أو صورة إلى PDF",
    "تحويل صورة إلى أيقونة ICO",
    "حذف بيانات الصورة (EXIF والموقع)",
    "تحويل صورة إلى SVG (متجهات)",
-   "إزالة خلفية الصورة",
    "تكبير الصورة بالذكاء الاصطناعي",
+   "استخراج النص من الصور (OCR)",
    "قراءة كود QR من صورة"
   ],
-  "near": 10,
+  "near": 7,
   "none": false
  },
  {
   "q": "هوية",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "الماسح"
+  ],
+  "near": 1,
+  "none": false
  },
  {
   "q": "بطاقة",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "الماسح"
+  ],
+  "near": 1,
+  "none": false
  },
  {
   "q": "طباعة",
   "hits": [
-   "تحويل PDF إلى كتيّب للطباعة",
    "طباعة على ورق الشركة (Letterhead)"
   ],
-  "near": 9,
+  "near": 6,
   "none": false
  },
  {
   "q": "زيب",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "ضغط ملفات في ZIP",
+   "فك ضغط ZIP"
+  ],
+  "near": 2,
+  "none": false
  },
  {
   "q": "رار",
-  "hits": [],
-  "near": 1,
+  "hits": [
+   "ضغط ملفات في ZIP",
+   "فك ضغط ZIP"
+  ],
+  "near": 2,
   "none": false
  },
  {
@@ -464,7 +577,7 @@
   "hits": [
    "ترقيم صفحات PDF"
   ],
-  "near": 1,
+  "near": 0,
   "none": false
  },
  {
@@ -479,8 +592,8 @@
  {
   "q": "لوجو",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 5,
+  "none": false
  },
  {
   "q": "شعار",
@@ -507,49 +620,52 @@
  },
  {
   "q": "جي بي جي",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "تحويل الصور إلى JPG",
+   "تحويل صور الآيفون HEIC إلى JPG"
+  ],
+  "near": 19,
+  "none": false
  },
  {
   "q": "تكبير",
   "hits": [
    "تكبير الصورة بالذكاء الاصطناعي"
   ],
-  "near": 0,
+  "near": 1,
   "none": false
  },
  {
   "q": "وضوح",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 1,
+  "none": false
  },
  {
   "q": "تعديل",
   "hits": [
    "تعديل بيانات PDF"
   ],
-  "near": 5,
+  "near": 4,
   "none": false
  },
  {
   "q": "كتابة على pdf",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 5,
+  "none": false
  },
  {
   "q": "حذف صفحة",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 1,
+  "none": false
  },
  {
   "q": "مسح صفحة",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 1,
+  "none": false
  },
  {
   "q": "اضافة صفحة",
@@ -567,9 +683,12 @@
  },
  {
   "q": "كيو ار",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "صانع كود QR",
+   "قراءة كود QR من صورة"
+  ],
+  "near": 1,
+  "none": false
  },
  {
   "q": "تاريخ هجري",
@@ -582,8 +701,8 @@
  {
   "q": "عقد",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 7,
+  "none": false
  },
  {
   "q": "سيرة ذاتية",
@@ -607,20 +726,26 @@
  },
  {
   "q": "بوربوينت",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "PowerPoint إلى PDF"
+  ],
+  "near": 1,
+  "none": false
  },
  {
   "q": "عرض تقديمي",
-  "hits": [],
+  "hits": [
+   "PowerPoint إلى PDF"
+  ],
   "near": 1,
   "none": false
  },
  {
   "q": "كتاب",
-  "hits": [],
-  "near": 6,
+  "hits": [
+   "الماسح"
+  ],
+  "near": 10,
   "none": false
  },
  {
@@ -638,8 +763,8 @@
  {
   "q": "تسجيل",
   "hits": [],
-  "near": 0,
-  "none": true
+  "near": 2,
+  "none": false
  },
  {
   "q": "مقاس",
@@ -672,7 +797,7 @@
   "hits": [
    "تحويل صور الآيفون HEIC إلى JPG"
   ],
-  "near": 1,
+  "near": 16,
   "none": false
  },
  {
@@ -685,9 +810,11 @@
  },
  {
   "q": "سكرين شوت",
-  "hits": [],
-  "near": 0,
-  "none": true
+  "hits": [
+   "لقطة شاشة لموقع"
+  ],
+  "near": 2,
+  "none": false
  },
  {
   "q": "لقطة شاشة",

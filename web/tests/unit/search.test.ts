@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { haystack, matches, normalize } from '../../src/lib/search-text';
+import { readFileSync } from 'node:fs';
+import { haystack, matches, normalize, pageEntry, search, toolEntry } from '../../src/lib/search-text';
 import { homeTools } from '../../src/lib/site-config';
 
 const all = homeTools();
@@ -31,5 +32,38 @@ describe('tool search (roadmap Stage 1.6)', () => {
 	it('needs every word, and an empty query shows everything', () => {
 		expect(find('')).toHaveLength(all.length);
 		expect(find('merge zzzz')).toEqual([]);
+	});
+
+	// What people really type (docs/QUALITY-REVIEW.md, job 7): everyday words, words written as heard, typing slips.
+	describe('everyday words', () => {
+		const entries = new Map(all.map((e) => [e.id, toolEntry(e)]));
+		const pages = ['scan', 'files', 'pipelines', 'settings'].map((id) => ({ id, entry: pageEntry(id, id) }));
+		const items = [...pages, ...all.map((e) => ({ id: e.id, entry: entries.get(e.id)! }))];
+		const first = (q: string) => {
+			const r = search(items, (x) => x.entry, q);
+			return [...r.named, ...r.near].map((x) => x.id);
+		};
+		it.each([
+			['سكانر', 'scan'], ['اسكانر', 'scan'], ['مسح ضوئي', 'scan'], ['تصوير ورق', 'scan'], ['هوية', 'scan'],
+			['ضم ملفات', 'merge-pdf'], ['لزق', 'merge-pdf'], ['دمح', 'merge-pdf'], ['merg', 'merge-pdf'],
+			['تقليل الحجم', 'compress-pdf'], ['ظغط', 'compress-pdf'], ['كومبرس', 'compress-pdf'], ['تصغير', 'compress-image'],
+			['تحويل pdf الى word', 'pdf-to-word'], ['بي دي اف', 'merge-pdf'], ['وورد', 'word-to-pdf'], ['اكسيل', 'excel-to-pdf'], ['بوربوينت', 'powerpoint-to-pdf'],
+			['تحويل الصور لبي دي اف', 'image-to-pdf'], ['تحويل صورة لنص', 'ocr-image'], ['استخراج الكتابة', 'ocr-image'],
+			['امضاء', 'sign-pdf'], ['ختم', 'sign-pdf'], ['باسورد', 'protect-pdf'], ['رقم سري', 'protect-pdf'], ['شيل الباسورد', 'unlock-pdf'], ['فك الحماية', 'unlock-pdf'],
+			['حذف صفحة', 'delete-pdf-pages'], ['زيب', 'create-zip'], ['كيو ار', 'qr-code'], ['شيل الخلفية', 'remove-background'], ['لوجو', 'watermark-pdf'], ['سكرين شوت', 'url-to-image']
+		])('«%s» finds %s', (q, id) => expect(first(q)).toContain(id));
+
+		it('a short word is not found inside longer ones', () => {
+			expect(first('لف')).not.toContain('merge-pdf'); // «ملف» is in every description
+			expect(first('لف')).toContain('rotate-pdf');
+		});
+		it('typing slips are forgiven only when nothing else was found', () => {
+			expect(first('تدوير')).not.toContain('scan'); // one letter from «تصوير»
+			expect(first('دمج')).toEqual(expect.arrayContaining(['merge-pdf', 'merge-excel']));
+		});
+		it('every one of the 99 words tried in the review finds something', () => {
+			const list = (JSON.parse(readFileSync(new URL('../../../docs/quality-review/search-queries.json', import.meta.url), 'utf8')) as { q: string }[]).map((x) => x.q);
+			expect(list.filter((q) => !first(q).length)).toEqual([]);
+		});
 	});
 });
