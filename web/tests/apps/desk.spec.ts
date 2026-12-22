@@ -1,5 +1,6 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { execFileSync, spawn } from 'node:child_process';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingHttpHeaders } from 'node:http';
 import { createRequire } from 'node:module';
@@ -251,5 +252,74 @@ test('new versions: the app only asks for the latest number, says so once, and s
 	} finally {
 		feed.close();
 		rmSync(data, { recursive: true, force: true, maxRetries: 5 });
+	}
+});
+
+test('an update is downloaded only from a release that carries our signature, and is checked again before it is run', async () => {
+	const ours = generateKeyPairSync('ed25519');
+	const theirs = generateKeyPairSync('ed25519');
+	const name = process.platform === 'win32' ? 'rozma-9.9.9-windows-setup.exe' : 'rozma-9.9.9-linux-x86_64.AppImage';
+	const installer = Buffer.from('not a real installer: it is never run');
+	const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+	let list = '';
+	let signer = theirs.privateKey;
+	const feed = createServer((req, res) => {
+		const at = `http://127.0.0.1:${(feed.address() as AddressInfo).port}`;
+		const files: Record<string, Buffer | string> = {
+			'/latest': JSON.stringify({ tag_name: 'v9.9.9', assets: [name, 'SHA256SUMS.txt', 'SHA256SUMS.txt.sig'].map((n) => ({ name: n, size: installer.length, browser_download_url: `${at}/${n}` })) }),
+			[`/${name}`]: installer,
+			'/SHA256SUMS.txt': list,
+			'/SHA256SUMS.txt.sig': sign(null, Buffer.from(list), signer).toString('base64')
+		};
+		const body = files[req.url ?? ''];
+		res.writeHead(body === undefined ? 404 : 200).end(body);
+	});
+	await new Promise<void>((r) => feed.listen(0, '127.0.0.1', r));
+	const env = {
+		OFFICE_LAB_UPDATES: `http://127.0.0.1:${(feed.address() as AddressInfo).port}`,
+		OFFICE_LAB_UPDATE_AS: 'install',
+		OFFICE_LAB_UPDATE_KEY: ours.publicKey.export({ type: 'spki', format: 'der' }).toString('base64')
+	};
+	try {
+		await withApp([], env, async (_app, page, data) => {
+			await page.goto('app://office-lab/ar/settings/');
+			const card = page.getByTestId('update');
+			const look = async () => {
+				await page.evaluate(() => fetch('/api/update/check', { method: 'POST' }));
+				await page.reload();
+				await expect(card).toHaveAttribute('data-state', 'available');
+			};
+			const get = card.getByRole('button', { name: 'تنزيل التحديث' });
+
+			// The right file and the right number, signed by someone else: announced, never downloaded.
+			list = `${sha(installer)}  ${name}\n`;
+			await look();
+			await expect(get).toHaveCount(0);
+			await expect(card.getByRole('button', { name: 'فتح صفحة التنزيل' })).toBeVisible();
+
+			// Our signature, but the file is not the one the list names: deleted, and said.
+			signer = ours.privateKey;
+			list = `${sha(Buffer.from('another file'))}  ${name}\n`;
+			await look();
+			await get.click();
+			await expect(card).toHaveAttribute('data-state', 'failed');
+			await expect(card).toContainText('لا يطابق الإصدار المنشور');
+			expect(readdirSync(data).includes('update')).toBe(false);
+
+			// All right: it waits, ready, for the person.
+			list = `${sha(installer)}  ${name}\n`;
+			await look();
+			await get.click();
+			await expect(card).toHaveAttribute('data-state', 'ready');
+			expect(readFileSync(join(data, 'update', name)).equals(installer)).toBe(true);
+
+			// Changed on the disk while it waited: not run.
+			writeFileSync(join(data, 'update', name), 'something else');
+			await card.getByRole('button', { name: 'ثبّت الآن' }).click();
+			await expect(card).toHaveAttribute('data-state', 'failed');
+			expect(readdirSync(data).includes('update')).toBe(false);
+		});
+	} finally {
+		feed.close();
 	}
 });
