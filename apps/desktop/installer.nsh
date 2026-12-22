@@ -2,7 +2,12 @@
 !macro OL_DEL EXT VERB
   DeleteRegKey HKCU "Software\Classes\SystemFileAssociations\.${EXT}\shell\Rozma.${VERB}"
 !macroend
+; The installer keeps a copy of itself for an updater this program does not use (about 100 MB): not kept.
+!macro customInstall
+  RMDir /r "$LOCALAPPDATA\rozma-updater"
+!macroend
 !macro customUnInstall
+  RMDir /r "$LOCALAPPDATA\rozma-updater"
   ${ifNot} ${isUpdated}
     !insertmacro OL_DEL pdf merge
     !insertmacro OL_DEL pdf compress

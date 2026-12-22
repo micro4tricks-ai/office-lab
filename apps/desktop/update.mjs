@@ -13,6 +13,7 @@ import { createHash, createPublicKey, verify } from 'node:crypto';
 import { createReadStream, createWriteStream, readFileSync, writeFileSync } from 'node:fs';
 import { chmod, copyFile, mkdir, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
+import { cancel } from './run.mjs';
 
 const REPO = 'micro4tricks-ai/office-lab';
 const PAGE = `https://github.com/${REPO}/releases/latest`;
@@ -215,11 +216,15 @@ async function install() {
 		return false;
 	}
 	await rm(folder(), { recursive: true, force: true }).catch(() => {});
-	// Started once this copy has gone, or it would only be told "already running".
 	// (Where the system's rules made the person start it with --no-sandbox, it starts that way again.)
 	const again = process.argv.includes('--no-sandbox') ? ['--no-sandbox'] : [];
-	app.once('quit', () => spawn('/bin/sh', ['-c', 'sleep 1; exec "$0" "$@"', next, ...again], { detached: true, stdio: 'ignore', env: { ...process.env, APPIMAGE: next } }).unref());
-	app.quit();
+	// Nothing of the old copy goes along (its folder, the places it was unpacked to), or the old one could not finish closing.
+	const env = { ...process.env, APPIMAGE: next };
+	for (const name of ['APPDIR', 'ARGV0', 'OWD', 'LD_LIBRARY_PATH', 'GSETTINGS_SCHEMA_DIR', 'CHROME_DESKTOP']) delete env[name];
+	// The new copy waits a moment, so this one has gone and does not answer "already running".
+	spawn('/bin/sh', ['-c', 'sleep 2; exec "$0" "$@"', next, ...again], { detached: true, stdio: 'ignore', cwd: dirname(next), env }).unref();
+	cancel(); // a helper program at work is stopped, as on any quit
+	app.exit(0); // not quit(): nothing is asked of the windows, and nothing can keep this copy open
 	return true;
 }
 

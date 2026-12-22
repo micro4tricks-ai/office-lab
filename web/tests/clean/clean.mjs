@@ -42,7 +42,7 @@ const MENU = 'HKCU\\Software\\Classes\\SystemFileAssociations\\.pdf\\shell\\Rozm
 const listed = () => /Rozma/i.test(reg('query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall', '/s', '/f', 'Rozma', '/d').stdout ?? '');
 const appImages = join(homedir(), 'Applications');
 const appImage = (v) => join(appImages, `rozma-${v}-linux-x86_64.AppImage`);
-const running = () => (WIN ? /Rozma\.exe/i.test(spawnSync('tasklist', ['/FI', 'IMAGENAME eq Rozma.exe'], { encoding: 'utf8' }).stdout) : spawnSync('pgrep', ['-f', 'linux-x86_64.AppImage|/tmp/.mount_rozma'], { encoding: 'utf8' }).status === 0);
+const running = () => (WIN ? /Rozma\.exe/i.test(spawnSync('tasklist', ['/FI', 'IMAGENAME eq Rozma.exe'], { encoding: 'utf8' }).stdout) : spawnSync('pgrep', ['-f', `rozma-${NEXT}-linux-x86_64.AppImage`], { encoding: 'utf8' }).status === 0);
 const stopAll = () => (WIN ? spawnSync('taskkill', ['/IM', 'Rozma.exe', '/F', '/T']) : spawnSync('pkill', ['-f', 'linux-x86_64.AppImage|/tmp/.mount_rozma']));
 const versionOf = (exe) => spawnSync('powershell', ['-NoProfile', '-Command', `(Get-Item '${exe}').VersionInfo.ProductVersion`], { encoding: 'utf8' }).stdout.trim();
 
@@ -115,6 +115,7 @@ async function update() {
 		if (!closed()) {
 			say('still open; the update says', await page.evaluate(async () => JSON.stringify(await (await fetch('/api/update')).json())).catch((e) => e.message));
 			if (!WIN) say('in the folder:', readdirSync(appImages).join(', '));
+			if (!WIN) say(spawnSync('sh', ['-c', 'ps -eo pid,ppid,etime,args | grep -i -E "rozma|AppImage" | grep -v grep | cut -c1-200'], { encoding: 'utf8' }).stdout);
 			fail('the old version did not close');
 		}
 	});
