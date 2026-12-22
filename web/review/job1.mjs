@@ -1,0 +1,13 @@
+import { launch, fx, timed } from './app.mjs';
+const a = await launch({ width: 360, height: 800 }); const p = a.page; const say = (...x) => console.log(...x);
+const text = async (sel = '.main') => (await p.locator(sel).first().innerText().catch(() => '(none)')).replace(/\n+/g, ' | ').slice(0, 700);
+const step = async (name) => { await p.waitForTimeout(900); await a.shot(name); say(`\n[${name}]`, await text()); };
+await a.shot('m-home');
+await p.locator('.bottom a').nth(1).click(); await step('j1-1-scan-open');
+say('buttons:', await p.locator('.main button:visible, .main a:visible').evaluateAll((b) => b.map((x) => (x.getAttribute('aria-label') || x.textContent.trim()).slice(0, 28))));
+const [ms] = await timed(async () => { await p.getByTestId('scan-input').setInputFiles(['tilted-1', 'shadow-1', 'lowlight-1', 'darktable-1', 'white-1'].map((n) => fx(`scan/${n}.jpg`))); await p.waitForFunction(() => document.querySelectorAll('[data-testid=scan-page]').length >= 5 && !document.querySelector('.working,.busy'), null, { timeout: 90000 }); });
+say('5 pages ms', ms); await step('j1-2-review');
+say('buttons:', await p.locator('.main button:visible, .main a:visible').evaluateAll((b) => b.map((x) => (x.getAttribute('aria-label') || x.textContent.trim()).slice(0, 28))));
+await p.getByTestId('scan-page').first().click(); await step('j1-3-page');
+say('buttons:', await p.locator('.main button:visible, .dialog button:visible').evaluateAll((b) => b.map((x) => (x.getAttribute('aria-label') || x.textContent.trim()).slice(0, 28))));
+say('LOG', a.log.slice(0, 5)); await a.close();

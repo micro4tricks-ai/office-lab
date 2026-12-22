@@ -1,0 +1,306 @@
+{
+ "1600x1000": {
+  "real": "1600x1000",
+  "start": 1215,
+  "firstScreen": 65,
+  "unique": 55,
+  "twice": [
+   "merge-pdf",
+   "split-pdf",
+   "sign-pdf",
+   "image-to-pdf",
+   "word-to-pdf",
+   "pdf-to-image",
+   "pdf-to-word",
+   "compress-pdf",
+   "protect-pdf",
+   "ocr-pdf"
+  ],
+  "groups": [
+   "most-used",
+   "pdf-pages",
+   "pdf-edit",
+   "pdf-to",
+   "pdf-from",
+   "pdf-safe",
+   "img-conv",
+   "ocr"
+  ],
+  "sideways": false,
+  "y": {
+   "pdf-to-word": 662,
+   "word-to-pdf": 662,
+   "ocr-image": 342,
+   "compress-image": 982,
+   "convert-to-toml": 1142,
+   "image-to-pdf": 662
+  },
+  "data": []
+ },
+ "360x800": {
+  "real": "362x800",
+  "start": 1175,
+  "firstScreen": 12,
+  "unique": 10,
+  "twice": [
+   "merge-pdf",
+   "split-pdf"
+  ],
+  "groups": [
+   "most-used",
+   "pdf-pages"
+  ],
+  "sideways": false,
+  "y": {
+   "pdf-to-word": 1646,
+   "word-to-pdf": 1375,
+   "ocr-image": 2729,
+   "compress-image": 2459,
+   "convert-to-toml": 3429,
+   "image-to-pdf": 1375
+  },
+  "data": []
+ },
+ "800x360": {
+  "real": "800x402",
+  "start": 1125,
+  "firstScreen": 17,
+  "unique": 15,
+  "twice": [
+   "merge-pdf",
+   "split-pdf"
+  ],
+  "groups": [
+   "most-used",
+   "pdf-pages"
+  ],
+  "sideways": false,
+  "y": {
+   "pdf-to-word": 839,
+   "word-to-pdf": 697,
+   "ocr-image": 839,
+   "compress-image": 1265,
+   "convert-to-toml": 981,
+   "image-to-pdf": 697
+  },
+  "data": []
+ },
+ "768x1024": {
+  "real": "768x1024",
+  "start": 1251,
+  "firstScreen": 39,
+  "unique": 35,
+  "twice": [
+   "merge-pdf",
+   "split-pdf",
+   "sign-pdf",
+   "image-to-pdf"
+  ],
+  "groups": [
+   "most-used",
+   "pdf-pages",
+   "pdf-edit",
+   "pdf-to"
+  ],
+  "sideways": false,
+  "y": {
+   "pdf-to-word": 1031,
+   "word-to-pdf": 875,
+   "ocr-image": 1187,
+   "compress-image": 1499,
+   "convert-to-toml": 1968,
+   "image-to-pdf": 875
+  },
+  "data": []
+ },
+ "1024x768": {
+  "real": "1024x768",
+  "start": 1119,
+  "firstScreen": 27,
+  "unique": 24,
+  "twice": [
+   "merge-pdf",
+   "split-pdf",
+   "sign-pdf"
+  ],
+  "groups": [
+   "most-used",
+   "pdf-pages",
+   "pdf-edit"
+  ],
+  "sideways": false,
+  "y": {
+   "pdf-to-word": 1033,
+   "word-to-pdf": 873,
+   "ocr-image": 1033,
+   "compress-image": 1513,
+   "convert-to-toml": 1193,
+   "image-to-pdf": 873
+  },
+  "data": []
+ },
+ "1280x800": {
+  "real": "1280x800",
+  "start": 1276,
+  "firstScreen": 44,
+  "unique": 40,
+  "twice": [
+   "merge-pdf",
+   "split-pdf",
+   "sign-pdf",
+   "image-to-pdf"
+  ],
+  "groups": [
+   "most-used",
+   "pdf-pages",
+   "pdf-edit",
+   "pdf-to",
+   "data-fmt"
+  ],
+  "sideways": false,
+  "y": {
+   "pdf-to-word": 822,
+   "word-to-pdf": 662,
+   "ocr-image": 1302,
+   "compress-image": 1142,
+   "convert-to-toml": 662,
+   "image-to-pdf": 662
+  },
+  "data": [
+   "convert-to-json",
+   "convert-to-yaml",
+   "convert-to-xml",
+   "convert-to-toml"
+  ]
+ },
+ "1366x768": {
+  "real": "1368x768",
+  "start": 1167,
+  "firstScreen": 33,
+  "unique": 30,
+  "twice": [
+   "merge-pdf",
+   "split-pdf",
+   "sign-pdf"
+  ],
+  "groups": [
+   "most-used",
+   "pdf-pages",
+   "pdf-edit"
+  ],
+  "sideways": false,
+  "y": {
+   "pdf-to-word": 822,
+   "word-to-pdf": 662,
+   "ocr-image": 1302,
+   "compress-image": 1142,
+   "convert-to-toml": 662,
+   "image-to-pdf": 662
+  },
+  "data": []
+ },
+ "1920x1080": {
+  "real": "1920x1080",
+  "start": 1122,
+  "firstScreen": 94,
+  "unique": 82,
+  "twice": [
+   "merge-pdf",
+   "split-pdf",
+   "sign-pdf",
+   "image-to-pdf",
+   "word-to-pdf",
+   "pdf-to-image",
+   "pdf-to-word",
+   "compress-pdf",
+   "protect-pdf",
+   "compress-image",
+   "remove-background",
+   "ocr-pdf"
+  ],
+  "groups": [
+   "most-used",
+   "pdf-pages",
+   "pdf-edit",
+   "pdf-to",
+   "pdf-from",
+   "pdf-safe",
+   "img-conv",
+   "img-edit",
+   "ocr",
+   "xl-conv",
+   "xl-tidy",
+   "data-fmt",
+   "files"
+  ],
+  "sideways": false,
+  "y": {
+   "pdf-to-word": 643,
+   "word-to-pdf": 643,
+   "ocr-image": 963,
+   "compress-image": 803,
+   "convert-to-toml": 483,
+   "image-to-pdf": 643
+  },
+  "data": [
+   "convert-to-json",
+   "convert-to-yaml",
+   "convert-to-xml",
+   "convert-to-toml"
+  ]
+ },
+ "2560x1440": {
+  "real": "2560x1440",
+  "start": 1057,
+  "firstScreen": 126,
+  "unique": 114,
+  "twice": [
+   "merge-pdf",
+   "split-pdf",
+   "sign-pdf",
+   "image-to-pdf",
+   "word-to-pdf",
+   "pdf-to-image",
+   "pdf-to-word",
+   "compress-pdf",
+   "protect-pdf",
+   "compress-image",
+   "remove-background",
+   "ocr-pdf"
+  ],
+  "groups": [
+   "most-used",
+   "pdf-pages",
+   "pdf-edit",
+   "pdf-to",
+   "pdf-from",
+   "pdf-safe",
+   "img-conv",
+   "img-edit",
+   "ocr",
+   "xl-conv",
+   "xl-tidy",
+   "data-fmt",
+   "docs",
+   "office",
+   "files",
+   "media",
+   "ebook"
+  ],
+  "sideways": false,
+  "y": {
+   "pdf-to-word": 643,
+   "word-to-pdf": 643,
+   "ocr-image": 483,
+   "compress-image": 803,
+   "convert-to-toml": 483,
+   "image-to-pdf": 643
+  },
+  "data": [
+   "convert-to-json",
+   "convert-to-yaml",
+   "convert-to-xml",
+   "convert-to-toml"
+  ]
+ }
+}

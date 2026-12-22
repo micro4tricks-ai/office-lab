@@ -1,0 +1,5 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/docx.test.ts > Word → HTML / Markdown > HTML: right-to-left page, headings, lists, tables, inline image
+ Test Files  1 failed | 31 passed | 1 skipped (33)
+      Tests  1 failed | 204 passed | 1 skipped (206)
+   Duration  73.55s (tests 44%, transform 37%, import 18%)

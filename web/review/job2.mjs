@@ -1,0 +1,17 @@
+import { launch, fx, timed } from './app.mjs';
+const a = await launch({ width: 1366, height: 768 });
+const p = a.page;
+const [open] = await timed(async () => { await p.locator('.featgrid a.tool').first().click(); await p.getByTestId('file-input').waitFor({ state: 'attached' }); });
+console.log('open tool ms', open);
+await a.shot('j2-1-merge-empty');
+await p.getByTestId('file-input').setInputFiles([fx('pdf/text3.pdf'), fx('pdf/photo.pdf'), fx('pdf/form.pdf')]);
+await p.waitForTimeout(1500);
+await a.shot('j2-2-merge-files');
+const [run] = await timed(async () => { await p.getByTestId('run').click(); await p.locator('.done').waitFor({ timeout: 60000 }); });
+console.log('merge ms', run);
+await p.waitForTimeout(800);
+await a.shot('j2-3-merge-done');
+console.log(await p.locator('.done').innerText());
+console.log('NEXT:', await p.locator('.nexttools a, .nexttools button').allInnerTexts());
+console.log(a.log);
+await a.close();
