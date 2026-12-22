@@ -3,6 +3,25 @@ Current work: **the apps** (`office-lab-apps-roadmap.md`, the source of truth si
 The website and server phases below are finished history; the owner stopped developing them on 2026-12-20.
 Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done, live), Stage 2 (done, live), then Stage 3 Part B (admin dashboard: done, awaiting the owner's OK).
 
+## Quality review (branch `apps-quality`, from `apps-stage-3`; comes before the rest of stage 3)
+Brief: the owner's `rozma-fable-prompt.md` (2026-12-22). Part 1 is `docs/QUALITY-REVIEW.md` with its pictures in `docs/quality-review/`. The owner chose design A on the computer and B on the phone, a Share action, «المسح الضوئي» for scanning, and approved making the look-alike tools one.
+- [x] Part 1: review, measurements, two designs, plan.
+- [x] Step 1 search: everyday Arabic and English words find the tool; pages are found too.
+- [x] Step 2 errors: a locked PDF is asked for its password in place; a bad file in a merge is named and the rest can go on.
+- [x] Step 3 result screen: made for the job (no size bars after a merge), where the file went with "show in folder", many results into a folder.
+- [x] Share on Android through the system's share sheet (`@capacitor/share`, MIT). Not yet tried on a phone.
+- [x] Step 7: a scanned PDF given to PDF to Word, Excel or EPUB is noticed, with a way to extract its text first.
+- [x] Step 8: the file can be chosen while a helper program downloads; seconds instead of a bar stuck at 0%.
+- [x] Step 10: saving a signature is offered for the picture just placed.
+- [x] Step 11: with a keyboard, Home opens with the focus in search.
+- [x] Step 12: in the apps, Compress PDF and text from PDF each took in their look-alike tool (`registry/merged.ts`); old ids keep working; the website is unchanged.
+- [x] Step 9 wording, Arabic and English.
+- [x] Steps 4 and 5 Home: tiles plus a scanner door and a recent line on the computer; jobs first on the phone.
+- [x] Step 6 scanner review: pages first, one look for all pages shown on the real page, one large page on a phone.
+- [ ] The tests put off while the PC was loaded: `docs/quality-review/PENDING-TESTS.md`. The CI run of the branch (Linux and Android) is the check that did run.
+- [ ] Part 3: a fresh reviewer repeats the eight jobs and tries to find faults; fix what it finds; the owner's short checklist; then stop for approval.
+- Not built, said plainly: a way out for a file over the size limit (none exists yet; no fake exit was added), and the three-step strip on the result screen.
+
 ## Apps, stage 3: desktop (branch `apps-stage-3`)
 - [x] html-to-pdf, url-to-pdf, url-to-image run inside the app (`apps/desktop/local.mjs`): it answers the server version's own addresses, so the page did not change. A saved HTML page opens with the network shut.
 - [x] Engine packs (`docs/ENGINE-PACKS.md`): all 21 server tools now run in the desktop app; on Windows all 17 engine tools passed on real files.

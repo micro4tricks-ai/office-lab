@@ -119,18 +119,6 @@ test('Home has a door to the scanner; a phone starts from the job and still reac
 	await page.getByTestId('scan-door').click();
 	await expect(page).toHaveURL(/\/en\/scan\/$/);
 });
-	const cam = page.getByRole('button', { name: 'Take photo' });
-	if (!isMobile) {
-		await expect(cam).toBeHidden(); // computers with a mouse have no camera button
-		return;
-	}
-	await expect(cam).toBeVisible();
-	await expect(page.getByTestId('home-camera-input')).toHaveAttribute('capture', 'environment');
-	await page.getByTestId('home-camera-input').setInputFiles(fixture('pdf/photo-src.jpg'));
-	const links = page.getByRole('region', { name: 'Suggested tools for your file' }).getByRole('link');
-	await expect(links.nth(0)).toHaveAccessibleName('Images to PDF');
-	await expect(links.nth(1)).toHaveAccessibleName('Image to text (OCR)');
-});
 
 test('appearance: dark is remembered, "System" follows the device', async ({ page }) => {
 	await page.goto('en/settings/', { waitUntil: 'networkidle' });

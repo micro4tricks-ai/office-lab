@@ -12,7 +12,7 @@
 	import { canShare, saveAll, saveOne, share } from '../save';
 	import { say } from '../toast.svelte';
 	import { homeTools } from '../site-config';
-	import { suggest } from '../suggest';
+	import { kindOf, suggest } from '../suggest';
 	import CopyButton from '../widgets/CopyButton.svelte';
 	import { sizeAfter, sizeBefore, textOf, type Item } from './ResultList.svelte';
 	import ToolCell from './ToolCell.svelte';
@@ -26,9 +26,13 @@
 	const before = $derived(sizeBefore(item));
 	const after = $derived(sizeAfter(item));
 	const pct = $derived(before ? Math.round((1 - after / before) * 100) : 0);
+	/**
+	 * The bars are about size: only where the same kind of file came back smaller (a picture from a
+	 * picture, also in another format; a PDF from a PDF). Not a merge, not text from a picture.
+	 */
 	const ext = (name: string) => name.slice(name.lastIndexOf('.') + 1).toLowerCase();
-	/** The bars are about size: only where the same kind of file came back smaller (not a merge, not text from a picture). */
-	const bars = $derived(!!one && pct > 0 && !tool.combine && ext(one.name) === ext(item.file.name));
+	const sameKind = $derived(!!one && kindOf(item.file) !== 'other' && kindOf(item.file) === kindOf(new File([], one.name, { type: one.type })));
+	const bars = $derived(pct > 0 && !tool.combine && sameKind);
 	const notes = $derived([...new Set(item.outputs.flatMap((o) => (o.note ? [o.note] : [])))]);
 
 	let caps = $state<Set<string>>(new Set());
