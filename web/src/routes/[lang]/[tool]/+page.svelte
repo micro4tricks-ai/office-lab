@@ -10,6 +10,7 @@
 	import { minutes, t } from '#lib/i18n/index.ts';
 	import { IS_APP, platform } from '#lib/platform/index.ts';
 	import { modelHere } from '#lib/models.ts';
+	import { noteTool } from '#lib/recent-tools.ts';
 	import { loadPacks, packs, type PackId } from '#lib/packs.svelte.ts';
 	import { toolById } from '#lib/registry/tools.ts';
 	import { absolute, BASE as base } from '#lib/seo.ts';
@@ -41,6 +42,7 @@
 	onMount(async () => {
 		if (IS_APP) modelHere(tool.id).then((ok) => (noModel = !ok));
 		android = platform() === 'android';
+		noteTool(tool.mergedInto ?? tool.id);
 		const [s, cfg] = await Promise.all([serverInfo(), siteConfig()]);
 		if (s.packs[tool.id] || (tool.via && s.packs[tool.via.tool])) {
 			await loadPacks();

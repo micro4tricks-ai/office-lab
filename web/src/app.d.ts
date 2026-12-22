@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** Home on a phone: the job or the full list that is open (the back button closes it). */
+			home?: string;
+		}
 		// interface Platform {}
 	}
 }

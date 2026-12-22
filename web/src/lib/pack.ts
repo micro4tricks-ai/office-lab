@@ -1,8 +1,9 @@
 /**
  * Lays Home's shelves in full rows (DESIGN.md §6): big groups keep their order, small ones fill the
- * gaps, every row ends flush. Also sizes the "most used" row and shows the "more types" arrow.
+ * gaps, every row ends flush. Also shows the "more types" arrow.
  */
-const FILLERS = new Set(['pdf-safe', 'ocr', 'files', 'ebook', 'data-fmt']);
+// Data formats (TOML, YAML…) are the least common job: they stay last and never fill a gap higher up.
+const FILLERS = new Set(['pdf-safe', 'ocr']);
 
 export type Shelf = { n: number; filler: boolean };
 export type Place = { index: number; span: number };
@@ -61,13 +62,6 @@ export function packShelves(page: HTMLElement) {
 		page.append(probe);
 		const cell = probe.getBoundingClientRect().width || 95;
 		probe.remove();
-		const feat = page.querySelector<HTMLElement>('.featgrid');
-		if (feat) {
-			const n = Math.max(2, Math.min(12, Math.floor(feat.clientWidth / cell + 0.15)));
-			const rows = innerWidth < 600 && innerHeight > 500 ? 2 : 1;
-			feat.style.setProperty('--fcols', String(Math.min(n, feat.children.length)));
-			[...feat.children].forEach((c, i) => ((c as HTMLElement).hidden = i >= n * rows));
-		}
 		if (!wrap) return;
 		const cols = columns(wrap.clientWidth, cell);
 		wrap.style.setProperty('--cols', String(cols));
