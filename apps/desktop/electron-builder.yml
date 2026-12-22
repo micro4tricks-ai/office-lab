@@ -27,6 +27,8 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   include: installer.nsh
+  # Removing the program removes what it kept: settings, saved results and the helper programs (gigabytes). An update keeps them.
+  deleteAppDataOnUninstall: true
   artifactName: rozma-${version}-windows-setup.${ext}
 portable:
   artifactName: rozma-${version}-windows-portable.${ext}

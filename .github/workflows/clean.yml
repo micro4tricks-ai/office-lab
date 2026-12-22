@@ -1,0 +1,126 @@
+name: Clean machines
+
+# Install, use without the internet, update and uninstall, on machines that never had the program.
+# Slow (two builds each): by hand, or when a commit says [clean].
+on:
+  workflow_dispatch:
+  push:
+    branches: ['apps-**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clean-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP: '1'
+  BASE_PATH: ''
+  PUBLIC_API_URL: ''
+  # A proxy that is not there: whatever the tools do, they do without the internet.
+  APP_ARGS: --proxy-server=http://127.0.0.1:9
+
+jobs:
+  windows:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[clean]')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025] # the Windows 10 and the Windows 11 families
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: web
+      # Without the AI models: they are not in the installer.
+      - run: node scripts/copy-assets.mjs && npx vite build
+        working-directory: web
+      - run: npm ci
+        working-directory: apps/desktop
+      - name: This version, and the same numbered 9.0.0 to update to
+        run: |
+          npx electron-builder --win nsis --publish never
+          npx electron-builder --win nsis --publish never -c.extraMetadata.version=9.0.0 -c.directories.output=dist-next
+          ls -l dist/*.exe dist-next/*.exe
+        working-directory: apps/desktop
+      - name: Install
+        run: node tests/clean/clean.mjs install
+        working-directory: web
+      - name: Use, without the internet
+        run: npx playwright test -c playwright.apps.config.ts smoke.spec.ts pdf.spec.ts images.spec.ts
+        working-directory: web
+        env:
+          APP_NAME: clean-${{ matrix.os }}
+      - name: Update
+        run: node tests/clean/clean.mjs update
+        working-directory: web
+      - name: Uninstall
+        run: node tests/clean/clean.mjs uninstall
+        working-directory: web
+
+  linux:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[clean]')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04] # the two Ubuntu LTS versions in use
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: node scripts/copy-assets.mjs && npx vite build
+        working-directory: web
+      - run: npm ci
+        working-directory: apps/desktop
+      - name: This version, and the same numbered 9.0.0 to update to
+        run: |
+          npx electron-builder --linux --publish never
+          npx electron-builder --linux AppImage --publish never -c.extraMetadata.version=9.0.0 -c.directories.output=dist-next
+          ls -l dist/*.AppImage dist/*.deb dist-next/*.AppImage
+        working-directory: apps/desktop
+      - name: Install the .deb as a user would
+        run: sudo apt-get update -q && sudo apt-get install -y ./apps/desktop/dist/*.deb && ls /opt/Rozma | head -5 && ls /usr/share/applications | grep -i rozma
+      - name: Use, without the internet
+        run: xvfb-run -a npx playwright test -c playwright.apps.config.ts smoke.spec.ts pdf.spec.ts images.spec.ts
+        working-directory: web
+        env:
+          APP_NAME: clean-${{ matrix.os }}
+          APP_EXECUTABLE: /opt/Rozma/rozma
+      - name: Uninstall the .deb
+        run: |
+          sudo apt-get remove -y rozma
+          if [ -e /opt/Rozma ] || ls /usr/share/applications | grep -qi rozma; then echo "left after removing"; ls -la /opt/Rozma /usr/share/applications | grep -i rozma; exit 1; fi
+          echo "nothing left in the system folders; the person's own ~/.config/Rozma is theirs to delete"
+      - name: The AppImage, as a person would start it (reported, not required)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y libfuse2t64 || sudo apt-get install -y libfuse2
+          node web/tests/clean/clean.mjs install
+          set +e
+          OFFICE_LAB_UPDATES=off timeout 20 xvfb-run -a "$HOME"/Applications/rozma-*.AppImage; code=$?
+          pkill -f '/tmp/.mount_rozma' ; sleep 2
+          if [ $code = 124 ]; then echo "::notice::${{ matrix.os }}: the AppImage starts by itself"; else echo "::warning::${{ matrix.os }}: the AppImage does not start without --no-sandbox (exit $code)"; fi
+      - name: Update the AppImage
+        run: xvfb-run -a node tests/clean/clean.mjs update && node tests/clean/clean.mjs uninstall
+        working-directory: web

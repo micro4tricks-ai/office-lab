@@ -216,7 +216,9 @@ async function install() {
 	}
 	await rm(folder(), { recursive: true, force: true }).catch(() => {});
 	// Started once this copy has gone, or it would only be told "already running".
-	app.once('quit', () => spawn('/bin/sh', ['-c', 'sleep 1; exec "$0"', next], { detached: true, stdio: 'ignore', env: { ...process.env, APPIMAGE: next } }).unref());
+	// (Where the system's rules made the person start it with --no-sandbox, it starts that way again.)
+	const again = process.argv.includes('--no-sandbox') ? ['--no-sandbox'] : [];
+	app.once('quit', () => spawn('/bin/sh', ['-c', 'sleep 1; exec "$0" "$@"', next, ...again], { detached: true, stdio: 'ignore', env: { ...process.env, APPIMAGE: next } }).unref());
 	app.quit();
 	return true;
 }

@@ -68,7 +68,8 @@ async function electronPage(use: (page: Page) => Promise<void>) {
 	const packaged = process.env.APP_EXECUTABLE;
 	const app = await _electron.launch({
 		executablePath: packaged ?? (createRequire(join(desktop, 'package.json'))('electron') as string),
-		args: [...(packaged ? [] : [desktop]), ...(process.env.APP_NO_SANDBOX ? ['--no-sandbox'] : [])],
+		// APP_ARGS: more switches, e.g. a proxy that is not there, to prove the tools need no internet.
+		args: [...(packaged ? [] : [desktop]), ...(process.env.APP_NO_SANDBOX ? ['--no-sandbox'] : []), ...(process.env.APP_ARGS?.split(' ').filter(Boolean) ?? [])],
 		cwd: desktop,
 		env: {
 			...(process.env as Record<string, string>),
