@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import ModelCard from '#lib/components/ModelCard.svelte';
 	import PackCard from '#lib/components/PackCard.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import Tile from '#lib/components/Tile.svelte';
@@ -9,6 +10,7 @@
 	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { minutes, t } from '#lib/i18n/index.ts';
 	import { IS_APP, platform } from '#lib/platform/index.ts';
+	import { loadModels, MODEL_OF, models } from '#lib/ai-models.svelte.ts';
 	import { modelHere } from '#lib/models.ts';
 	import { noteTool } from '#lib/recent-tools.ts';
 	import { loadPacks, packs, type PackId } from '#lib/packs.svelte.ts';
@@ -38,9 +40,13 @@
 	/** The runner has its main button on screen (phones pin it to the bottom edge). */
 	let cta = $state(false);
 	/** The app has no copy of the AI model this tool needs. */
-	let noModel = $state(false);
+	let missing = $state(false);
+	/** In the desktop app it can be downloaded from here. */
+	const model = $derived(models.list.find((m) => m.id === MODEL_OF[tool.id]));
+	const noModel = $derived(model ? model.state !== 'ready' : missing);
 	onMount(async () => {
-		if (IS_APP) modelHere(tool.id).then((ok) => (noModel = !ok));
+		if (IS_APP) modelHere(tool.id).then((ok) => (missing = !ok));
+		if (MODEL_OF[tool.id]) loadModels();
 		android = platform() === 'android';
 		noteTool(tool.mergedInto ?? tool.id);
 		const [s, cfg] = await Promise.all([serverInfo(), siteConfig()]);
@@ -106,7 +112,9 @@
 		{/if}
 	</header>
 
-	{#if noModel}
+	{#if noModel && model}
+		<ModelCard {lang} id={model.id} />
+	{:else if noModel}
 		<section class="card problem" role="note">
 			<span class="badge warn"><Ui name="cloud-arrow-down" w="fill" /></span>
 			<h2 class="h1">{t(lang, 'tool.modelTitle')}</h2>

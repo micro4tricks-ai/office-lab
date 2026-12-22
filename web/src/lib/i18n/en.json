@@ -671,7 +671,7 @@
 	"privacy.app.kept.h": "What the app keeps",
 	"privacy.app.kept.p": "Copies of your last results in “My files”, your signature, stamp and logo if you save them, your chains and your settings. All on this device only; you can delete the results and switch keeping them off in Settings.",
 	"privacy.app.net.h": "The internet",
-	"privacy.app.net.p": "The app does not need the internet and sends no statistics. The computer program asks the project page on GitHub once a day for the number of the latest version only, with no information about you or your device; you can switch that off in Settings. The project page on GitHub opens in your browser when you press it.",
+	"privacy.app.net.p": "The app does not need the internet and sends no statistics. The computer program asks the project page on GitHub once a day for the number of the latest version only, with no information about you or your device; you can switch that off in Settings. Helper programs and AI models are downloaded only when you ask for them. The project page on GitHub opens in your browser when you press it.",
 	"tool.modelTitle": "This tool needs an AI model",
 	"tool.model": "The model is large, so it does not come with the app. Downloading it from inside the app arrives in a later version.",
 	"scan.webcam": "Use the webcam",
@@ -904,5 +904,15 @@
 	"set.updateError.write": "The app's file could not be replaced. Download the new version from the download page.",
 	"update.note": "Version {v} of Rozma is available.",
 	"update.see": "Show the update",
-	"update.later": "Later"
+	"update.later": "Later",
+	"set.models": "AI models",
+	"set.modelsHint": "Three tools need them. Each model is downloaded once; its tool then works without the internet.",
+	"model.translate": "Translation model (Arabic ↔ English)",
+	"model.background": "Background removal model",
+	"model.upscale": "Picture enlarging model",
+	"model.translate.why": "Translating on your device needs a model for Arabic and English. It is downloaded once; after that you translate without the internet and your text never leaves your device.",
+	"model.background.why": "Removing a background on your device needs a model that finds the person or the object in the picture. It is downloaded once, then works without the internet.",
+	"model.upscale.why": "Enlarging pictures on your device needs a small model. It is downloaded once, then works without the internet.",
+	"model.downloading": "Downloading the model…",
+	"model.note": "Downloaded from Hugging Face ({size}); nothing of your files is sent. You can delete it in Settings."
 }

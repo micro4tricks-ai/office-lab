@@ -9,6 +9,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { answerDesk, folderOf, noteSaved, keepOpened, lastBounds, openDialog, parseArgs, rememberBounds } from './desk.mjs';
 import { answer } from './local.mjs';
+import { answerModels, startModels } from './models.mjs';
 import { start as startPacks } from './packs.mjs';
 import { answerPhone, closePhone } from './phone.mjs';
 import { cancel } from './run.mjs';
@@ -43,7 +44,7 @@ async function serve(req) {
 	// Before decoding: a file name in the address may hold an encoded slash.
 	if (url.pathname.startsWith('/api/')) {
 		const path = url.pathname.slice('/api/'.length);
-		return (await answerDesk(req, path)) ?? (await answerPhone(req, path)) ?? (await answerUpdate(req, path)) ?? answer(req, path);
+		return (await answerDesk(req, path)) ?? (await answerPhone(req, path)) ?? (await answerUpdate(req, path)) ?? (await answerModels(req, path)) ?? answer(req, path);
 	}
 	let path;
 	try {
@@ -158,6 +159,7 @@ else {
 		protocol.handle('app', serve);
 		startPacks(process.env.OFFICE_LAB_ENGINES ?? join(app.getPath('userData'), 'engines')).catch((e) => console.error('[office-lab] engines:', e));
 		sweep().catch(() => {});
+		startModels(MODELS);
 		startUpdates();
 		// The camera and "copy" are the only permissions any tool needs.
 		const allowed = new Set(['media', 'clipboard-sanitized-write']);

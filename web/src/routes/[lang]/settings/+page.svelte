@@ -9,6 +9,7 @@
 	import { forgetAll, loadRecent, recent } from '#lib/recent.svelte.ts';
 	import { rememberLang, setKeepFiles, settings, setTheme } from '#lib/settings.svelte.ts';
 	import { VERSION } from '#lib/version.ts';
+	import { dropModel, getModel, loadModels, models } from '#lib/ai-models.svelte.ts';
 	import { dropPack, getPack, loadPacks, packs } from '#lib/packs.svelte.ts';
 	import { menuState, setMenu } from '#lib/platform/desktop.ts';
 	import { platform } from '#lib/platform/index.ts';
@@ -31,6 +32,7 @@
 	onMount(() => {
 		loadRecent();
 		loadPacks();
+		loadModels();
 		if (platform() === 'desktop') menuState().then((m) => (menu = m));
 		loadUpdate();
 		scanner = line(facts());
@@ -118,6 +120,30 @@
 							{:else if p.state === 'ready' && p.source === 'pack'}<button class="iconbtn" type="button" aria-label={t(lang, 'set.packDelete', { name })} onclick={() => dropPack(p.id)}><Ui name="trash" /></button>
 							{:else if p.state === 'ready'}<span class="here"><Ui name="check-circle" w="fill" /></span>
 							{:else if p.state !== 'unsupported'}<button class="iconbtn" type="button" aria-label={t(lang, 'set.packGet', { name })} onclick={() => getPack(p.id)}><Ui name="download-simple" /></button>{/if}
+						</div>
+					{/each}
+				</section>
+			{/if}
+			{#if models.list.length}
+				<section class="card setcard" aria-labelledby="s-models">
+					<h2 class="h2" id="s-models"><Ui name="sparkle" />{t(lang, 'set.models')}</h2>
+					<p class="muted">{t(lang, 'set.modelsHint')}</p>
+					{#each models.list as m (m.id)}
+						{@const name = t(lang, `model.${m.id}`)}
+						<div class="srow" data-testid="model-{m.id}" data-state={m.state}>
+							<div class="stx">
+								<strong>{name}</strong>
+								<small>
+									{#if m.state === 'ready'}{t(lang, 'set.packHere', { size: formatSize(lang, m.size) })}
+									{:else if m.state === 'downloading'}{t(lang, 'pack.progress', { done: formatSize(lang, m.done), size: formatSize(lang, m.size) })}
+									{:else if m.state === 'failed'}{t(lang, `pack.error.${m.error ?? 'network'}`)}
+									{:else}{t(lang, 'set.packSize', { size: formatSize(lang, m.size) })}{/if}
+								</small>
+								{#if m.state === 'downloading'}<div class="bar" style="--p:{Math.max(2, (100 * m.done) / m.size)}%"><i></i></div>{/if}
+							</div>
+							{#if m.state === 'downloading'}<button class="iconbtn" type="button" aria-label={t(lang, 'set.packStop', { name })} onclick={() => dropModel(m.id)}><Ui name="x" /></button>
+							{:else if m.state === 'ready'}<button class="iconbtn" type="button" aria-label={t(lang, 'set.packDelete', { name })} onclick={() => dropModel(m.id)}><Ui name="trash" /></button>
+							{:else}<button class="iconbtn" type="button" aria-label={t(lang, 'set.packGet', { name })} onclick={() => getModel(m.id)}><Ui name="download-simple" /></button>{/if}
 						</div>
 					{/each}
 				</section>

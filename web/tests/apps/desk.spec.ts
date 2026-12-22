@@ -323,3 +323,46 @@ test('an update is downloaded only from a release that carries our signature, an
 		feed.close();
 	}
 });
+
+test('an AI model that is not on the computer is downloaded from the tool, checked, and can be deleted in Settings', async () => {
+	const from = resolve(import.meta.dirname, '../../static/models');
+	const repo = 'CoderViking/realesr-general-x4v3-onnx';
+	const file = 'realesr-general-x4v3.onnx';
+	const models = temp('models');
+	const bad = temp('bad');
+	mkdirSync(join(bad, repo), { recursive: true });
+	writeFileSync(join(bad, repo, file), readFileSync(join(from, repo, file)).fill(7, 0, 64)); // the right size, other bytes
+	try {
+		// A file that is not the one named: refused, nothing kept.
+		await withApp([], { OFFICE_LAB_MODELS: models, OFFICE_LAB_MODEL_FILES: bad }, async (_app, page) => {
+			await page.goto('app://office-lab/ar/upscale-image/');
+			const card = page.getByTestId('model');
+			await expect(card).toHaveAttribute('data-state', 'none');
+			await expect(page.getByTestId('file-input')).toHaveCount(0);
+			await card.getByRole('button', { name: /تنزيل/ }).click();
+			await expect(card).toHaveAttribute('data-state', 'failed');
+			await expect(card.getByRole('alert')).toContainText('غير سليم');
+			expect(readdirSync(join(models, repo))).toEqual([]);
+		});
+		await withApp([], { OFFICE_LAB_MODELS: models, OFFICE_LAB_MODEL_FILES: from }, async (_app, page) => {
+			await page.goto('app://office-lab/ar/upscale-image/');
+			await page.getByTestId('model').getByRole('button', { name: /تنزيل/ }).click();
+			// The tool takes the place of the card, and does its work with the model.
+			await page.getByTestId('file-input').setInputFiles(fx('images/alpha.png'));
+			await page.getByTestId('run').click();
+			await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 120_000 });
+			expect(readFileSync(join(models, repo, file)).equals(readFileSync(join(from, repo, file)))).toBe(true);
+
+			await page.goto('app://office-lab/ar/settings/');
+			const row = page.getByTestId('model-upscale');
+			await expect(row).toHaveAttribute('data-state', 'ready');
+			await expect(page.getByTestId('model-translate')).toHaveAttribute('data-state', 'none');
+			await row.getByRole('button').click();
+			await expect(row).toHaveAttribute('data-state', 'none');
+			expect(readdirSync(join(models, repo))).toEqual([]);
+		});
+	} finally {
+		rmSync(models, { recursive: true, force: true, maxRetries: 5 });
+		rmSync(bad, { recursive: true, force: true });
+	}
+});

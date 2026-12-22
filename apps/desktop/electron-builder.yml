@@ -5,7 +5,9 @@ directories:
 files:
   - '*.mjs'
   - '!sign-release.mjs'
+  - '!make-models.mjs'
   - packs.json
+  - models.json
   - srgb.icc
   - package.json
   - from: ../../web/build-app
