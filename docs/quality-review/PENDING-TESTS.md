@@ -29,4 +29,7 @@ The processor was at 100% from other sessions, so timings and app starts were no
 
 - Compress PDF after the merge, in the app with the real helper program (`review/merged.mjs`, `photo.pdf`, 47.5 KB): medium 23.8 KB; "smallest possible" first gave back the same 47.5 KB (the helper program could not beat a file of photos), which made the label untrue. Now both ways run and the smaller is kept: 19.8 KB. A target of 0.3 MB on this small file returns it unchanged, with the "kept the original" note. Without the helper program: the two choices are offered, choosing one shows the download row and the run waits. Home has 112 tiles and no tile for the two old tools; the old page `ocr-pdf-server` still opens.
 
-Still not done: the engine-pack suite (`ENGINES=1`), text from a PDF longer than 20 pages, English and dark screenshots at every roadmap size, a real phone (share sheet, touch, the back button from a job), Linux by hand, the installer.
+- Helper programs on Windows (`ENGINES=1`, with `engines`, `shell`, `desk` and `pdf` specs): 47 passed, 1 failed, 3 skipped. The one was the old test of the download screen, which expected no file field before the download; step 8 changed that on purpose. Rewritten for the new flow (give the file, the run waits, download, run) and passed: step 8 is proven in the real app.
+- CI at `6a0e116`: Linux all green.
+
+Still not done: text from a PDF longer than 20 pages, English and dark screenshots at every roadmap size, a real phone (share sheet, touch, the back button from a job), Linux by hand, the installer.

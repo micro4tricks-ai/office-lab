@@ -140,10 +140,12 @@ test('the screens: a tool asks for its program, gets it, works; Settings deletes
 	await page.evaluate(() => fetch('/api/packs/docs', { method: 'DELETE' }));
 	await page.goto('en/document-convert/');
 	await expect(page.getByTestId('pack')).toContainText('needs a free helper program');
-	await expect(page.getByTestId('file-input')).toHaveCount(0);
-	await page.getByRole('button', { name: /^Download \([34]\d(\.\d)? MB\)/ }).click();
-	await expect(page.getByTestId('file-input')).toBeAttached({ timeout: 180_000 });
+	// The file can be given while the program is still on its way; only the run waits for it.
 	await page.getByTestId('file-input').setInputFiles([fx('notes.md')]);
+	await expect(page.getByTestId('run')).toBeDisabled();
+	await page.getByRole('button', { name: /^Download \([34]\d(\.\d)? MB\)/ }).click();
+	await expect(page.getByTestId('run')).toBeEnabled({ timeout: 180_000 });
+	await expect(page.getByTestId('pack')).toHaveCount(0);
 	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="done"]')).toBeVisible({ timeout: 60_000 });
 	await page.goto('en/settings/');
