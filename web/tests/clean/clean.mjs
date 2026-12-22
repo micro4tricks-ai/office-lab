@@ -48,6 +48,8 @@ const versionOf = (exe) => spawnSync('powershell', ['-NoProfile', '-Command', `(
 
 async function open(exe, env, work) {
 	const app = await _electron.launch({ executablePath: exe, args: WIN ? [] : ['--no-sandbox'], env: { ...process.env, ...env } });
+	// What the program itself says, for when a step fails.
+	for (const out of [app.process().stdout, app.process().stderr]) out?.on('data', (d) => String(d).split('\n').filter((l) => /office-lab|rror/.test(l)).forEach((l) => say('app:', l.slice(0, 300))));
 	const page = await app.firstWindow();
 	await page.waitForURL(/\/ar\//);
 	let closed = false;
@@ -109,7 +111,12 @@ async function update() {
 		const card = page.getByTestId('update');
 		await card.getByRole('button', { name: 'تنزيل التحديث' }).click({ timeout: 30_000 });
 		await card.getByRole('button', { name: 'ثبّت الآن' }).click({ timeout: 300_000 });
-		await until('the old version closed', closed, 60);
+		for (let i = 0; i < 60 && !closed(); i++) await sleep(1000);
+		if (!closed()) {
+			say('still open; the update says', await page.evaluate(async () => JSON.stringify(await (await fetch('/api/update')).json())).catch((e) => e.message));
+			if (!WIN) say('in the folder:', readdirSync(appImages).join(', '));
+			fail('the old version did not close');
+		}
 	});
 	if (WIN) {
 		await until(`the installed program is version ${NEXT}`, () => versionOf(exe).startsWith(NEXT), 240);
