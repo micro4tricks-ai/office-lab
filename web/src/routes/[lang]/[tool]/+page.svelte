@@ -25,7 +25,10 @@
 
 	let serverOk = $state(false);
 	/** The helper program this tool needs, while it is not on the computer. */
-	let pack = $state<PackId | null>(null);
+	let packOf = $state<Record<string, string>>({});
+	/** The other tool that does the work for the choices made (e.g. the strongest compression). */
+	let doing = $state<string | null>(null);
+	const pack = $derived((packOf[doing ?? tool.id] as PackId | undefined) ?? null);
 	const packMissing = $derived(!!pack && packs.list.find((p) => p.id === pack)?.state !== 'ready');
 	let deleteMin = $state(DELETE_AFTER_MIN);
 	let android = $state(false);
@@ -39,10 +42,9 @@
 		if (IS_APP) modelHere(tool.id).then((ok) => (noModel = !ok));
 		android = platform() === 'android';
 		const [s, cfg] = await Promise.all([serverInfo(), siteConfig()]);
-		const needs = s.packs[tool.id] as PackId | undefined;
-		if (needs) {
+		if (s.packs[tool.id] || (tool.via && s.packs[tool.via.tool])) {
 			await loadPacks();
-			pack = needs;
+			packOf = s.packs;
 		}
 		serverOk = s.tools.has(tool.id);
 		deleteMin = s.deleteAfterMin;
@@ -128,7 +130,7 @@
 		<!-- The file can be chosen while the helper program downloads. -->
 		{#if usable && packMissing && pack}<PackCard {lang} id={pack} slim />{/if}
 		{#key tool.id}
-			<ToolRunner {tool} {lang} bind:cta blocked={usable && packMissing} />
+			<ToolRunner {tool} {lang} bind:cta bind:doing blocked={usable && packMissing} />
 		{/key}
 	{/if}
 </div>

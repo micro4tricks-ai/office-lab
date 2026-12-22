@@ -10,10 +10,12 @@ import { officeTools } from './office-tools';
 import { pdfExtraTools } from './pdf-extra-tools';
 import { pdfTools } from './pdf-tools';
 import { serverTools } from './server-tools';
-import type { Tool } from './types';
+import { IS_APP } from '../platform';
+import { doer, mergeLookAlikes } from './merged';
+import type { Options, Tool } from './types';
 
 /** Single source of truth: UI, routes, SEO pages and capability checks come from here. */
-export const tools: Tool[] = [
+const all: Tool[] = [
 	...pdfTools,
 	...pdfExtraTools,
 	...imageTools,
@@ -63,7 +65,12 @@ export const tools: Tool[] = [
 	}
 ];
 
+export const tools: Tool[] = IS_APP ? mergeLookAlikes(all) : all;
+
 export const toolById = (id: string) => tools.find((t) => t.id === id);
+
+/** The tool that does the work for these options (see `Tool.via`). */
+export const doerOf = (tool: Tool, options: Options) => doer(tool, options, toolById);
 
 const ALIASES: Record<string, string> = { jpeg: 'jpg', jfif: 'jpg', tif: 'tiff', heif: 'heic' };
 

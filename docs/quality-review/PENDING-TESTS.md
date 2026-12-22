@@ -10,3 +10,6 @@ The processor was at 100% from other sessions, so timings and app starts were no
 - [ ] App start, tool opening and the 30-page scan timings (`node review/start.mjs`, `review/last.mjs`, the scan test).
 - [ ] Linux and Android: the CI run of the branch (`apps.yml`).
 - [ ] Android share sheet (`@capacitor/share`): written without a device; the CI emulator only proves the app builds and starts. The owner's phone is the real test.
+- [ ] Sign page (step 10): `tests/e2e/pdf.spec.ts` "saved signature…" was rewritten for the new flow and not run.
+- [ ] Home search focus (step 11): `tests/e2e/smoke.spec.ts` "search: '/' focuses it…" changed and not run; look at Home on a touch screen too (the box must not take the focus there).
+- [ ] Look-alike tools as one (step 12): unit test `tests/unit/merged.test.ts` passes; the new in-app test in `tests/apps/shell.spec.ts` ("look-alike tools are one tool each…") was not run. By hand on the desktop: Compress PDF with "smallest" and "target size" with and without the PDF helper program (the download row must appear, the run must wait for it), and text from PDF on a file longer than 20 pages, as text and as PDF.

@@ -26,7 +26,8 @@
 		type Chain,
 		type RunStep
 	} from '#lib/pipeline.ts';
-	import { formatList, toolById } from '#lib/registry/tools.ts';
+	import { optionsOf } from '#lib/registry/merged.ts';
+	import { doerOf, formatList, toolById } from '#lib/registry/tools.ts';
 	import { ConvertError, type FileData, type OptionSpec, type Options, type Tool } from '#lib/registry/types.ts';
 	import { prepare } from '#lib/workers/prepare.ts';
 	import { acceptOf, createRunner } from '#lib/workers/runner.svelte.ts';
@@ -68,7 +69,8 @@
 	const choices = $derived(nextTools(plain).filter(usable));
 	const quick = $derived(EVERYDAY.filter((id) => choices.some((x) => x.id === id) && !steps.some((s) => s.tool.id === id)).slice(0, 9));
 	const first = $derived(steps[0]?.tool);
-	const shown = (s: UiStep) => (s.tool.options ?? []).filter((o: OptionSpec) => !o.when || o.when.in.includes(s.options[o.when.id] as string));
+	const shown = (s: UiStep) =>
+		optionsOf(s.tool, !!s.tool.via && caps.has(s.tool.via.tool)).filter((o: OptionSpec) => !o.when || o.when.in.includes(s.options[o.when.id] as string));
 
 	/** The builder and the run, shown once a chain is open. */
 	let open = $state(false);
@@ -129,8 +131,11 @@
 	}
 
 	/** One step's work: worker engines in the browser, a request for server tools. */
-	const runStep: RunStep = async (tool, inputs, options, progress) => {
-		const opts = { ...tool.params, ...($state.snapshot(options) as Options), uiLang: lang };
+	const runStep: RunStep = async (step, inputs, options, progress) => {
+		// Some choices are another tool's work (the strongest PDF compression).
+		const d = doerOf(step, $state.snapshot(options) as Options);
+		const tool = d.tool;
+		const opts = { ...tool.params, ...d.options, uiLang: lang };
 		if (tool.runtime === 'server') return (await tool.load()).convert(inputs[0], opts, progress);
 		return runner.runData(tool.engine, tool.combine ? inputs : inputs[0], opts, progress);
 	};

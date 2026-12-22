@@ -112,8 +112,10 @@ const adapter: Adapter = {
 					if (options.allPages === true) {
 						// A page that has its text already is left alone.
 						const { items } = await (await pdf.getPage(n)).getTextContent();
-						if (items.map((i) => ('str' in i ? i.str.trim() : '')).join('').length > 20) {
-							pages.push({ text: ' ', words: [], width: 1, height: 1 });
+						const have = items.map((i) => ('str' in i ? i.str.trim() : '')).filter(Boolean);
+						if (have.join('').length > 20) {
+							// As a text file the page gives the text it has; as a PDF it needs nothing added.
+							pages.push({ text: want === 'txt' ? have.join(' ') : ' ', words: [], width: 1, height: 1 });
 							done = n;
 							continue;
 						}

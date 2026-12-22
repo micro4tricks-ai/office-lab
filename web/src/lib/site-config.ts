@@ -46,7 +46,7 @@ export type HomeTool = ToolEntry & { tool: Tool };
 export function homeTools(cfg: SiteConfig = BUNDLED, all: Tool[] = registry): HomeTool[] {
 	const byId = new Map(all.map((t) => [t.id, t]));
 	return cfg.tools
-		.filter((e) => e.enabled && byId.has(e.id) && CATEGORIES.includes(e.category))
+		.filter((e) => e.enabled && byId.has(e.id) && !byId.get(e.id)!.mergedInto && CATEGORIES.includes(e.category))
 		.sort((a, b) => a.order - b.order)
 		.map((e) => {
 			const tool = byId.get(e.id)!;

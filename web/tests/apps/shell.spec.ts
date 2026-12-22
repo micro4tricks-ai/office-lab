@@ -69,6 +69,27 @@ test('opens on the Arabic home page', async ({ page }) => {
 	if (process.env.APP_SHELL !== 'android') await page.screenshot({ path: `app-results/shots/${process.env.APP_NAME ?? 'desktop'}.png` });
 });
 
+test('look-alike tools are one tool each; the old pages still open', async ({ page }) => {
+	// Home has one Compress PDF and one text-from-PDF (the owner's decision, 2026-12-22).
+	await page.goto('ar/');
+	await expect(page.locator('a[href$="/compress-pdf/"]').first()).toBeVisible();
+	await expect(page.locator('a[href$="/compress-pdf-strong/"], a[href$="/ocr-pdf-server/"]')).toHaveCount(0);
+	// On the computer Compress PDF also offers the helper program's two choices; not on the phone.
+	await page.goto('en/compress-pdf/');
+	await page.getByTestId('file-input').setInputFiles(fx('pdf/text3.pdf'));
+	const level = page.locator('#opt-level');
+	if (process.env.APP_SHELL === 'android') {
+		await expect(level.locator('option')).toHaveCount(3);
+	} else {
+		await expect(level.locator('option[value="target"]')).toHaveCount(1);
+		await level.selectOption('target');
+		await expect(page.locator('#opt-target_mb')).toBeVisible();
+	}
+	// A link, a saved chain or an old shortcut to the old tool still lands on a working page.
+	await page.goto('en/ocr-pdf-server/');
+	await expect(page.getByTestId('file-input')).toBeAttached();
+});
+
 test('the page has no Node and cannot send anything out', async ({ page }) => {
 	expect(await page.evaluate(() => ['require', 'process', 'module'].filter((k) => k in globalThis))).toEqual([]);
 	expect(await page.evaluate(() => fetch('https://example.com/', { mode: 'no-cors' }).then(() => 'sent', () => 'blocked'))).toBe('blocked');

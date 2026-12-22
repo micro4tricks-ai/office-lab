@@ -5,7 +5,8 @@
 	import { handOff, takeHandoff } from '../handoff';
 	import { fileIcon } from '../file-icon';
 	import { formatSize, pageCount, t } from '../i18n';
-	import { formatList } from '../registry/tools';
+	import { optionsOf } from '../registry/merged';
+	import { doerOf, formatList } from '../registry/tools';
 	import type { FormValues, Lang, OptionSpec, Options, PagePlan, Placement, Tool } from '../registry/types';
 	import { ConvertError } from '../registry/types';
 	import { prepare } from '../workers/prepare';
@@ -31,7 +32,14 @@
 
 	/** A file tool from start to end: choose, set, run, result. `stage` is the big pane, `side` the options. */
 	/** `blocked`: the helper program this tool needs is still on its way; files and settings can be given meanwhile. */
-	let { tool, lang, cta = $bindable(false), blocked = false }: { tool: Tool; lang: Lang; cta?: boolean; blocked?: boolean } = $props();
+	/** `doing`: the other tool that does the work for the choices made (`Tool.via`), for the page to know which helper program is needed. */
+	let {
+		tool,
+		lang,
+		cta = $bindable(false),
+		blocked = false,
+		doing = $bindable(null)
+	}: { tool: Tool; lang: Lang; cta?: boolean; blocked?: boolean; doing?: string | null } = $props();
 
 	const runner = createRunner();
 	onDestroy(runner.dispose);
@@ -66,7 +74,13 @@
 	const many = $derived(!tool.editor && (items.length > 1 || !!tool.combine));
 	const formats = $derived(formatList(tool.from).join(lang === 'ar' ? '، ' : ', '));
 	const shown = (o: OptionSpec) => !o.when || o.when.in.includes(options[o.when.id] as string);
-	const visible = $derived((tool.options ?? []).filter(shown));
+	/** The other tool some choices need is on this device (not on the phone). */
+	let viaOk = $state(false);
+	const visible = $derived(optionsOf(tool, viaOk).filter(shown));
+	$effect(() => {
+		const via = tool.via;
+		doing = via && viaOk && via.when.in.includes(String(options[via.when.id])) ? via.tool : null;
+	});
 	const progress = $derived(items.length ? items.reduce((n, i) => n + (i.status === 'done' || i.status === 'error' ? 1 : i.progress), 0) / items.length : 0);
 	const outputs = $derived(items.flatMap((i) => i.outputs));
 	const reopen = $derived(recent.list.filter((r) => takes(tool.from, { name: r.name, type: r.type } as File)).slice(0, 5));
@@ -81,6 +95,7 @@
 	let limitVars = $state<Record<string, number>>({});
 	onMount(async () => {
 		loadRecent();
+		if (tool.via) viaOk = (await serverInfo()).tools.has(tool.via.tool);
 		if (tool.runtime !== 'server') return;
 		const s = await serverInfo();
 		if (s.tools.has(tool.id)) {
@@ -258,7 +273,10 @@
 		// The runner queues these and runs as many at once as it has workers.
 		else
 			await Promise.all(
-				items.filter((i) => i.status === 'waiting').map((i) => work(i, (p) => runner.run(tool, i.file, { ...options, uiLang: lang }, p)))
+				items.filter((i) => i.status === 'waiting').map((i) => work(i, (p) => {
+					const d = doerOf(tool, { ...options, uiLang: lang });
+					return runner.run(d.tool, i.file, d.options, p);
+				}))
 			);
 		busy = false;
 	}

@@ -10,7 +10,8 @@ export type Chain = { id: string; name: Record<Lang, string>; steps: Step[] };
 
 /** Tools that can be a step: a file in, files out, no interactive editor or page of their own. */
 export const chainable = (tool: Tool) => !tool.widget && !tool.editor;
-export const chainTools = () => tools.filter(chainable);
+/** Offered for a new step. A tool the apps show inside another one still runs in a saved chain. */
+export const chainTools = () => tools.filter((t) => chainable(t) && !t.mergedInto);
 
 const ext = (name: string) => name.split('.').pop()?.toLowerCase() ?? '';
 const ALIASES: Record<string, string> = { jpeg: 'jpg', jfif: 'jpg', tif: 'tiff', heif: 'heic', htm: 'html' };
