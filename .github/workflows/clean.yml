@@ -59,7 +59,7 @@ jobs:
         run: node tests/clean/clean.mjs install
         working-directory: web
       - name: Use, without the internet
-        run: npx playwright test -c playwright.apps.config.ts smoke.spec.ts pdf.spec.ts images.spec.ts
+        run: npx playwright test -c playwright.apps.config.ts smoke.spec.ts pdf.spec.ts e2e.images.spec.ts
         working-directory: web
         env:
           APP_NAME: clean-${{ matrix.os }}
@@ -102,7 +102,7 @@ jobs:
       - name: Install the .deb as a user would
         run: sudo apt-get update -q && sudo apt-get install -y ./apps/desktop/dist/*.deb && ls /opt/Rozma | head -5 && ls /usr/share/applications | grep -i rozma
       - name: Use, without the internet
-        run: xvfb-run -a npx playwright test -c playwright.apps.config.ts smoke.spec.ts pdf.spec.ts images.spec.ts
+        run: xvfb-run -a npx playwright test -c playwright.apps.config.ts smoke.spec.ts pdf.spec.ts e2e.images.spec.ts
         working-directory: web
         env:
           APP_NAME: clean-${{ matrix.os }}
