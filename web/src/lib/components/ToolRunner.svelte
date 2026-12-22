@@ -30,7 +30,8 @@
 	import Ui from './Ui.svelte';
 
 	/** A file tool from start to end: choose, set, run, result. `stage` is the big pane, `side` the options. */
-	let { tool, lang, cta = $bindable(false) }: { tool: Tool; lang: Lang; cta?: boolean } = $props();
+	/** `blocked`: the helper program this tool needs is still on its way; files and settings can be given meanwhile. */
+	let { tool, lang, cta = $bindable(false), blocked = false }: { tool: Tool; lang: Lang; cta?: boolean; blocked?: boolean } = $props();
 
 	const runner = createRunner();
 	onDestroy(runner.dispose);
@@ -137,6 +138,15 @@
 	const preview = (file: File, opts: Record<string, string | number>) => runEngine('pdf-thumbs', file, opts);
 	/** The one file an editor works on (editor tools take a single file). */
 	const editing = $derived(tool.editor ? items.find((i) => i.status === 'waiting') : undefined);
+
+	// Seconds since the work began, for jobs that report no percent.
+	let seconds = $state(0);
+	$effect(() => {
+		if (!busy) return;
+		seconds = 0;
+		const tick = setInterval(() => seconds++, 1000);
+		return () => clearInterval(tick);
+	});
 
 	let cancelled = false;
 	function cancel() {
@@ -324,9 +334,16 @@
 
 {#snippet running()}
 	<div class="prog card" role="status">
-		<div class="pct num">{Math.round(progress * 100)}%</div>
-		<strong>{t(lang, 'tool.converting')}</strong>
-		<div class="bar" style="--p:{Math.max(3, progress * 100)}%"><i></i></div>
+		{#if progress > 0}
+			<div class="pct num">{Math.round(progress * 100)}%</div>
+			<strong>{t(lang, 'tool.converting')}</strong>
+			<div class="bar" style="--p:{Math.max(3, progress * 100)}%"><i></i></div>
+		{:else}
+			<!-- A helper program gives no percent: show that it is working, and for how long. -->
+			<div class="pct num">{t(lang, 'tool.seconds', { n: seconds })}</div>
+			<strong>{t(lang, 'tool.converting')}</strong>
+			<div class="bar noend" style="--p:100%"><i></i></div>
+		{/if}
 		{#if items.length > 1}<span class="muted">{t(lang, 'tool.ofFiles', { n: items.filter((i) => i.status === 'done').length, total: items.length })}</span>{/if}
 	</div>
 {/snippet}
@@ -523,7 +540,8 @@
 					{#if busy}
 						<button class="btn line big wide" type="button" onclick={cancel}><Ui name="x" w="bold" />{t(lang, 'tool.cancel')}</button>
 					{:else}
-						<button class="btn act big wide" type="button" onclick={convert} disabled={!pending} data-testid="run">{actionOf(tool.id, lang)}</button>
+						{#if blocked && pending}<p class="help" role="status">{t(lang, 'pack.wait')}</p>{/if}
+						<button class="btn act big wide" type="button" onclick={convert} disabled={!pending || blocked} data-testid="run">{actionOf(tool.id, lang)}</button>
 					{/if}
 				</div>
 			{/if}
@@ -666,6 +684,19 @@
 	}
 	.preview :global(img) {
 		max-height: 240px;
+	}
+	.bar.noend i {
+		animation: working 1.1s ease-in-out infinite alternate;
+	}
+	@keyframes working {
+		to {
+			opacity: 0.4;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bar.noend i {
+			animation: none;
+		}
 	}
 	.pwform {
 		display: flex;

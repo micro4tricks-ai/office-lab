@@ -109,7 +109,7 @@
 			<p>{t(lang, 'tool.model')}</p>
 			<a class="btn big" href={resolve('/[lang]', { lang }) + '/'}>{t(lang, 'nav.home')}</a>
 		</section>
-	{:else if usable && packMissing && pack}
+	{:else if usable && packMissing && pack && tool.widget}
 		<PackCard {lang} id={pack} />
 	{:else if off || !usable}
 		<section class="card problem" role="note">
@@ -125,8 +125,10 @@
 			{/await}
 		{/key}
 	{:else}
+		<!-- The file can be chosen while the helper program downloads. -->
+		{#if usable && packMissing && pack}<PackCard {lang} id={pack} slim />{/if}
 		{#key tool.id}
-			<ToolRunner {tool} {lang} bind:cta />
+			<ToolRunner {tool} {lang} bind:cta blocked={usable && packMissing} />
 		{/key}
 	{/if}
 </div>
