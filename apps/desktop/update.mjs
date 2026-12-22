@@ -10,7 +10,7 @@
 import { app, net, shell } from 'electron';
 import { spawn } from 'node:child_process';
 import { createHash, createPublicKey, verify } from 'node:crypto';
-import { createReadStream, createWriteStream, readFileSync, writeFileSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { chmod, copyFile, mkdir, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { cancel } from './run.mjs';
@@ -222,7 +222,10 @@ async function install() {
 	const env = { ...process.env, APPIMAGE: next };
 	for (const name of ['APPDIR', 'ARGV0', 'OWD', 'LD_LIBRARY_PATH', 'GSETTINGS_SCHEMA_DIR', 'CHROME_DESKTOP']) delete env[name];
 	// The new copy waits a moment, so this one has gone and does not answer "already running".
-	spawn('/bin/sh', ['-c', 'sleep 2; exec "$0" "$@"', next, ...again], { detached: true, stdio: 'ignore', cwd: dirname(next), env }).unref();
+	// An AppImage stays "in use" while any program holds what it was started with: the new copy lets go of all that first.
+	const letGo = 'for f in /proc/$$/fd/*; do n=${f##*/}; if [ "$n" -gt 2 ]; then eval "exec $n>&-" 2>/dev/null; fi; done; ';
+	const bash = existsSync('/bin/bash');
+	spawn(bash ? '/bin/bash' : '/bin/sh', ['-c', `${bash ? letGo : ''}sleep 2; exec "$0" "$@"`, next, ...again], { detached: true, stdio: 'ignore', cwd: dirname(next), env }).unref();
 	cancel(); // a helper program at work is stopped, as on any quit
 	app.exit(0); // not quit(): nothing is asked of the windows, and nothing can keep this copy open
 	return true;
