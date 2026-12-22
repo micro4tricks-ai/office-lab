@@ -2634,7 +2634,7 @@
 			],
 			"ar": {
 				"name": "HTML إلى PDF",
-				"desc": "اطبع صفحة HTML محفوظة إلى PDF بمتصفح Chromium، مع دعم كامل للعربية."
+				"desc": "حوّل صفحة HTML محفوظة إلى PDF، مع دعم كامل للعربية."
 			},
 			"en": {
 				"name": "HTML to PDF",

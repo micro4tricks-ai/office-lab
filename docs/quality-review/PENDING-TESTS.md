@@ -33,3 +33,9 @@ The processor was at 100% from other sessions, so timings and app starts were no
 - CI at `6a0e116`: Linux all green.
 
 Still not done: text from a PDF longer than 20 pages, English and dark screenshots at every roadmap size, a real phone (share sheet, touch, the back button from a job), Linux by hand, the installer.
+
+## After part 3 (the independent check and its fixes), 2026-12-22 night
+
+- Whole in-app suite on Windows with `APP_NAME=desktop`: **147 passed, 0 failed, 16 skipped in 6.1 min** (baseline 139 passed, 1 flaky, 16 skipped in 11.3 min).
+- Unit tests: 256 passed, 1 skipped.
+- What the check found and what was done: `docs/quality-review/PART3.md`.

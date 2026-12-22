@@ -88,7 +88,8 @@
 		const item: Item = {
 			id: ++seq,
 			page: current,
-			x: 0.5 - w / 2,
+			// Each new item a little aside of the ones already on the page, so none hides another.
+			x: Math.min(1 - w, Math.max(0, 0.5 - w / 2 - 0.12 * (items.filter((i) => i.page === current).length % 4))),
 			y: Math.min(1 - h, Math.max(0, y - h / 2)),
 			w,
 			h,
@@ -306,6 +307,15 @@
 		<SavedAssets {lang} {kinds} onuse={useSaved} saving={false} />
 	{/if}
 
+	<!-- Offered where it is seen: beside the tools, for the picture just placed. -->
+	{#if sel?.keep && mode !== 'redact'}
+		<div class="x-row keep" role="group" aria-label={t(lang, 'assets.keep')}>
+			<span class="x-hint">{t(lang, 'assets.keep')}</span>
+			{#each kinds as kind (kind)}
+				<button class="btn" type="button" onclick={() => sel && keepAs(sel, kind)} data-testid="keep-{kind}">{t(lang, `assets.as.${kind}`)}</button>
+			{/each}
+		</div>
+	{/if}
 	{#if panel === 'draw'}
 		<div class="panel">
 			<p class="x-hint">{t(lang, 'place.drawHint')}</p>
@@ -425,14 +435,6 @@
 				</label>
 				<button class="btn" type="button" onclick={() => remove(sel.id)}><Icon name="x" />{t(lang, 'place.remove')}</button>
 			</div>
-			{#if sel.keep && mode !== 'redact'}
-				<div class="x-row keep" role="group" aria-label={t(lang, 'assets.keep')}>
-					<span class="x-hint">{t(lang, 'assets.keep')}</span>
-					{#each kinds as kind (kind)}
-						<button class="btn" type="button" onclick={() => keepAs(sel, kind)} data-testid="keep-{kind}">{t(lang, `assets.as.${kind}`)}</button>
-					{/each}
-				</div>
-			{/if}
 		{/if}
 		<p class="x-hint" role="status">{kept}</p>
 		<p class="x-hint">{items.length ? t(lang, 'place.count', { n: items.length }) : t(lang, mode === 'redact' ? 'place.redactEmpty' : 'place.empty')}</p>

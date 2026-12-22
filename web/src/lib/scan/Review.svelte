@@ -149,7 +149,8 @@
 	/** The look every page has, if they all have the same. */
 	const shared = $derived(pages.length && pages.every((p) => p.filter === pages[0].filter) ? pages[0].filter : null);
 	let previews = $state<Partial<Record<Filter, string>>>({});
-	const sample = $derived(shown ? `${shown.id}|${shown.turns}|${shown.tilt}|${JSON.stringify(shown.quad)}|${hasBoard}` : '');
+	const sampled = $derived(phone ? shown : pages[0]);
+	const sample = $derived(sampled ? `${sampled.id}|${sampled.turns}|${sampled.tilt}|${JSON.stringify(sampled.quad)}|${hasBoard}` : '');
 	$effect(() => {
 		if (!sample) return;
 		const id = sample.split('|')[0];

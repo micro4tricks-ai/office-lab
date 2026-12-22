@@ -21,7 +21,7 @@
 	import { recentLine, recentTools } from '#lib/recent-tools.ts';
 	import { reportNoResult } from '#lib/stats.ts';
 	import { ext, kindOf, suggest } from '#lib/suggest.ts';
-	import { GROUPS, MOST_USED, TABS, type Group } from '#lib/tools-ui.ts';
+	import { GROUPS, MOST_USED, short, TABS, type Group } from '#lib/tools-ui.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -158,7 +158,6 @@
 	const count = $derived(groups.reduce((n, g) => n + g.tools.length, 0) + missing.length);
 	/** Recently used: the person's own tools, then the common ones; only what this device runs. */
 	const recent = $derived(recentLine(mine, MOST_USED.map((m) => m.id), (id) => on.has(id) && usable(id)));
-	const COMMON_NAME = new Map(MOST_USED.map((m) => [m.id, m]));
 	const total = $derived(shown.filter((e) => GROUPS.some((g) => g.tools.some((x) => x.id === e.id))).length);
 
 	function give(files: File[], camera = false) {
@@ -192,6 +191,15 @@
 		e.preventDefault();
 		box.focus();
 		box.select();
+	}
+	/** In the search box: Enter opens the first answer, the down arrow moves to it. */
+	function toFirst(e: KeyboardEvent) {
+		if ((e.key !== 'Enter' && e.key !== 'ArrowDown') || !q) return;
+		const first = document.querySelector<HTMLAnchorElement>('.hits a, .results a');
+		if (!first) return;
+		e.preventDefault();
+		if (e.key === 'Enter') first.click();
+		else first.focus();
 	}
 	async function pickTab(id: string) {
 		active = id;
@@ -248,7 +256,7 @@
 			<div class="search" role="search">
 				<Ui name="magnifying-glass" />
 				<label class="visually-hidden" for="q">{t(lang, 'search.label')}</label>
-				<input id="q" type="search" bind:this={box} bind:value={search.q} placeholder={t(lang, 'search.placeholder')} autocomplete="off" enterkeyhint="search" aria-keyshortcuts="/ Control+K" />
+				<input id="q" type="search" bind:this={box} bind:value={search.q} onkeydown={toFirst} placeholder={t(lang, 'search.placeholder')} autocomplete="off" enterkeyhint="search" aria-keyshortcuts="/ Control+K" />
 				{#if search.q}
 					<button class="iconbtn sm" type="button" onclick={() => ((search.q = ''), box.focus())} aria-label={t(lang, 'search.clear')}><Ui name="x" /></button>
 				{:else}<kbd>{mac ? '⌘' : 'Ctrl'} K</kbd>{/if}
@@ -353,7 +361,7 @@
 				<h2 class="sh">{t(lang, mine.length ? 'home.recent' : 'home.featured')}</h2>
 				<div class="rline">
 					{#each recent as id (id)}
-						<a class="rtool" href={at(id)} data-tool={id}><Tile {id} /><span>{COMMON_NAME.get(id)?.[lang] ?? on.get(id)![lang].name}</span></a>
+						<a class="rtool" href={at(id)} data-tool={id}><Tile {id} /><span>{short(id, lang)}</span></a>
 					{/each}
 				</div>
 			</section>

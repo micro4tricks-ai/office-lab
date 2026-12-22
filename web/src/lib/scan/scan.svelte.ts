@@ -37,6 +37,8 @@ export function createScan() {
 			s.busy--;
 		}
 	}
+	/** The look the person chose for all pages, if any: new pages follow it. */
+	let lookAll: Filter | null = null;
 	const at = (id: string) => s.pages.findIndex((p) => p.id === id);
 	const renumber = () => s.pages.forEach((p, i) => (p.pos = i));
 
@@ -85,7 +87,7 @@ export function createScan() {
 				// Retake: both pages of a book's photo follow it, with the look they had.
 				const both = old ? s.pages.filter((p) => p.photo === old.photo) : [];
 				const halves: ScanPage['half'][] = old ? both.map((p) => p.half) : mode !== 'book' ? [undefined] : opt.rightFirst ? ['right', 'left'] : ['left', 'right'];
-				const filter = old?.filter ?? opt.filter ?? MODES.find((m) => m.id === mode)!.filter;
+				const filter = old?.filter ?? lookAll ?? opt.filter ?? MODES.find((m) => m.id === mode)!.filter;
 				const shot = await lab().shoot({ key, photo, name, hint: opt.hint && plain(opt.hint), filter, halves });
 				note({ photo: `${shot.width}×${shot.height}`, ...shot.took });
 				const common = { photo: key, photoW: shot.width, photoH: shot.height, quad: shot.quad, sure: shot.sure, turns: 0, tilt: 0, filter, at: Date.now() };
@@ -126,6 +128,7 @@ export function createScan() {
 		},
 		lookForAll: (filter: Filter, progress: (done: number) => void) =>
 			working(async () => {
+				lookAll = filter; // pages added later take it too
 				let n = 0;
 				for (const p of [...s.pages]) {
 					const i = at(p.id);
@@ -159,6 +162,7 @@ export function createScan() {
 			delete s.thumbs[id];
 		},
 		async clear() {
+			lookAll = null;
 			await eraseAll();
 			for (const u of Object.values(s.thumbs)) URL.revokeObjectURL(u);
 			s.pages = [];

@@ -12,9 +12,21 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export async function loadPdf(file: FileData, password?: string): Promise<PDFDocument> {
 	const { PDFDocument, EncryptedPDFError } = await pdfLib();
 	const bytes = file.bytes;
+	// A file cut short (a download that stopped) has lost its end. The library would rebuild what it
+	// can and hand back blank pages as if all were well: say the file is damaged instead.
+	if (cutShort(bytes)) throw new ConvertError('corrupted', 'no end of file');
 	try {
-		return await PDFDocument.load(bytes, { password: password || undefined, updateMetadata: false });
+		const doc = await PDFDocument.load(bytes, { password: password || undefined, updateMetadata: false });
+		let pages = 0;
+		try {
+			pages = doc.getPageCount();
+		} catch {
+			/* no readable page tree */
+		}
+		if (!pages) throw new ConvertError('corrupted', 'no pages');
+		return doc;
 	} catch (e) {
+		if (e instanceof ConvertError) throw e;
 		if (e instanceof EncryptedPDFError || /password/i.test(message(e))) {
 			if (!password) {
 				try {
@@ -27,6 +39,12 @@ export async function loadPdf(file: FileData, password?: string): Promise<PDFDoc
 		}
 		throw new ConvertError('corrupted', message(e));
 	}
+}
+
+/** Whether the end of the file (the `startxref` pointer and `%%EOF`) is missing. */
+export function cutShort(bytes: Uint8Array): boolean {
+	const tail = new TextDecoder('latin1').decode(bytes.subarray(Math.max(0, bytes.length - 4096)));
+	return !tail.includes('%%EOF') && !tail.includes('startxref');
 }
 
 export async function savePdf(doc: PDFDocument): Promise<Uint8Array> {

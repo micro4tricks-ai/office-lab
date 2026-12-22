@@ -173,6 +173,30 @@ test.describe('pdf tools', () => {
 		expect((await open((await grab(page)).bytes)).getPageCount()).toBe(4);
 	});
 
+	test('a PDF cut short is called damaged, alone and among files to merge (never a blank success)', async ({ page }) => {
+		// A download that stopped: the first third of a real file.
+		const whole = readFileSync(pdf('photo.pdf'));
+		const cut = { name: 'cut.pdf', mimeType: 'application/pdf', buffer: whole.subarray(0, Math.floor(whole.length / 3)) };
+		await page.goto('en/compress-pdf/');
+		await page.getByTestId('file-input').setInputFiles(cut);
+		await page.getByTestId('run').click();
+		await expect(page.getByRole('alert')).toContainText('damaged', { timeout: 30_000 });
+
+		await page.goto('en/merge-pdf/');
+		await page.getByTestId('file-input').setInputFiles([{ name: 'text3.pdf', mimeType: 'application/pdf', buffer: readFileSync(pdf('text3.pdf')) }, cut]);
+		await page.getByTestId('run').click();
+		await expect(page.getByRole('alert').filter({ hasText: 'damaged' })).toHaveCount(1, { timeout: 30_000 });
+	});
+
+	test('a locked file in the signing editor asks for the password first, then opens the pages', async ({ page }) => {
+		await page.goto('en/sign-pdf/');
+		await page.getByTestId('file-input').setInputFiles(pdf('locked.pdf'));
+		await expect(page.getByRole('alert')).toContainText('protected with a password', { timeout: 30_000 });
+		await page.getByTestId('pdf-password').fill('1234');
+		await page.getByTestId('pdf-open').click();
+		await expect(page.getByRole('img', { name: 'Page 1 of 1' })).toBeVisible({ timeout: 30_000 });
+	});
+
 	test('edit and wipe metadata', async ({ page }) => {
 		await run(page, 'pdf-metadata', [pdf('text3.pdf')], (p) => p.getByLabel('Title').fill('عقد صيانة 2026'));
 		expect((await open((await grab(page)).bytes)).getTitle()).toBe('عقد صيانة 2026');

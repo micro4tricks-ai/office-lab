@@ -113,7 +113,7 @@ export const imageTools: Tool[] = [
 				choices: [
 					{ value: 'px', label: { ar: 'الأبعاد بالبكسل', en: 'Pixels' } },
 					{ value: 'percent', label: { ar: 'نسبة مئوية', en: 'Percentage' } },
-					{ value: 'kb', label: { ar: 'حجم الملف (ك.ب)', en: 'File size (KB)' } }
+					{ value: 'kb', label: { ar: 'حجم الملف (كيلوبايت)', en: 'File size (KB)' } }
 				]
 			},
 			{ id: 'width', type: 'number', label: { ar: 'العرض الأقصى', en: 'Max width' }, default: 1280, min: 0, max: 20000, unit: 'px', when: { id: 'mode', in: ['px'] } },

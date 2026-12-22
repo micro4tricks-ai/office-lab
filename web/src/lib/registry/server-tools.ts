@@ -119,7 +119,7 @@ export const serverTools: Tool[] = [
 		to: ['pdf'],
 		options: [paper, landscape, background],
 		i18n: {
-			ar: { title: 'HTML إلى PDF', desc: 'اطبع صفحة HTML محفوظة إلى PDF بمتصفح Chromium، مع دعم كامل للعربية.', keywords: ['html', 'pdf', 'صفحة ويب'] },
+			ar: { title: 'HTML إلى PDF', desc: 'حوّل صفحة HTML محفوظة إلى PDF، مع دعم كامل للعربية.', keywords: ['html', 'pdf', 'صفحة ويب'] },
 			en: { title: 'HTML to PDF', desc: 'Print a saved HTML page to PDF with Chromium, with full Arabic support.', keywords: ['html', 'pdf', 'web page'] }
 		}
 	}),

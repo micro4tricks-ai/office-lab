@@ -2,7 +2,7 @@
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { handOff, takeHandoff } from '../handoff';
+	import { handOff, takeHandoff, takeWanted } from '../handoff';
 	import { fileIcon } from '../file-icon';
 	import { formatSize, pageCount, t } from '../i18n';
 	import { optionsOf } from '../registry/merged';
@@ -106,6 +106,8 @@
 
 	// Files sent here from Home, "My files", another tool's result or the Share menu.
 	onMount(() => {
+		const wanted = takeWanted();
+		for (const o of tool.options ?? []) if (o.id in wanted) options[o.id] = wanted[o.id];
 		const shared = takeHandoff();
 		if (shared.length) add(shared);
 	});
@@ -123,7 +125,8 @@
 		if (items[0]?.file === file) scanned = none;
 	}
 	function textFirst() {
-		handOff(items.map((i) => i.file));
+		// As a searchable PDF, so the result can come straight back here.
+		handOff(items.map((i) => i.file), { output: 'pdf' });
 		goto(resolve('/[lang]/[tool]', { lang, tool: 'ocr-pdf' }) + '/');
 	}
 
@@ -133,6 +136,10 @@
 		if (files[0]) void lookForText(files[0]);
 		for (const file of tool.batch ? files : files.slice(0, 1)) {
 			const err = validate(tool, file, maxMB);
+			if (!err && tool.editor && isPdf(file)) {
+				void addChecked(file);
+				continue;
+			}
 			items.push({
 				id: ++seq,
 				file,
@@ -142,6 +149,11 @@
 				outputs: []
 			});
 		}
+	}
+	/** The page editors open the file at once: a protected or damaged PDF is caught before, with the password asked in place. */
+	async function addChecked(file: File) {
+		const bad = await probe(file);
+		items.push({ id: ++seq, file, status: bad ? 'error' : 'waiting', error: bad ?? undefined, progress: 0, outputs: [] });
 	}
 	async function addRecent(r: Recent) {
 		add([await recentFile(r)]);
@@ -324,7 +336,8 @@
 			wrongPassword = false;
 			typed = '';
 			retry();
-			await convert();
+			// An editor opens the file now; any other tool goes on with the work that stopped.
+			if (!tool.editor) await convert();
 			if (item.error === 'password') wrongPassword = true;
 		} catch (e) {
 			if (e instanceof ConvertError && e.code === 'password') wrongPassword = true;

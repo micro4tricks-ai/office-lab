@@ -50,7 +50,9 @@ describe('tool search (roadmap Stage 1.6)', () => {
 			['تحويل pdf الى word', 'pdf-to-word'], ['بي دي اف', 'merge-pdf'], ['وورد', 'word-to-pdf'], ['اكسيل', 'excel-to-pdf'], ['بوربوينت', 'powerpoint-to-pdf'],
 			['تحويل الصور لبي دي اف', 'image-to-pdf'], ['تحويل صورة لنص', 'ocr-image'], ['استخراج الكتابة', 'ocr-image'],
 			['امضاء', 'sign-pdf'], ['ختم', 'sign-pdf'], ['باسورد', 'protect-pdf'], ['رقم سري', 'protect-pdf'], ['شيل الباسورد', 'unlock-pdf'], ['فك الحماية', 'unlock-pdf'],
-			['حذف صفحة', 'delete-pdf-pages'], ['زيب', 'create-zip'], ['كيو ار', 'qr-code'], ['شيل الخلفية', 'remove-background'], ['لوجو', 'watermark-pdf'], ['سكرين شوت', 'url-to-image']
+			['حذف صفحة', 'delete-pdf-pages'], ['زيب', 'create-zip'], ['كيو ار', 'qr-code'], ['شيل الخلفية', 'remove-background'], ['لوجو', 'watermark-pdf'], ['سكرين شوت', 'url-to-image'],
+			// Found missing or wrong by the independent check (part 3).
+			['سكنر', 'scan'], ['جواز سفر', 'scan'], ['مسح', 'scan'], ['توقيع الكتروني', 'sign-pdf'], ['صورة الى pdf', 'image-to-pdf'], ['صوره الي بي دي اف', 'image-to-pdf']
 		])('«%s» finds %s', (q, id) => expect(first(q)).toContain(id));
 
 		it('a short word is not found inside longer ones', () => {

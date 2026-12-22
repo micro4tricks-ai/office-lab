@@ -46,11 +46,10 @@ describe('look-alike tools as one (the apps)', () => {
 		expect(ran).toEqual(['compress-pdf-strong:screen', 'compress-pdf:strong']);
 		// The helper program wins elsewhere.
 		expect((await runWith(tool, { level: 'smallest' }, byId, run({ 'compress-pdf': 40, 'compress-pdf-strong': 10 })))[0].bytes.length).toBe(10);
-		// A target size is the helper program's alone; an ordinary level is the app's alone.
+		// An ordinary level is the app's alone.
 		ran.length = 0;
-		await runWith(tool, { level: 'target', target_mb: 1 }, byId, run({ 'compress-pdf-strong': 5 }));
 		await runWith(tool, { level: 'medium' }, byId, run({ 'compress-pdf': 5 }));
-		expect(ran).toEqual(['compress-pdf-strong:undefined', 'compress-pdf:medium']);
+		expect(ran).toEqual(['compress-pdf:medium']);
 	});
 
 	it('does not offer those choices where the strong tool is missing (the phone)', () => {

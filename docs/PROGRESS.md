@@ -18,8 +18,9 @@ Brief: the owner's `rozma-fable-prompt.md` (2026-12-22). Part 1 is `docs/QUALITY
 - [x] Step 9 wording, Arabic and English.
 - [x] Steps 4 and 5 Home: tiles plus a scanner door and a recent line on the computer; jobs first on the phone.
 - [x] Step 6 scanner review: pages first, one look for all pages shown on the real page, one large page on a phone.
-- [ ] The tests put off while the PC was loaded: `docs/quality-review/PENDING-TESTS.md`. The CI run of the branch (Linux and Android) is the check that did run.
-- [ ] Part 3: a fresh reviewer repeats the eight jobs and tries to find faults; fix what it finds; the owner's short checklist; then stop for approval.
+- [x] The tests put off while the PC was loaded were run once it was quiet: `docs/quality-review/PENDING-TESTS.md` (Windows 147 passed, 0 failed; CI on Linux and Android green at `6a0e116`).
+- [x] Part 3: a fresh reviewer repeated the eight jobs and tried to find faults; what it found and what was fixed is in `docs/quality-review/PART3.md`.
+- [ ] Waiting for the owner: the checklist on the phone and the computer, and the decisions listed in PART3.md (PDF to Word and a rotated page, the black-and-white look on dark photos, the way out for a file over the limit, a few words).
 - Not built, said plainly: a way out for a file over the size limit (none exists yet; no fake exit was added), and the three-step strip on the result screen.
 
 ## Apps, stage 3: desktop (branch `apps-stage-3`)

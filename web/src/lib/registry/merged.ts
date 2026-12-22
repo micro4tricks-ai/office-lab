@@ -23,7 +23,7 @@ export function mergeLookAlikes(list: Tool[]): Tool[] {
 							{ value: 'light', label: { ar: 'خفيف (أفضل جودة)', en: 'Light (best quality)' } },
 							{ value: 'medium', label: { ar: 'متوسط', en: 'Medium' } },
 							{ value: 'strong', label: { ar: 'قوي', en: 'Strong' } },
-							{ value: 'smallest', label: { ar: 'أصغر حجم ممكن', en: 'Smallest possible' } },
+							{ value: 'smallest', label: { ar: 'أقوى ضغط (جودة أقل)', en: 'Strongest (lower quality)' } },
 							{ value: 'target', label: { ar: 'حجم محدد', en: 'Target size' } }
 						]
 					},
@@ -33,8 +33,8 @@ export function mergeLookAlikes(list: Tool[]): Tool[] {
 					tool: 'compress-pdf-strong',
 					when: { id: 'level', in: ['smallest', 'target'] },
 					options: (o): Options => (o.level === 'target' ? { mode: 'target', target_mb: o.target_mb } : { mode: 'level', level: 'screen' }),
-					// "Smallest possible" must be true: on a file of photos the app's own way can beat the helper program.
-					own: (o) => (o.level === 'smallest' ? { level: 'strong' } : null)
+					// On a file of photos the app's own way can beat the helper program: both run, the smaller is kept.
+					own: () => ({ level: 'strong' })
 				},
 				i18n: {
 					ar: { ...t.i18n.ar, desc: 'صغّر حجم الملف ويبقى النص واضحًا، أو حدّد الحجم الذي تريده (مثلًا 2 ميجابايت لرفعه على موقع).', keywords: [...t.i18n.ar.keywords, 'حجم محدد'] },
@@ -86,7 +86,11 @@ export async function runWith(
 	const out = await run(d.tool, d.options);
 	if (!own) return out;
 	const mine = await run(tool, { ...options, ...own }).catch(() => null);
-	return mine && weight(mine) < weight(out) ? mine : out;
+	if (!mine || weight(mine) >= weight(out)) return out;
+	// What the other way said about a target it missed still holds if this one is all we have.
+	const missed = out.some((f) => f.note === 'target-missed');
+	const target = Number(options.target_mb) * 1024 * 1024;
+	return mine.map((f) => ({ ...f, note: missed && !(weight(mine) <= target) ? ('target-missed' as const) : f.note === 'kept-original' ? undefined : f.note }));
 }
 
 /** Who does the work for these options: the tool, or the other tool it hands some choices to. */

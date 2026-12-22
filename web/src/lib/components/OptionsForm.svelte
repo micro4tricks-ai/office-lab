@@ -120,7 +120,7 @@
 				{:else}
 					<div class="input">
 						<input {id} class="num" type="number" inputmode="numeric" min={opt.min} max={opt.max} step={opt.step ?? 1} bind:value={options[opt.id]} />
-						{#if opt.unit}<span class="unit" dir="ltr">{opt.unit}</span>{/if}
+						{#if opt.unit}<span class="unit" dir="auto">{lang === 'ar' && opt.unit === 'MB' ? 'ميجابايت' : opt.unit}</span>{/if}
 					</div>
 				{/if}
 			</div>
