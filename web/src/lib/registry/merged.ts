@@ -1,4 +1,4 @@
-import type { OptionSpec, Options, Tool } from './types';
+import type { FileData, OptionSpec, Options, Tool } from './types';
 
 /**
  * In the apps, two pairs of look-alike tools are one tool each (owner's decision, 2026-12-22):
@@ -32,7 +32,9 @@ export function mergeLookAlikes(list: Tool[]): Tool[] {
 				via: {
 					tool: 'compress-pdf-strong',
 					when: { id: 'level', in: ['smallest', 'target'] },
-					options: (o): Options => (o.level === 'target' ? { mode: 'target', target_mb: o.target_mb } : { mode: 'level', level: 'screen' })
+					options: (o): Options => (o.level === 'target' ? { mode: 'target', target_mb: o.target_mb } : { mode: 'level', level: 'screen' }),
+					// "Smallest possible" must be true: on a file of photos the app's own way can beat the helper program.
+					own: (o) => (o.level === 'smallest' ? { level: 'strong' } : null)
 				},
 				i18n: {
 					ar: { ...t.i18n.ar, desc: 'صغّر حجم الملف ويبقى النص واضحًا، أو حدّد الحجم الذي تريده (مثلًا 2 ميجابايت لرفعه على موقع).', keywords: [...t.i18n.ar.keywords, 'حجم محدد'] },
@@ -64,6 +66,27 @@ export function optionsOf(tool: Tool, viaOk: boolean): OptionSpec[] {
 	return (tool.options ?? []).map((o) =>
 		o.id === via.when.id && o.type === 'select' ? { ...o, choices: o.choices.filter((c) => !via.when.in.includes(c.value)) } : o
 	);
+}
+
+const weight = (list: FileData[]) => list.reduce((n, f) => n + f.bytes.length, 0);
+
+/**
+ * Runs a tool through `run`, or the tool its choices hand the work to. Where both ways can do the
+ * job (`via.own`), both run and the smaller result is kept.
+ */
+export async function runWith(
+	tool: Tool,
+	options: Options,
+	byId: (id: string) => Tool | undefined,
+	run: (tool: Tool, options: Options) => Promise<FileData[]>
+): Promise<FileData[]> {
+	const d = doer(tool, options, byId);
+	if (d.tool === tool) return run(tool, options);
+	const own = tool.via?.own?.(options);
+	const out = await run(d.tool, d.options);
+	if (!own) return out;
+	const mine = await run(tool, { ...options, ...own }).catch(() => null);
+	return mine && weight(mine) < weight(out) ? mine : out;
 }
 
 /** Who does the work for these options: the tool, or the other tool it hands some choices to. */

@@ -123,7 +123,13 @@ export type Tool = {
 	 * For some choices the work is another tool's (the apps: the strongest PDF compression is the
 	 * helper program's). `options` turns this tool's options into that tool's.
 	 */
-	via?: { tool: string; when: { id: string; in: string[] }; options: (o: Options) => Options };
+	via?: {
+		tool: string;
+		when: { id: string; in: string[] };
+		options: (o: Options) => Options;
+		/** Options for this tool's own way too, where it may win: both run and the smaller result is kept. */
+		own?: (o: Options) => Options | null;
+	};
 	/** The apps gave this tool another tool's job: Home takes its description from here, not from the site's list. */
 	absorbs?: string;
 	/** The apps show this tool as part of another one: off Home and the lists, its own page still works. */

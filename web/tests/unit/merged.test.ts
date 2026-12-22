@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { doer, mergeLookAlikes, optionsOf } from '../../src/lib/registry/merged';
+import { doer, mergeLookAlikes, optionsOf, runWith } from '../../src/lib/registry/merged';
 import { chainable } from '../../src/lib/pipeline';
 import { homeTools } from '../../src/lib/site-config';
 import { tools } from '../../src/lib/registry/tools';
@@ -31,6 +31,26 @@ describe('look-alike tools as one (the apps)', () => {
 		expect(small.options).toMatchObject({ mode: 'level', level: 'screen' });
 		const target = doer(tool, { level: 'target', target_mb: 1.5, uiLang: 'ar' }, byId);
 		expect(target.options).toMatchObject({ mode: 'target', target_mb: 1.5, uiLang: 'ar' });
+	});
+
+	it('"smallest possible" keeps the smaller of the two ways', async () => {
+		const tool = byId('compress-pdf')!;
+		const file = (n: number) => [{ name: 'a.pdf', type: 'application/pdf', bytes: new Uint8Array(n) }];
+		const ran: string[] = [];
+		const run = (sizes: Record<string, number>) => async (t: { id: string }, o: Record<string, unknown>) => {
+			ran.push(`${t.id}:${o.level}`);
+			return file(sizes[t.id]);
+		};
+		// The app's own way wins on a file of photos.
+		expect((await runWith(tool, { level: 'smallest' }, byId, run({ 'compress-pdf': 10, 'compress-pdf-strong': 40 })))[0].bytes.length).toBe(10);
+		expect(ran).toEqual(['compress-pdf-strong:screen', 'compress-pdf:strong']);
+		// The helper program wins elsewhere.
+		expect((await runWith(tool, { level: 'smallest' }, byId, run({ 'compress-pdf': 40, 'compress-pdf-strong': 10 })))[0].bytes.length).toBe(10);
+		// A target size is the helper program's alone; an ordinary level is the app's alone.
+		ran.length = 0;
+		await runWith(tool, { level: 'target', target_mb: 1 }, byId, run({ 'compress-pdf-strong': 5 }));
+		await runWith(tool, { level: 'medium' }, byId, run({ 'compress-pdf': 5 }));
+		expect(ran).toEqual(['compress-pdf-strong:undefined', 'compress-pdf:medium']);
 	});
 
 	it('does not offer those choices where the strong tool is missing (the phone)', () => {

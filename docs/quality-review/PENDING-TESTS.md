@@ -27,4 +27,6 @@ The processor was at 100% from other sessions, so timings and app starts were no
 - Memory after a short session: 653 MB (baseline 771 MB after a longer one; not a like-for-like comparison).
 - The tests listed above as timed out or stopped under load (200-page merge, the two desk tests, HTML to PDF) passed in this whole-suite run.
 
-Still not done: the engine-pack suite (`ENGINES=1`), a hand check of Compress PDF "smallest" and "target size" with and without the helper program, text from a PDF longer than 20 pages, English and dark screenshots at every roadmap size, a real phone (share sheet, touch, the back button from a job), Linux by hand, the installer.
+- Compress PDF after the merge, in the app with the real helper program (`review/merged.mjs`, `photo.pdf`, 47.5 KB): medium 23.8 KB; "smallest possible" first gave back the same 47.5 KB (the helper program could not beat a file of photos), which made the label untrue. Now both ways run and the smaller is kept: 19.8 KB. A target of 0.3 MB on this small file returns it unchanged, with the "kept the original" note. Without the helper program: the two choices are offered, choosing one shows the download row and the run waits. Home has 112 tiles and no tile for the two old tools; the old page `ocr-pdf-server` still opens.
+
+Still not done: the engine-pack suite (`ENGINES=1`), text from a PDF longer than 20 pages, English and dark screenshots at every roadmap size, a real phone (share sheet, touch, the back button from a job), Linux by hand, the installer.

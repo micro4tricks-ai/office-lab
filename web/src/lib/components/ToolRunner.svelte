@@ -6,7 +6,7 @@
 	import { fileIcon } from '../file-icon';
 	import { formatSize, pageCount, t } from '../i18n';
 	import { optionsOf } from '../registry/merged';
-	import { doerOf, formatList } from '../registry/tools';
+	import { formatList, runTool } from '../registry/tools';
 	import type { FormValues, Lang, OptionSpec, Options, PagePlan, Placement, Tool } from '../registry/types';
 	import { ConvertError } from '../registry/types';
 	import { prepare } from '../workers/prepare';
@@ -273,10 +273,7 @@
 		// The runner queues these and runs as many at once as it has workers.
 		else
 			await Promise.all(
-				items.filter((i) => i.status === 'waiting').map((i) => work(i, (p) => {
-					const d = doerOf(tool, { ...options, uiLang: lang });
-					return runner.run(d.tool, i.file, d.options, p);
-				}))
+				items.filter((i) => i.status === 'waiting').map((i) => work(i, (p) => runTool(tool, { ...options, uiLang: lang }, (t2, o2) => runner.run(t2, i.file, o2, p))))
 			);
 		busy = false;
 	}
