@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
-	import { takeHandoff } from '../handoff';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { handOff, takeHandoff } from '../handoff';
 	import { fileIcon } from '../file-icon';
 	import { formatSize, pageCount, t } from '../i18n';
 	import { formatList } from '../registry/tools';
@@ -92,9 +94,27 @@
 		if (shared.length) add(shared);
 	});
 
+	/** These tools read the text that is in a PDF: a scanned one has none, and gives back a picture. */
+	const READS_TEXT = new Set(['pdf-to-word', 'pdf-to-excel', 'pdf-to-epub']);
+	let scanned = $state(false);
+	async function lookForText(file: File) {
+		scanned = false;
+		if (!READS_TEXT.has(tool.id) || !isPdf(file)) return;
+		const none = await runEngine('pdf-text', file, {}).then(
+			() => false,
+			(e) => e instanceof ConvertError && e.code === 'nothing'
+		);
+		if (items[0]?.file === file) scanned = none;
+	}
+	function textFirst() {
+		handOff(items.map((i) => i.file));
+		goto(resolve('/[lang]/[tool]', { lang, tool: 'ocr-pdf' }) + '/');
+	}
+
 	function add(files: File[]) {
 		if (!tool.batch) items = [];
 		pages = null;
+		if (files[0]) void lookForText(files[0]);
 		for (const file of tool.batch ? files : files.slice(0, 1)) {
 			const err = validate(tool, file, maxMB);
 			items.push({
@@ -419,6 +439,13 @@
 			{#if busy}<div class="over">{@render running()}</div>{/if}
 		{:else}
 			{@render filebar(items[0])}
+			{#if scanned && !busy}
+				<div class="note warn" role="status" data-testid="scanned-note">
+					<Ui name="warning" w="fill" />
+					<div class="ntx"><strong>{t(lang, 'tool.scanned')}</strong><p>{t(lang, 'tool.scannedHint')}</p></div>
+					<button class="btn act-soft" type="button" onclick={textFirst}>{t(lang, 'tool.scannedGo')}</button>
+				</div>
+			{/if}
 			<div class="stagein" data-status={items[0].status}>
 				<div class="big" class:dim={busy}><FilePreview file={items[0].file} width={720} onpages={(n) => (pages = n)} /></div>
 				{#if busy}<div class="over">{@render running()}</div>{/if}
