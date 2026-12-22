@@ -13,6 +13,7 @@
 	import { menuState, setMenu } from '#lib/platform/desktop.ts';
 	import { platform } from '#lib/platform/index.ts';
 	import { say } from '#lib/toast.svelte.ts';
+	import { askUpdate, loadUpdate, update } from '#lib/updates.svelte.ts';
 	import { facts, line } from '#lib/scan/facts.ts';
 	import CopyButton from '#lib/widgets/CopyButton.svelte';
 	import type { PageProps } from './$types';
@@ -31,6 +32,7 @@
 		loadRecent();
 		loadPacks();
 		if (platform() === 'desktop') menuState().then((m) => (menu = m));
+		loadUpdate();
 		scanner = line(facts());
 	});
 
@@ -118,6 +120,42 @@
 							{:else if p.state !== 'unsupported'}<button class="iconbtn" type="button" aria-label={t(lang, 'set.packGet', { name })} onclick={() => getPack(p.id)}><Ui name="download-simple" /></button>{/if}
 						</div>
 					{/each}
+				</section>
+			{/if}
+			{#if update.now}
+				{@const u = update.now}
+				<section class="card setcard" aria-labelledby="s-update" data-testid="update" data-state={u.state}>
+					<h2 class="h2" id="s-update"><Ui name="arrows-clockwise" />{t(lang, 'set.update')}</h2>
+					<button class="sw" class:on={u.auto} role="switch" aria-checked={u.auto} type="button" onclick={() => askUpdate(`auto/${u.auto ? 'off' : 'on'}`)}>
+						<span class="stx"><strong>{t(lang, 'set.updateAuto')}</strong><small>{t(lang, 'set.updateAutoHint')}</small></span><span class="track"></span>
+					</button>
+					<div class="srow" aria-live="polite">
+						<div class="stx">
+							{#if u.state === 'available'}
+								<strong>{t(lang, 'set.updateFound', { v: u.version })}</strong>
+								<small>{t(lang, u.can === 'install' ? 'set.updateFoundInstall' : 'set.updateFoundPage')}</small>
+							{:else if u.state === 'downloading'}
+								<strong>{t(lang, 'set.updateGetting', { v: u.version, done: formatSize(lang, u.done), size: formatSize(lang, u.total) })}</strong>
+								<div class="bar" style="--p:{Math.max(2, u.total ? (100 * u.done) / u.total : 2)}%"><i></i></div>
+							{:else if u.state === 'ready'}
+								<strong>{t(lang, 'set.updateReady', { v: u.version })}</strong>
+								<small>{t(lang, 'set.updateReadyHint')}</small>
+							{:else if u.state === 'failed'}
+								<strong>{t(lang, `set.updateError.${u.error || 'network'}`)}</strong>
+							{:else}
+								<strong>{t(lang, 'set.updateCurrent', { v: u.current })}</strong>
+								<small>{u.state === 'checking' ? t(lang, 'set.updateChecking') : u.state === 'none' ? t(lang, 'set.updateNone') : ''}</small>
+							{/if}
+						</div>
+						{#if u.state === 'available' && u.can === 'install'}<button class="btn" type="button" onclick={() => askUpdate('get')}><Ui name="download-simple" />{t(lang, 'set.updateGet')}</button>
+						{:else if u.state === 'available'}<button class="btn" type="button" onclick={() => askUpdate('page')}>{t(lang, 'set.updatePage')}</button>
+						{:else if u.state === 'downloading'}<button class="iconbtn" type="button" aria-label={t(lang, 'set.updateStop')} onclick={() => askUpdate('stop')}><Ui name="x" /></button>
+						{:else if u.state === 'ready'}<button class="btn" type="button" onclick={() => askUpdate('install')}>{t(lang, 'set.updateInstall')}</button>
+						{:else if u.state === 'failed'}
+							<button class="btn soft" type="button" onclick={() => askUpdate('check')}>{t(lang, 'set.updateRetry')}</button>
+							{#if u.error !== 'network'}<button class="btn ghost" type="button" onclick={() => askUpdate('page')}>{t(lang, 'set.updatePage')}</button>{/if}
+						{:else}<button class="btn soft" type="button" disabled={u.state === 'checking'} onclick={() => askUpdate('check')}>{t(lang, 'set.updateNow')}</button>{/if}
+					</div>
 				</section>
 			{/if}
 			<section class="card setcard" aria-labelledby="s-about">

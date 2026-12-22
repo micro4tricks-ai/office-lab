@@ -1,7 +1,9 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type IncomingHttpHeaders } from 'node:http';
 import { createRequire } from 'node:module';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -167,4 +169,87 @@ test('a merged file made from a right-click really holds both', async () => {
 		await expect.poll(async () => (readdirSync(dir).includes('out.pdf') ? (await PDFDocument.load(readFileSync(path)).catch(() => null))?.getPageCount() : 0)).toBe(6);
 	});
 	rmSync(dir, { recursive: true, force: true });
+});
+
+test('new versions: the app only asks for the latest number, says so once, and stops asking when switched off', async () => {
+	let answer: { status: number; body: object } = { status: 200, body: { tag_name: 'v0.0.1', assets: [] } };
+	const asked: { url: string; headers: IncomingHttpHeaders }[] = [];
+	const feed = createServer((req, res) => {
+		asked.push({ url: req.url ?? '', headers: req.headers });
+		res.writeHead(answer.status, { 'content-type': 'application/json' }).end(JSON.stringify(answer.body));
+	});
+	await new Promise<void>((r) => feed.listen(0, '127.0.0.1', r));
+	const env = { OFFICE_LAB_UPDATES: `http://127.0.0.1:${(feed.address() as AddressInfo).port}` };
+	const data = temp('update');
+	const open = async (work: (page: Page) => Promise<void>) => {
+		const app = await _electron.launch({ executablePath: exe, args: args(), cwd: desktop, env: { ...(process.env as Record<string, string>), OFFICE_LAB_USER_DATA: data, ...env } });
+		try {
+			const page = await app.firstWindow();
+			await page.waitForURL(/\/ar\//);
+			await work(page);
+		} finally {
+			await app.close();
+		}
+	};
+	try {
+		await open(async (page) => {
+			await expect.poll(() => asked.length).toBe(1);
+			// One address, a name that is the same for everyone, and nothing that could tell one copy from another.
+			expect(asked[0].url).toBe('/latest');
+			expect(asked[0].headers['user-agent']).toBe('Rozma');
+			expect(Object.keys(asked[0].headers).filter((h) => /cookie|^x-|authorization|referer/i.test(h))).toEqual([]);
+			await page.goto('app://office-lab/ar/settings/');
+			const card = page.getByTestId('update');
+			await expect(card).toHaveAttribute('data-state', 'none');
+			await expect(page.getByTestId('update-note')).toHaveCount(0);
+
+			// A newer release without an installer this copy can use: the download page is offered, nothing is fetched.
+			answer = { status: 200, body: { tag_name: 'v9.9.9', assets: [{ name: 'rozma-9.9.9-windows-setup.exe', browser_download_url: 'http://elsewhere.example/rozma-9.9.9-windows-setup.exe', size: 5 }] } };
+			await card.getByRole('button', { name: 'ابحث الآن' }).click();
+			await expect(card).toHaveAttribute('data-state', 'available');
+			await expect(card).toContainText('الإصدار 9.9.9 متاح');
+			await expect(card.getByRole('button', { name: 'فتح صفحة التنزيل' })).toBeVisible();
+			await expect(card.getByRole('button', { name: 'تنزيل التحديث' })).toHaveCount(0);
+			expect(asked.length).toBe(2);
+
+			// The releases page cannot be reached: said plainly, with a way to try again.
+			answer = { status: 500, body: {} };
+			await page.evaluate(() => fetch('/api/update/check', { method: 'POST' }));
+			await page.reload();
+			await expect(card).toHaveAttribute('data-state', 'failed');
+			await expect(card.getByRole('button', { name: 'أعد المحاولة' })).toBeVisible();
+		});
+
+		// The next start asks again and tells the person once, on whatever page they are.
+		// (9.9.9 was already seen in Settings, so it is not announced again.)
+		answer = { status: 200, body: { tag_name: 'v9.9.10', assets: [] } };
+		const second = asked.length;
+		await open(async (page) => {
+			const note = page.getByTestId('update-note');
+			await expect.poll(() => asked.length).toBe(second + 1); // the look happens a moment after the start
+			await page.reload();
+			await expect(note).toContainText('9.9.10');
+			await note.getByRole('button', { name: 'لاحقًا' }).click();
+			await expect(note).toHaveCount(0);
+			await page.reload();
+			await expect(page.locator('.shelves')).toBeVisible();
+			await expect(note).toHaveCount(0);
+			await page.goto('app://office-lab/ar/settings/');
+			await page.getByTestId('update').getByRole('switch').click();
+			await expect(page.getByTestId('update').getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+		});
+		expect(JSON.parse(readFileSync(join(data, 'update.json'), 'utf8')).auto).toBe(false);
+
+		// Switched off: a start asks nobody.
+		const before = asked.length;
+		await open(async (page) => {
+			await page.waitForTimeout(1500);
+			await page.goto('app://office-lab/ar/settings/');
+			await expect(page.getByTestId('update')).toHaveAttribute('data-state', 'idle');
+		});
+		expect(asked.length).toBe(before);
+	} finally {
+		feed.close();
+		rmSync(data, { recursive: true, force: true, maxRetries: 5 });
+	}
 });

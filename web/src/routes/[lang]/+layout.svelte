@@ -5,6 +5,8 @@
 	import { t } from '#lib/i18n/index.ts';
 	import { keepOfflineCurrent } from '#lib/offline.ts';
 	import { BUNDLED, safeLink, siteConfig, type Notice } from '#lib/site-config.ts';
+	import { resolve } from '$app/paths';
+	import { loadUpdate, noteSeen, seenUpdate, update } from '#lib/updates.svelte.ts';
 	import '#lib/styles/components.css';
 	import type { LayoutProps } from './$types';
 
@@ -16,6 +18,19 @@
 	onMount(() => {
 		keepOfflineCurrent();
 		siteConfig().then((c) => (banner = c.banner));
+		// The app's own look for a new version happens a little after it starts.
+		loadUpdate();
+		const later = setTimeout(loadUpdate, 25_000);
+		return () => clearTimeout(later);
+	});
+	/** A new version the person has not been told about yet. */
+	let told = $state(seenUpdate());
+	const fresh = $derived(update.now?.state === 'available' && update.now.version !== told && page.route.id !== '/[lang]/settings' ? update.now.version : '');
+	function heard() {
+		if (update.now) noteSeen((told = update.now.version));
+	}
+	$effect(() => {
+		if (page.route.id === '/[lang]/settings' && update.now?.state === 'available') heard();
 	});
 	const bannerText = $derived(banner.enabled ? banner[lang].trim() : '');
 	const bannerLink = $derived(safeLink(banner.link));
@@ -34,6 +49,13 @@
 				{bannerText}
 				{#if bannerLink}<a href={bannerLink} rel={bannerLink.startsWith('/') ? undefined : 'noopener'}><u>{t(lang, 'site.more')}</u></a>{/if}
 			</p>
+		</div>
+	{/if}
+	{#if fresh}
+		<div class="note upnote" role="status" data-testid="update-note">
+			<p>{t(lang, 'update.note', { v: fresh })}</p>
+			<a class="btn soft" href={resolve('/[lang]/settings', { lang }) + '/'} onclick={heard}>{t(lang, 'update.see')}</a>
+			<button class="btn ghost" type="button" onclick={heard}>{t(lang, 'update.later')}</button>
 		</div>
 	{/if}
 	{@render children()}

@@ -73,6 +73,8 @@ async function electronPage(use: (page: Page) => Promise<void>) {
 		env: {
 			...(process.env as Record<string, string>),
 			OFFICE_LAB_USER_DATA: data,
+			// The app under test never asks GitHub about new versions by itself.
+			OFFICE_LAB_UPDATES: process.env.OFFICE_LAB_UPDATES ?? 'off',
 			OFFICE_LAB_MODELS: process.env.OFFICE_LAB_MODELS ?? resolve(import.meta.dirname, '../../static/models')
 		}
 	});
