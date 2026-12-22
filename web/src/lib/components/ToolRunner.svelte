@@ -194,6 +194,14 @@
 		];
 		await work(items[0], (p) => runner.runAll(tool, inputs.map((i) => i.file), { ...options, uiLang: lang }, p));
 		if (cancelled) items = before;
+		else if (items[0].status === 'error' && (items[0].error === 'password' || items[0].error === 'corrupted' || items[0].error === 'unknown')) {
+			// Which file was it? Mark it in the list, so the others can go on without it.
+			const bad = await Promise.all(inputs.map((i) => (isPdf(i.file) ? probe(i.file) : null)));
+			if (bad.some(Boolean)) {
+				inputs.forEach((i, n) => bad[n] && Object.assign(i, { status: 'error', error: bad[n] }));
+				items = before;
+			}
+		}
 	}
 
 	async function convert() {
@@ -224,6 +232,42 @@
 
 	function reset() {
 		items = [];
+		wrongPassword = false;
+	}
+
+	const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+	/** Opens a PDF with a password and gives back the open copy; throws ConvertError('password') if it is wrong. */
+	async function unlocked(file: File, password: string): Promise<File> {
+		const [out] = await runEngine('pdf-security', file, { action: 'unlock', password });
+		return new File([out.bytes as Uint8Array<ArrayBuffer>], file.name, { type: 'application/pdf' });
+	}
+	/** What is wrong with this PDF, if anything: protected, or cannot be read. */
+	const probe = (file: File): Promise<'password' | 'corrupted' | null> =>
+		unlocked(file, '').then(
+			() => null,
+			(e) => (e instanceof ConvertError && e.code === 'password' ? 'password' : 'corrupted')
+		);
+
+	// A protected PDF: the password is asked for right where the work stopped.
+	let typed = $state('');
+	let wrongPassword = $state(false);
+	let opening = $state(false);
+	async function openWithPassword(item: Item) {
+		if (!typed || opening) return;
+		opening = true;
+		try {
+			if (tool.engine === 'pdf-security' && tool.params?.action === 'unlock') options.password = typed;
+			else item.file = await unlocked(item.file, typed);
+			wrongPassword = false;
+			typed = '';
+			retry();
+			await convert();
+			if (item.error === 'password') wrongPassword = true;
+		} catch (e) {
+			if (e instanceof ConvertError && e.code === 'password') wrongPassword = true;
+			else Object.assign(item, { error: errorCode(e) });
+		}
+		opening = false;
 	}
 	/** Same files, other settings. */
 	function retry() {
@@ -264,10 +308,19 @@
 					<Ui name={only.error === 'password' || only.error === 'drm' ? 'lock-key' : 'warning'} w="fill" />
 				</span>
 				<h2 class="h1">{t(lang, 'error.title')}</h2>
-				<p role="alert">{t(lang, `err.${only.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</p>
+				{#if only.error === 'password' && isPdf(only.file)}
+					<p role="alert">{t(lang, wrongPassword ? 'err.passwordWrong' : 'err.passwordAsk')}</p>
+					<form class="pwform" onsubmit={(e) => (e.preventDefault(), openWithPassword(only))}>
+						<label class="visually-hidden" for="pdf-password">{t(lang, 'err.passwordLabel')}</label>
+						<input id="pdf-password" class="input" class:bad={wrongPassword} type="password" autocomplete="off" bind:value={typed} placeholder={t(lang, 'err.passwordLabel')} data-testid="pdf-password" />
+						<button class="btn act big" type="submit" disabled={!typed || opening} data-testid="pdf-open">{t(lang, 'err.passwordGo')}</button>
+					</form>
+				{:else}
+					<p role="alert">{t(lang, `err.${only.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</p>
+				{/if}
 				<div class="acts">
-					<button class="btn act big" type="button" onclick={reset}>{t(lang, 'tool.other')}</button>
-					{#if !validate(tool, only.file, maxMB)}<button class="btn line big" type="button" onclick={retry}><Ui name="arrow-counter-clockwise" />{t(lang, 'tool.retry')}</button>{/if}
+					<button class="btn big" class:act={only.error !== 'password'} class:line={only.error === 'password'} type="button" onclick={reset}>{t(lang, 'tool.other')}</button>
+					{#if only.error !== 'password' && !validate(tool, only.file, maxMB)}<button class="btn line big" type="button" onclick={retry}><Ui name="arrow-counter-clockwise" />{t(lang, 'tool.retry')}</button>{/if}
 				</div>
 			</div>
 		{:else if finished}
@@ -312,7 +365,7 @@
 						<div class="ftx">
 							<div class="fn fname">{item.file.name}</div>
 							<div class="fmeta">
-								{#if item.status === 'error'}<span class="bad" role="alert">{t(lang, `err.${item.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</span>
+								{#if item.status === 'error'}<span class="bad" role="alert">{t(lang, item.error === 'password' || item.error === 'corrupted' ? `err.${item.error}InList` : `err.${item.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</span>
 								{:else}{formatSize(lang, item.file.size)}{/if}
 							</div>
 						</div>
@@ -561,6 +614,16 @@
 	}
 	.preview :global(img) {
 		max-height: 240px;
+	}
+	.pwform {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		justify-content: center;
+		width: min(520px, 100%);
+	}
+	.pwform .input {
+		flex: 1 1 220px;
 	}
 	.problem .acts {
 		justify-content: center;

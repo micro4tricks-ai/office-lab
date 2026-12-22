@@ -143,13 +143,34 @@ test.describe('pdf tools', () => {
 		await run(page, 'unlock-pdf', [pdf('locked.pdf')], (p) => p.getByLabel('Password (if any)').fill('1234'));
 		expect((await open((await grab(page)).bytes)).getPageCount()).toBe(1);
 
+		// A wrong password is asked for again in the same place, and the right one finishes the job.
 		await run(page, 'unlock-pdf', [pdf('locked.pdf')], (p) => p.getByLabel('Password (if any)').fill('wrong'));
-		await expect(page.getByRole('alert')).toContainText('password-protected');
+		await expect(page.getByRole('alert')).toContainText('protected with a password');
+		await page.getByTestId('pdf-password').fill('again wrong');
+		await page.getByTestId('pdf-open').click();
+		await expect(page.getByRole('alert')).toContainText('not right');
+		await page.getByTestId('pdf-password').fill('1234');
+		await page.getByTestId('pdf-open').click();
+		expect((await open((await grab(page)).bytes)).getPageCount()).toBe(1);
 	});
 
-	test('a locked file in another tool asks for the password', async ({ page }) => {
+	test('a locked file in another tool asks for the password there, and goes on with it', async ({ page }) => {
 		await run(page, 'rotate-pdf', [pdf('locked.pdf')]);
-		await expect(page.getByRole('alert')).toContainText('password-protected');
+		await expect(page.getByRole('alert')).toContainText('protected with a password');
+		await page.getByTestId('pdf-password').fill('1234');
+		await page.getByTestId('pdf-open').click();
+		const turned = await open((await grab(page)).bytes);
+		expect(turned.getPageCount()).toBe(1);
+		expect(turned.getPage(0).getRotation().angle).toBe(90);
+	});
+
+	test('a damaged or locked file among files to merge is named, and the others merge without it', async ({ page }) => {
+		await run(page, 'merge-pdf', [fx('wrong.pdf'), pdf('text3.pdf'), pdf('locked.pdf'), pdf('photo.pdf')]);
+		await expect(page.getByRole('alert').filter({ hasText: 'damaged' })).toHaveCount(1);
+		await expect(page.getByRole('alert').filter({ hasText: 'Protected with a password' })).toHaveCount(1);
+		await page.getByTestId('run').click();
+		await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 60_000 });
+		expect((await open((await grab(page)).bytes)).getPageCount()).toBe(4);
 	});
 
 	test('edit and wipe metadata', async ({ page }) => {
