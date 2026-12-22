@@ -140,6 +140,21 @@ test.describe('scanner', () => {
 		expect(doc.getPage(0).getHeight()).toBeCloseTo(842, 0);
 	});
 
+	test('review: the pages come first, and one look goes on all of them', async ({ page }) => {
+		await scan(page, ['white-2', 'shadow-2']);
+		await ready(page, 2);
+		const gray = page.locator('[data-look="gray"]');
+		await expect(gray.locator('img')).toBeVisible({ timeout: 60_000 }); // each look is drawn on the real page
+		await gray.click();
+		await expect(gray).toHaveAttribute('aria-checked', 'true', { timeout: 60_000 });
+		if (await page.getByTestId('scan-big').isVisible()) {
+			// A phone: one page large, the others in a strip. The first touch shows a page, the second edits it.
+			await cards(page).nth(1).getByRole('button', { name: 'Page 2', exact: true }).click();
+			await expect(page.getByText('2 / 2')).toBeVisible();
+			await expect(page.getByTestId('scan-made')).toHaveCount(0);
+		}
+	});
+
 	test('corners, looks and pictures out', async ({ page }) => {
 		await scan(page, ['white-2', 'shadow-2']);
 		await ready(page, 2);

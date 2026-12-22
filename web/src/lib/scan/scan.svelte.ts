@@ -116,6 +116,14 @@ export function createScan() {
 				for (const x of all) Object.assign(x, look, look.quad ? { sure: true } : {});
 				for (const x of all) await make(x.id, straighten);
 			}),
+		/** One page as it would be with another look: a small picture for the review's choices, not kept. */
+		async lookSample(id: string, filter: Filter): Promise<Blob | undefined> {
+			const p = s.pages[at(id)];
+			const photo = p && (await blob(photoKey(p.photo)));
+			if (!p || !photo) return;
+			const { quad, turns, tilt, half } = plain(p);
+			return (await lab().make({ key: p.photo, photo, look: { quad, turns, tilt, filter }, half })).thumb;
+		},
 		lookForAll: (filter: Filter, progress: (done: number) => void) =>
 			working(async () => {
 				let n = 0;

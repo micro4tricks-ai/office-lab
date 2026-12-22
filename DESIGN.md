@@ -160,6 +160,7 @@ Do
 - Show sizes, counts and time as plain numbers with units; show a saving as a picture.
 - Use a drawn or real page preview instead of a file name alone.
 - Write simple Modern Standard Arabic with the terms common online. Name a button by what it does: «ضغط الملف», «حفظ». Scanning is «المسح الضوئي» and the scanner «الماسح الضوئي»; never «امسح» or «المسح» alone, which read as deleting. Units are «ميجابايت» and «جيجابايت». No "browser" and no program names in what the apps show.
+- In the scanner's review the pages come first, with no instruction card above them. A page's name and its three-dots button sit under the page, never on the document. The look of all pages is chosen from small pictures of the real page, made in the background and never in the way of the person's own work. On a phone one page is shown large with the others in a strip under it: the first touch shows a page, the second edits it.
 - The scanner is one tap from Home on every size (a door on Home, plus its place in the navigation). No button on Home may look like the scanner and do something else.
 - In the apps, look-alike tools are one tool with a choice (Compress PDF: light to smallest, or a target size). Offer a choice only where the device can do it.
 - Offer saving a thing (a signature, a stamp) after it exists, not before.
