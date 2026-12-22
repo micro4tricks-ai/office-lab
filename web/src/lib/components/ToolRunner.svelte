@@ -235,6 +235,8 @@
 		}
 	}
 
+	const needsItem = $derived(tool.editor === 'place' && !(options.items as Placement[] | undefined)?.length);
+
 	async function convert() {
 		const need = visible.find(
 			(o) => (o.type === 'image' || (o.type === 'text' && o.required)) && !String(options[o.id] ?? '').trim()
@@ -541,7 +543,8 @@
 						<button class="btn line big wide" type="button" onclick={cancel}><Ui name="x" w="bold" />{t(lang, 'tool.cancel')}</button>
 					{:else}
 						{#if blocked && pending}<p class="help" role="status">{t(lang, 'pack.wait')}</p>{/if}
-						<button class="btn act big wide" type="button" onclick={convert} disabled={!pending || blocked} data-testid="run">{actionOf(tool.id, lang)}</button>
+						<!-- In the page editor the button stays quiet until something is on the page. -->
+						<button class="btn {needsItem ? 'line' : 'act'} big wide" type="button" onclick={convert} disabled={!pending || blocked} data-testid="run">{actionOf(tool.id, lang)}</button>
 					{/if}
 				</div>
 			{/if}
