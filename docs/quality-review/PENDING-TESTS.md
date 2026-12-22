@@ -39,3 +39,4 @@ Still not done: text from a PDF longer than 20 pages, English and dark screensho
 - Whole in-app suite on Windows with `APP_NAME=desktop`: **147 passed, 0 failed, 16 skipped in 6.1 min** (baseline 139 passed, 1 flaky, 16 skipped in 11.3 min).
 - Unit tests: 256 passed, 1 skipped.
 - What the check found and what was done: `docs/quality-review/PART3.md`.
+- CI at `a0e6d99` (the part 3 fixes): Linux green; Android green on the second try. The first try timed out once in "a damaged or locked file among files to merge" on the emulator (2 min limit); the same test passed on Windows, on Linux and on the re-run. Watch it: if it times out again it is not chance.
