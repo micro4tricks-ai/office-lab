@@ -587,6 +587,7 @@
 	"tool.pages": "{n} pages",
 	"tool.ofFiles": "{n} of {total} done",
 	"tool.other": "Choose another file",
+	"tool.smallerFirst": "You can make it smaller first, then come back with the result:",
 	"tool.retry": "Try again",
 	"tool.scanned": "This file is a scan and holds no text",
 	"tool.scannedHint": "Converting it would give only pictures of the pages. Extract the text first so the result can be edited.",

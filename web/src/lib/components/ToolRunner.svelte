@@ -6,7 +6,7 @@
 	import { fileIcon } from '../file-icon';
 	import { formatSize, pageCount, t } from '../i18n';
 	import { optionsOf } from '../registry/merged';
-	import { formatList, runTool } from '../registry/tools';
+	import { formatList, runTool, toolById } from '../registry/tools';
 	import type { FormValues, Lang, OptionSpec, Options, PagePlan, Placement, Tool } from '../registry/types';
 	import { ConvertError } from '../registry/types';
 	import { prepare } from '../workers/prepare';
@@ -131,6 +131,22 @@
 		);
 		if (items[0]?.file === file) scanned = none;
 	}
+	/**
+	 * A file over this tool's limit: the tools that can make it smaller first, when they take it
+	 * themselves (a PDF: compress or split; a picture: compress or resize).
+	 */
+	const SMALLER: Record<string, string[]> = { pdf: ['compress-pdf', 'split-pdf'], image: ['compress-image', 'resize-image'] };
+	const cap = (x: Tool) => (platform() === 'android' ? deviceMaxMB(x.maxMB) : x.maxMB);
+	const smaller = $derived.by(() => {
+		if (only?.error !== 'too-big') return [];
+		const kind = isPdf(only.file) ? 'pdf' : only.file.type.startsWith('image/') ? 'image' : '';
+		return (SMALLER[kind] ?? []).map((id) => toolById(id)).filter((x): x is Tool => !!x && x.id !== tool.id && !validate(x, only.file, cap(x)));
+	});
+	function smallerFirst(id: string) {
+		handOff([only!.file]);
+		goto(resolve('/[lang]/[tool]', { lang, tool: id }) + '/');
+	}
+
 	function textFirst() {
 		// As a searchable PDF, so the result can come straight back here.
 		handOff(items.map((i) => i.file), { output: 'pdf' });
@@ -407,9 +423,13 @@
 					</form>
 				{:else}
 					<p role="alert">{t(lang, `err.${only.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</p>
+					{#if smaller.length}<p class="muted">{t(lang, 'tool.smallerFirst')}</p>{/if}
 				{/if}
 				<div class="acts">
-					<button class="btn big" class:act={only.error !== 'password'} class:line={only.error === 'password'} type="button" onclick={reset}>{t(lang, 'tool.other')}</button>
+					{#each smaller as x (x.id)}
+						<button class="btn act big" type="button" onclick={() => smallerFirst(x.id)} data-testid="smaller-{x.id}">{x.i18n[lang].title}</button>
+					{/each}
+					<button class="btn big" class:act={only.error !== 'password' && !smaller.length} class:line={only.error === 'password' || smaller.length > 0} type="button" onclick={reset}>{t(lang, 'tool.other')}</button>
 					{#if only.error !== 'password' && !validate(tool, only.file, maxMB)}<button class="btn line big" type="button" onclick={retry}><Ui name="arrow-counter-clockwise" />{t(lang, 'tool.retry')}</button>{/if}
 				</div>
 			</div>
