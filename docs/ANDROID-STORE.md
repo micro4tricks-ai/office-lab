@@ -22,7 +22,7 @@
 
 **إن ضاع هذا المفتاح لا يمكن تحديث التطبيق المثبَّت من خارج المتجر أبدًا**: يضطر كل مستخدم إلى حذف التطبيق وتثبيته من جديد. احفظ الملفين في مكانين آمنين. (على Google Play يمكن طلب استبدال مفتاح الرفع من Google.)
 
-ليبني GitHub النسخة الموقَّعة، أضف سرّين مرة واحدة: في صفحة المشروع، Settings ثم Secrets and variables ثم Actions ثم New repository secret.
+ليبني GitHub النسخة الموقَّعة، أضف سرّين مرة واحدة: في صفحة المشروع، Settings ثم Environments ثم البيئة `release` ثم Add environment secret (طريقة إنشاء البيئة في `docs/RELEASE-GUIDE.md`).
 
 1. الاسم `ANDROID_KEYSTORE_PASSWORD`، والقيمة: محتوى ملف `android-release.password.txt`.
 2. الاسم `ANDROID_KEYSTORE`، والقيمة: المفتاح بصيغة نصية. للحصول عليها افتح PowerShell في مجلد المفاتيح ونفّذ:

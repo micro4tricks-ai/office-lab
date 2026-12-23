@@ -31,6 +31,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 200
+      # Before any of the repository's own code runs.
+      - name: A release is made only from what is on the main branch
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch -q --depth=200 origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::the tagged commit is not on main"; exit 1; }
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -53,11 +59,6 @@ jobs:
         working-directory: web
         env:
           APP: '' # the unit tests describe the shared code as the website builds it
-      - name: A release is made only from what is on the main branch
-        if: github.ref_type == 'tag'
-        run: |
-          git fetch -q --depth=200 origin main
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::the tagged commit is not on main"; exit 1; }
 
   linux:
     needs: checks
@@ -132,6 +133,9 @@ jobs:
   android:
     needs: checks
     runs-on: ubuntu-24.04
+    # The keys live in the environment "release", which only a v* tag may use and which waits for the owner's approval.
+    # A rehearsal runs in an environment that holds no secrets.
+    environment: ${{ github.ref_type == 'tag' && 'release' || 'rehearsal' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -192,6 +196,9 @@ jobs:
   draft:
     needs: [checks, linux, windows, android]
     runs-on: ubuntu-24.04
+    # The keys live in the environment "release", which only a v* tag may use and which waits for the owner's approval.
+    # A rehearsal runs in an environment that holds no secrets.
+    environment: ${{ github.ref_type == 'tag' && 'release' || 'rehearsal' }}
     timeout-minutes: 15
     permissions:
       contents: write # to make the draft release; nothing else in this workflow may write

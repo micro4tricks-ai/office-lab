@@ -66,7 +66,7 @@
 قبل أول إصدار (المرحلة 5) تضيفه مرة واحدة إلى أسرار GitHub، ليوقّع البناء الآلي كل إصدار:
 
 1. افتح ملف المفتاح ببرنامج «المفكرة» وانسخ كل محتواه.
-2. في صفحة المشروع على GitHub: Settings ثم Secrets and variables ثم Actions ثم New repository secret.
+2. في صفحة المشروع على GitHub: Settings ثم Environments ثم البيئة `release` ثم Add environment secret (طريقة إنشاء البيئة في `docs/RELEASE-GUIDE.md`).
 3. الاسم: `UPDATE_SIGNING_KEY`، والقيمة: ما نسخته. ثم Add secret.
 
 التوقيع نفسه يتم بالأمر `node apps/desktop/sign-release.mjs`، ويكتب `SHA256SUMS.txt` و`SHA256SUMS.txt.sig`.
