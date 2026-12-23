@@ -3,7 +3,7 @@ name: Release
 # Pushing the tag v1.2.3 builds every package from that commit, runs the checks, signs the list of
 # files, and makes a DRAFT release. The owner looks at it and publishes it himself.
 # A branch named release-test-* does the same without making a release (a rehearsal): the files
-# are kept as artifacts of the run.
+# are kept as artifacts of the run, and the project's keys are not used (keys made for the run sign instead).
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
@@ -29,6 +29,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 200
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -49,6 +51,13 @@ jobs:
         working-directory: web
       - run: npx vitest run
         working-directory: web
+        env:
+          APP: '' # the unit tests describe the shared code as the website builds it
+      - name: A release is made only from what is on the main branch
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch -q --depth=200 origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::the tagged commit is not on main"; exit 1; }
 
   linux:
     needs: checks
@@ -149,21 +158,23 @@ jobs:
         working-directory: apps/android
       - name: The signed APK and the store bundle
         env:
-          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          # The project's key reaches a tagged release only. A rehearsal never sees it: it signs with a key made for the run.
+          ANDROID_KEYSTORE: ${{ github.ref_type == 'tag' && secrets.ANDROID_KEYSTORE || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ github.ref_type == 'tag' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
         run: |
           mkdir -p release
-          if [ -z "$ANDROID_KEYSTORE" ]; then
-            # A real release must be signed with the project's key; a rehearsal may go on without the Android files.
-            if [ "$GITHUB_REF_TYPE" = tag ]; then echo "::error::the secrets ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD are missing (docs/ANDROID-STORE.md)"; exit 1; fi
-            echo "::warning::no Android key in the secrets: the rehearsal has no Android files"; exit 0
-          fi
-          echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.p12"
           export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            if [ -z "$ANDROID_KEYSTORE" ]; then echo "::error::the secrets ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD are missing (docs/ANDROID-STORE.md)"; exit 1; fi
+            echo "$ANDROID_KEYSTORE" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          else
+            export ANDROID_KEYSTORE_PASSWORD="rehearsal-$RANDOM$RANDOM"
+            keytool -genkeypair -keystore "$ANDROID_KEYSTORE_FILE" -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias rozma -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Rozma rehearsal" 2>/dev/null
+          fi
           node sync.mjs && cd android
           build() { bash ./gradlew -I ../mirror.init.gradle --no-daemon -q assembleRelease bundleRelease; }
           build || { sleep 60; build; }
-          rm -f "$RUNNER_TEMP/release.p12"
+          rm -f "$ANDROID_KEYSTORE_FILE"
           v=${{ needs.checks.outputs.version }}
           cp app/build/outputs/apk/release/app-release.apk ../release/rozma-$v-android.apk
           cp app/build/outputs/bundle/release/app-release.aab ../release/rozma-$v-android.aab
@@ -196,13 +207,14 @@ jobs:
           path: files
       - name: The list of files with their SHA-256, signed with the project's key
         env:
-          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          # As above: the real key for a tagged release only.
+          UPDATE_SIGNING_KEY: ${{ github.ref_type == 'tag' && secrets.UPDATE_SIGNING_KEY || '' }}
         run: |
           ls -l files
-          if [ -z "$UPDATE_SIGNING_KEY" ]; then
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
             # Without the signature the installed apps would refuse to update themselves from this release.
-            if [ "$GITHUB_REF_TYPE" = tag ]; then echo "::error::the secret UPDATE_SIGNING_KEY is missing (docs/SIGNING.md)"; exit 1; fi
-            echo "::warning::no update key in the secrets: the rehearsal signs with a key made for this run"
+            if [ -z "$UPDATE_SIGNING_KEY" ]; then echo "::error::the secret UPDATE_SIGNING_KEY is missing (docs/SIGNING.md)"; exit 1; fi
+          else
             export UPDATE_SIGNING_KEY="$(node -e "console.log(require('node:crypto').generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'pem'}))")"
           fi
           # The store bundle is for Google Play only: not among the files people download.

@@ -124,31 +124,6 @@ jobs:
           WITH_MODELS=1 node sync.mjs && cd android && bash ./gradlew -I ../mirror.init.gradle --no-daemon -q assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../out/test.apk && ls -l ../out
         working-directory: apps/android
-      # Only when the owner has stored the release key as secrets (docs/ANDROID-STORE.md); never in pull requests from elsewhere.
-      - name: The signed APK and the store bundle
-        env:
-          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          if [ -z "$ANDROID_KEYSTORE" ]; then echo "::notice::no release key stored yet: the signed APK and bundle are not built"; exit 0; fi
-          echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.p12"
-          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
-          node sync.mjs && cd android && bash ./gradlew -I ../mirror.init.gradle --no-daemon -q assembleRelease bundleRelease
-          v=$(node -p "require('../package.json').version")
-          mkdir -p ../release && cp app/build/outputs/apk/release/app-release.apk ../release/rozma-$v-android.apk && cp app/build/outputs/bundle/release/app-release.aab ../release/rozma-$v-android.aab
-          rm -f "$RUNNER_TEMP/release.p12"
-          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
-          "$apksigner" verify --print-certs ../release/rozma-$v-android.apk | grep -i "SHA-256"
-          # Google Play's 16 KB rule is about native libraries: there must be none, or they must be aligned.
-          if unzip -l ../release/rozma-$v-android.apk | grep -q '\.so$'; then "$(dirname "$apksigner")/zipalign" -c -P 16 -v 4 ../release/rozma-$v-android.apk | tail -3; else echo "no native libraries: the 16 KB page-size rule is met"; fi
-          ls -l ../release
-        working-directory: apps/android
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: android-release
-          path: apps/android/release/*
-          if-no-files-found: ignore
-          retention-days: 14
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-trial
