@@ -23,6 +23,16 @@ Brief: the owner's `rozma-fable-prompt.md` (2026-12-22). Part 1 is `docs/QUALITY
 - [ ] Waiting for the owner: the checklist on the phone and the computer, and the decisions listed in PART3.md (PDF to Word and a rotated page, the black-and-white look on dark photos, the way out for a file over the limit, a few words).
 - Not built, said plainly: a way out for a file over the size limit (none exists yet; no fake exit was added), and the three-step strip on the result screen.
 
+## Apps, stage 5: release (branch `apps-stage-5`)
+The owner tried stage 4 on his phone and said to go on (2026-12-23). He asked for the project page and the program's page to tell only what the program is and does, not the plan.
+- [x] One version for every app (`scripts/set-version.mjs`); the first release is 1.0.0.
+- [x] `release.yml`: the tag `v1.2.3` builds Windows, Linux and Android, runs the checks, signs `SHA256SUMS.txt` and makes a DRAFT release; the owner publishes it. A branch `release-test-*` rehearses it without a release. A real release stops if the three secrets are missing.
+- [x] README: the program and its features, Arabic and English, new pictures (`web/review/readme-shots.mjs`).
+- [x] The program's page on the website (`/[lang]/download/`): the file for the visitor's device, install steps, features; a line on the website points to it. The apps show neither.
+- [x] "Report a problem" opens an issue with the version and the system only.
+- [x] `docs/PRIVACY.md` (also the public address the store asks for), `docs/RELEASE-GUIDE.md` (one page, Arabic: the keys, a new release, what to do when something goes wrong).
+- Waiting for the owner: the three secrets (`UPDATE_SIGNING_KEY`, `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`), then the tag `v1.0.0`, then publishing the draft; the website is published by hand (`pages.yml`) after that, so its download buttons lead somewhere.
+
 ## Apps, stage 4: Android (branch `apps-stage-4`)
 Stage 3 was merged on 2026-12-23 (PR #19). No Android toolchain on the owner's PC: everything here was compiled and run on the emulator on GitHub (Android 16, `tests/apps/android.spec.ts`).
 - [x] Back goes one page back; from the first page it leaves the app without closing it. (Before, back closed the app from any page.)
