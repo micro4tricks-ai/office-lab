@@ -35,11 +35,12 @@
 	});
 </script>
 
-{#snippet items()}
+<!-- `short`: the bar at the bottom of a phone, where a long name would take two lines. -->
+{#snippet items(short = false)}
 	{#each nav as n (n.key)}
 		<a class="navi" class:on={here === n.key} href={at(n.path)} aria-current={here === n.key ? 'page' : undefined}>
 			<span class="navic"><Ui name={n.icon} w={here === n.key ? 'fill' : 'regular'} /></span>
-			<span>{t(lang, `nav.${n.key}`)}</span>
+			<span>{t(lang, short && n.key === 'scan' ? 'nav.scanShort' : `nav.${n.key}`)}</span>
 		</a>
 	{/each}
 {/snippet}
@@ -56,7 +57,7 @@
 		</button>
 	</nav>
 	<main id="main" class="main" tabindex="-1" bind:this={main}>{@render children()}</main>
-	<nav class="bottom" aria-label={t(lang, 'nav.main')}>{@render items()}</nav>
+	<nav class="bottom" aria-label={t(lang, 'nav.main')}>{@render items(true)}</nav>
 </div>
 <div aria-live="polite">
 	{#if toast.text}<div class="toast"><Ui name="check-circle" w="fill" /><span class="msg">{toast.text}</span></div>{/if}

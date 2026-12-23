@@ -183,7 +183,7 @@ export const serverTools: Tool[] = [
 			}
 		],
 		i18n: {
-			ar: { title: 'لقطة شاشة لموقع', desc: 'صوّر أي صفحة على الإنترنت كصورة، كما تظهر على الكمبيوتر أو الموبايل.', keywords: ['screenshot', 'لقطة شاشة', 'تصوير موقع', 'رابط'] },
+			ar: { title: 'لقطة شاشة لموقع', desc: 'صوّر أي صفحة على الإنترنت كصورة، كما تظهر على الحاسوب أو الهاتف.', keywords: ['screenshot', 'لقطة شاشة', 'تصوير موقع', 'رابط'] },
 			en: { title: 'Website screenshot', desc: 'Capture any web page as an image, as it looks on a desktop or a phone.', keywords: ['screenshot', 'website', 'capture', 'url'] }
 		}
 	}),
@@ -298,7 +298,7 @@ export const serverTools: Tool[] = [
 			pdfa
 		],
 		i18n: {
-			ar: { title: 'OCR لملفات PDF الكبيرة', desc: 'اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته، مع تعديل الصفحات المائلة.', keywords: ['ocr', 'pdf ممسوح', 'بحث في pdf', 'ocrmypdf'] },
+			ar: { title: 'استخراج النص من ملفات PDF الكبيرة (OCR)', desc: 'اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته، مع تعديل الصفحات المائلة.', keywords: ['ocr', 'pdf ممسوح', 'بحث في pdf', 'ocrmypdf'] },
 			en: { title: 'OCR for large PDFs', desc: 'Make a scanned PDF searchable and copyable, any number of pages, and straighten tilted pages.', keywords: ['ocr', 'scanned pdf', 'searchable pdf', 'ocrmypdf'] }
 		}
 	})
@@ -330,7 +330,7 @@ export const serverTools: Tool[] = [
 		from: ['pdf'],
 		to: ['epub'],
 		i18n: {
-			ar: { title: 'PDF إلى EPUB', desc: 'حوّل PDF نصي إلى كتاب EPUB يتكيف مع شاشة الموبايل والقارئ الإلكتروني.', keywords: ['pdf', 'epub', 'كتاب إلكتروني'] },
+			ar: { title: 'PDF إلى EPUB', desc: 'حوّل PDF نصي إلى كتاب EPUB يتكيف مع شاشة الهاتف والقارئ الإلكتروني.', keywords: ['pdf', 'epub', 'كتاب إلكتروني'] },
 			en: { title: 'PDF to EPUB', desc: 'Turn a text PDF into a reflowable EPUB for phones and e-readers.', keywords: ['pdf', 'epub', 'ebook'] }
 		}
 	}),

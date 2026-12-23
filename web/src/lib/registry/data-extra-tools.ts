@@ -94,7 +94,7 @@ export const dataExtraTools: Tool[] = [
 		to: ['vcf'],
 		params: { action: 'to-vcard' },
 		i18n: {
-			ar: { title: 'جهات اتصال من Excel إلى الموبايل', desc: 'حوّل قائمة الأسماء والأرقام إلى ملف vCard يُستورد في الموبايل أو Gmail مرة واحدة.', keywords: ['جهات اتصال', 'vcard', 'vcf', 'استيراد أرقام'] },
+			ar: { title: 'جهات اتصال من Excel إلى الهاتف', desc: 'حوّل قائمة الأسماء والأرقام إلى ملف vCard يُستورد في الهاتف أو Gmail مرة واحدة.', keywords: ['جهات اتصال', 'vcard', 'vcf', 'استيراد أرقام'] },
 			en: { title: 'Excel contacts to phone (vCard)', desc: 'Turn a list of names and numbers into a vCard file your phone or Gmail imports in one go.', keywords: ['vcard', 'vcf', 'excel to contacts'] }
 		}
 	}),
@@ -104,7 +104,7 @@ export const dataExtraTools: Tool[] = [
 		to: ['xlsx'],
 		params: { action: 'from-vcard' },
 		i18n: {
-			ar: { title: 'جهات اتصال الموبايل إلى Excel', desc: 'حوّل ملف vCard (من الموبايل أو Gmail) إلى جدول Excel بالأسماء والأرقام والبريد.', keywords: ['vcard', 'vcf', 'جهات اتصال إلى اكسل'] },
+			ar: { title: 'جهات اتصال الهاتف إلى Excel', desc: 'حوّل ملف vCard (من الهاتف أو Gmail) إلى جدول Excel بالأسماء والأرقام والبريد.', keywords: ['vcard', 'vcf', 'جهات اتصال إلى اكسل'] },
 			en: { title: 'Phone contacts (vCard) to Excel', desc: 'Turn a vCard file (from a phone or Gmail) into an Excel table of names, numbers and emails.', keywords: ['vcard to excel', 'vcf to excel', 'contacts'] }
 		}
 	})

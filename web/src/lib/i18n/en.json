@@ -538,6 +538,7 @@
 	"nav.back": "Back",
 	"nav.close": "Close",
 	"nav.scan": "Scanner",
+	"nav.scanShort": "Scanner",
 	"nav.files": "My files",
 	"nav.chains": "Chains",
 	"search.clear": "Clear the search",
