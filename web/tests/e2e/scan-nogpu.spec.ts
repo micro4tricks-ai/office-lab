@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 
+// The site's service worker hands the scanner's file over itself, past the change made below: not in this test.
+test.use({ serviceWorkers: 'block' });
+
 /** Where the graphics chip cannot be used, the scanner still works (slower, with OpenCV alone). */
 test('without the graphics chip a page is made all the same', async ({ page }, info) => {
 	test.skip(!!process.env.APP_SHELL || !!process.env.APP_NAME || !!process.env.APP_EXECUTABLE || info.project.name !== 'desktop', 'Chromium only');

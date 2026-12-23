@@ -61,7 +61,7 @@ test.describe('on-device image AI', () => {
 		await page.getByTestId('file-input').setInputFiles(fx('portrait.jpg'));
 		await page.getByLabel('What is in the picture').selectOption('any');
 		await page.getByTestId('run').click();
-		await expect(page.getByText('This option needs a browser with WebGPU')).toBeVisible({ timeout: 30_000 });
+		await expect(page.getByText('This option needs graphics processing (WebGPU)')).toBeVisible({ timeout: 30_000 });
 	});
 
 	test('a white background for ID photos', async ({ page }) => {
