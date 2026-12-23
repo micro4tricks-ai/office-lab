@@ -10,7 +10,7 @@
 	import type { FormValues, Lang, OptionSpec, Options, PagePlan, Placement, Tool } from '../registry/types';
 	import { ConvertError } from '../registry/types';
 	import { prepare } from '../workers/prepare';
-	import { acceptOf, createRunner, validate } from '../workers/runner.svelte';
+	import { acceptOf, createRunner, deviceMaxMB, validate } from '../workers/runner.svelte';
 	import { serverInfo } from '../config';
 	import { keepResults, loadRecent, recent, recentFile, type Recent } from '../recent.svelte';
 	import { saveAll } from '../save';
@@ -98,7 +98,7 @@
 	});
 
 	// Server tools: the limits are the server's own (they can change without a rebuild).
-	let maxMB = $state(untrack(() => tool.maxMB));
+	let maxMB = $state(untrack(() => (platform() === 'android' ? deviceMaxMB(tool.maxMB) : tool.maxMB)));
 	let limitVars = $state<Record<string, number>>({});
 	onMount(async () => {
 		loadRecent();

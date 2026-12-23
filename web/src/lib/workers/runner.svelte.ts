@@ -14,6 +14,15 @@ export function validate(tool: Tool, file: File, maxMB = tool.maxMB): ConvertErr
 	return null;
 }
 
+/**
+ * On a phone, a file far larger than its memory ends in a crash, not an error: the limit follows
+ * the device (what the browser says about its memory, in GB; unknown counts as 4).
+ */
+export function deviceMaxMB(toolMax: number): number {
+	const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+	return Math.min(toolMax, memory <= 2 ? 100 : memory <= 4 ? 250 : 500);
+}
+
 /** Accept attribute for <input type=file>. */
 export const acceptOf = (tool: Tool) =>
 	tool.from.includes('*') ? '' : tool.from.map((f) => (f.includes('/') ? f : '.' + f)).join(',');

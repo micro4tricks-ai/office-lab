@@ -82,6 +82,7 @@
 	"err.passwordInList": "Protected with a password. Open it first with “Unlock PDF”, or remove it from the list and go on with the rest.",
 	"err.corruptedInList": "This file is damaged and can’t be read. Remove it from the list and go on with the rest.",
 	"err.unknown": "Something went wrong during conversion.",
+	"err.memory": "This device ran out of memory on this file. Close other apps and try again, or try a smaller file or the computer program.",
 	"err.codec": "This device can’t read or write this audio or video format. Try another format.",
 	"err.gpu": "This option needs graphics processing (WebGPU) that this device does not offer. Choose “A person” instead.",
 	"footer.oss": "Open-source project",
