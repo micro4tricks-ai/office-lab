@@ -5,7 +5,7 @@
 	import { serverInfo } from '../config';
 	import { handOff } from '../handoff';
 	import follow from '../next-tools.json';
-	import { platform } from '../platform';
+	import { saveAsOnAndroid, platform } from '../platform';
 	import { chooseFolder, saveInto, savedSince, showFolder, showSaved, type Folder, type Saved } from '../platform/desktop';
 	import { formatSize, t } from '../i18n';
 	import type { FileData, Lang, Tool } from '../registry/types';
@@ -50,6 +50,17 @@
 
 	// The desktop: say where the file went, and show it there (the way to send it on from a computer).
 	const desktop = platform() === 'desktop';
+	// Android: the plain Save goes to Documents/Rozma; this one asks the system where (any folder, a drive, a USB stick).
+	const android = platform() === 'android';
+	async function saveElsewhere(o: FileData) {
+		try {
+			const name = await saveAsOnAndroid(new Blob([o.bytes as Uint8Array<ArrayBuffer>], { type: o.type }), o.name);
+			if (name) say(t(lang, 'result.savedAs', { name }));
+		} catch (e) {
+			console.error('[office-lab] save as:', e);
+			say(t(lang, 'save.failed'));
+		}
+	}
 	let saved = $state<Saved | null>(null);
 	let intoFolder = $state<{ folder: Folder; n: number } | null>(null);
 	async function save(o: FileData) {
@@ -105,6 +116,7 @@
 	<div class="acts">
 		{#if one}
 			<button class="btn act big" type="button" onclick={() => save(one)} aria-label="{t(lang, 'result.download')} {one.name}"><Ui name="floppy-disk" w="fill" />{t(lang, 'result.download')}</button>
+			{#if android}<button class="btn line big" type="button" onclick={() => saveElsewhere(one)} data-testid="save-as"><Ui name="folder-simple" />{t(lang, 'result.saveAs')}</button>{/if}
 		{:else if desktop}
 			<button class="btn act big" type="button" onclick={saveAllInto} data-testid="save-into"><Ui name="folder-simple" w="fill" />{t(lang, 'result.intoFolder')}</button>
 			<button class="btn line big" type="button" onclick={() => saveAll(lang, item.outputs)}>{t(lang, 'result.downloadAll')}</button>

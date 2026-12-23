@@ -608,6 +608,8 @@
 	"done.nextMany": "أكمل بأداة أخرى على الملفات نفسها",
 	"done.preview": "معاينة النتيجة",
 	"result.share": "مشاركة",
+	"result.saveAs": "حفظ في مكان آخر",
+	"result.savedAs": "حُفظ باسم {name}",
 	"result.intoFolder": "حفظ الكل في مجلد",
 	"result.savedIn": "حُفظ في مجلد",
 	"result.savedN": "حُفظت الملفات ({n}) في",

@@ -115,6 +115,35 @@ export async function shareFiles(files: File[]): Promise<void> {
 	else await navigator.share({ files });
 }
 
+/**
+ * Android's WebView has no print of its own: the whole document goes to the app, which lays it out
+ * off screen and opens the system's print dialog (it can also save a PDF). `ready` is a test in
+ * the document's page that turns true when it may be printed. False where the page prints itself.
+ */
+export async function printDocument(html: string, name: string, ready = 'true'): Promise<boolean> {
+	if (platform() !== 'android') return false;
+	await capacitor()!.nativePromise('Rozma', 'print', { html, name, ready });
+	return true;
+}
+
+/** Android: the system's own "save as" (any folder, a cloud drive, a USB stick). Gives the name it got, or null when the person changed their mind. */
+export async function saveAsOnAndroid(blob: Blob, name: string): Promise<string | null> {
+	const call = <T = unknown>(plugin: string, method: string, options: object) => capacitor()!.nativePromise<T>(plugin, method, options);
+	const path = `saving/${Date.now()}`;
+	const at = { path, directory: 'CACHE' };
+	await call('Filesystem', 'writeFile', { ...at, data: await base64(blob.slice(0, PIECE)), recursive: true });
+	try {
+		for (let i = PIECE; i < blob.size; i += PIECE) await call('Filesystem', 'appendFile', { ...at, data: await base64(blob.slice(i, i + PIECE)) });
+		const r = await call<{ saved: boolean; name?: string }>('Rozma', 'saveAs', { path, name, type: blob.type || 'application/octet-stream' });
+		return r.saved ? (r.name ?? name) : null;
+	} finally {
+		await call('Filesystem', 'deleteFile', at).catch(() => {});
+	}
+}
+
+/** The app's own part on Android (apps/android: RozmaPlugin). */
+export const android = <T = unknown>(method: string, options: object = {}) => capacitor()!.nativePromise<T>('Rozma', method, options);
+
 export async function saveFile(blob: Blob, name: string): Promise<void> {
 	if (platform() === 'android') await saveOnAndroid(blob, name);
 	else saveByLink(blob, name);

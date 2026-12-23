@@ -1,0 +1,161 @@
+package io.github.micro4tricks_ai.rozma;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+
+/**
+ * What the page cannot do by itself on Android: print, save where the person chooses (the
+ * system's own picker, so no storage permission), and fetch an AI model.
+ */
+@CapacitorPlugin(name = "Rozma")
+public class RozmaPlugin extends Plugin {
+
+    /** Kept while the print dialog is open: a WebView nobody holds would be collected. */
+    private WebView printing;
+
+    /** A whole HTML document is laid out in a WebView of its own, off screen, and handed to the system's print dialog. */
+    @PluginMethod
+    public void print(PluginCall call) {
+        String html = call.getString("html");
+        String name = call.getString("name", "Rozma");
+        // A test in the document's own page, written by the app (never by a file): "true" when it may be printed.
+        String ready = call.getString("ready", "true");
+        if (html == null) {
+            call.reject("no document");
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            WebView view = new WebView(getActivity());
+            view.getSettings().setJavaScriptEnabled(true); // the documents lay themselves out (page numbers, fonts)
+            view.getSettings().setAllowFileAccess(false);
+            view.setWebViewClient(
+                new WebViewClient() {
+                    @Override
+                    public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
+                        // The app's own files (fonts, scripts), the same way the main window gets them.
+                        return bridge.getLocalServer().shouldInterceptRequest(request);
+                    }
+
+                    @Override
+                    public void onPageFinished(WebView v, String url) {
+                        // The document says when it is laid out (fonts in, pages cut); at most 20 seconds are waited.
+                        waitThenPrint(v, name, ready, 0, call);
+                    }
+                }
+            );
+            printing = view;
+            view.loadDataWithBaseURL(bridge.getLocalUrl() + "/", html, "text/html", "utf-8", null);
+        });
+    }
+
+    private void waitThenPrint(WebView v, String name, String ready, int tries, PluginCall call) {
+        v.evaluateJavascript(
+            "(function(){try{return !!(" + ready + ")}catch(e){return false}})()",
+            (answer) -> {
+                if (!"true".equals(answer) && tries < 66) {
+                    v.postDelayed(() -> waitThenPrint(v, name, ready, tries + 1, call), 300);
+                    return;
+                }
+                v.postDelayed(
+                    () -> {
+                        PrintManager manager = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+                        manager.print(name, v.createPrintDocumentAdapter(name), new PrintAttributes.Builder().build());
+                        call.resolve();
+                    },
+                    400
+                );
+            }
+        );
+    }
+
+    /** `path` is a file the page wrote into the app's cache; it is copied to where the person says. */
+    @PluginMethod
+    public void saveAs(PluginCall call) {
+        String path = call.getString("path");
+        File from = path == null ? null : new File(getContext().getCacheDir(), path);
+        if (from == null || !inside(getContext().getCacheDir(), from) || !from.isFile()) {
+            call.reject("no file");
+            return;
+        }
+        Intent ask = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        ask.addCategory(Intent.CATEGORY_OPENABLE);
+        ask.setType(call.getString("type", "application/octet-stream"));
+        ask.putExtra(Intent.EXTRA_TITLE, call.getString("name", from.getName()));
+        startActivityForResult(call, ask, "saved");
+    }
+
+    @ActivityCallback
+    private void saved(PluginCall call, ActivityResult result) {
+        JSObject out = new JSObject();
+        Uri to = result.getResultCode() == Activity.RESULT_OK && result.getData() != null ? result.getData().getData() : null;
+        if (to == null) {
+            out.put("saved", false); // the person changed their mind
+            call.resolve(out);
+            return;
+        }
+        File from = new File(getContext().getCacheDir(), call.getString("path"));
+        new Thread(() -> {
+            try (InputStream in = new FileInputStream(from); OutputStream o = getContext().getContentResolver().openOutputStream(to, "wt")) {
+                byte[] buf = new byte[1 << 16];
+                for (int n; (n = in.read(buf)) > 0; ) o.write(buf, 0, n);
+                out.put("saved", true);
+                out.put("name", Incoming.nameOf(getContext(), to));
+                call.resolve(out);
+            } catch (Exception e) {
+                call.reject("write");
+            }
+        })
+            .start();
+    }
+
+    static boolean inside(File root, File file) {
+        try {
+            return file.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // ---- AI models (see Models)
+
+    @PluginMethod
+    public void models(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("list", Models.get(getContext()).list());
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void getModel(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("ok", Models.get(getContext()).start(call.getString("id", "")));
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void dropModel(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("ok", Models.get(getContext()).drop(call.getString("id", "")));
+        call.resolve(out);
+    }
+}

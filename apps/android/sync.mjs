@@ -19,3 +19,5 @@ cpSync(site, join(here, 'www'), {
 	}
 });
 execSync('npx cap sync android', { cwd: here, stdio: 'inherit' });
+// The list of downloadable AI models, the same one the desktop app uses.
+cpSync(join(here, '../desktop/models.json'), join(here, 'android/app/src/main/assets/models.json'));

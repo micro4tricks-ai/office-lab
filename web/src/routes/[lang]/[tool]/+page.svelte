@@ -43,7 +43,7 @@
 	let missing = $state(false);
 	/** In the desktop app it can be downloaded from here. */
 	const model = $derived(models.list.find((m) => m.id === MODEL_OF[tool.id]));
-	const noModel = $derived(model ? model.state !== 'ready' : missing);
+	const noModel = $derived(missing && model?.state !== 'ready'); // (a test app carries the models inside itself)
 	onMount(async () => {
 		if (IS_APP) modelHere(tool.id).then((ok) => (missing = !ok));
 		if (MODEL_OF[tool.id]) loadModels();

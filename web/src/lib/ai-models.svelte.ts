@@ -1,8 +1,9 @@
 /**
- * The AI models three tools need, in the desktop app: what is here, and downloading or deleting
- * one (apps/desktop/models.mjs answers). Elsewhere the list stays empty.
+ * The AI models three tools need, in the apps: what is here, and downloading or deleting one
+ * (apps/desktop/models.mjs answers on the desktop, the app's own part on Android). On the website
+ * the list stays empty.
  */
-import { platform } from './platform';
+import { android, platform } from './platform';
 
 export type ModelId = 'translate' | 'background' | 'upscale';
 export type Model = { id: ModelId; size: number; state: 'none' | 'downloading' | 'ready' | 'failed'; done: number; error?: 'network' | 'checksum' | 'space' };
@@ -15,11 +16,15 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** Asks how things are; keeps asking while something is being downloaded. */
 export async function loadModels(): Promise<Model[]> {
-	if (platform() !== 'desktop') return [];
+	const where = platform();
+	if (where === 'web') return [];
 	clearTimeout(timer);
 	try {
-		const res = await fetch('/api/ai-models');
-		if (res.ok) models.list = (await res.json()) as Model[];
+		if (where === 'android') models.list = (await android<{ list: Model[] }>('models')).list;
+		else {
+			const res = await fetch('/api/ai-models');
+			if (res.ok) models.list = (await res.json()) as Model[];
+		}
 	} catch (e) {
 		console.warn('[office-lab] models:', e);
 	}
@@ -27,11 +32,13 @@ export async function loadModels(): Promise<Model[]> {
 	return models.list;
 }
 export async function getModel(id: ModelId) {
-	await fetch(`/api/ai-models/${id}`, { method: 'POST' });
+	if (platform() === 'android') await android('getModel', { id });
+	else await fetch(`/api/ai-models/${id}`, { method: 'POST' });
 	await loadModels();
 }
 /** Stops a download or deletes the model. */
 export async function dropModel(id: ModelId) {
-	await fetch(`/api/ai-models/${id}`, { method: 'DELETE' });
+	if (platform() === 'android') await android('dropModel', { id });
+	else await fetch(`/api/ai-models/${id}`, { method: 'DELETE' });
 	await loadModels();
 }

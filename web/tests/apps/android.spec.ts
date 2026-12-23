@@ -1,0 +1,112 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { expect, test, type Page } from 'playwright/test';
+
+/** What makes it an Android app: back, files from other apps, shortcuts, printing, saving where the person says, AI models. */
+test.skip(process.env.APP_SHELL !== 'android', 'Android only');
+test.describe.configure({ timeout: 240_000 });
+
+const ID = 'io.github.micro4tricks_ai.rozma';
+const fx = (name: string) => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
+const adb = (...args: string[]) => execFileSync('adb', args, { maxBuffer: 1 << 26 }).toString();
+const sh = (cmd: string) => adb('shell', cmd);
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The activity the person is looking at. */
+const onTop = () => /mResumedActivity[^\n]*|topResumedActivity[^\n]*/.exec(sh('dumpsys activity activities'))?.[0] ?? '';
+type Native = { Capacitor: { nativePromise<T>(plugin: string, method: string, options: object): Promise<T> } };
+
+/** A file of the app's own, reachable by an address other apps would hand over (its file provider reads the cache). */
+function give(name: string, from: string) {
+	execFileSync('adb', ['shell', `run-as ${ID} sh -c 'mkdir -p cache/given && cat > "cache/given/${name}"'`], { input: readFileSync(from) });
+	return `content://${ID}.fileprovider/my_cache_images/given/${name}`;
+}
+
+test('back goes one page back, and from the first page leaves the app without closing it', async ({ page }) => {
+	await page.goto('ar/merge-pdf/');
+	await expect(page.getByTestId('file-input')).toBeAttached();
+	sh('input keyevent 4');
+	await expect(page).toHaveURL(/\/ar\/$/);
+	expect(onTop()).toContain(ID);
+	sh('input keyevent 4');
+	await expect.poll(onTop).not.toContain(ID);
+	// Still there, as it was: opening it again shows the same page, not a fresh start.
+	sh(`am start -n ${ID}/.MainActivity`);
+	await expect.poll(onTop).toContain(ID);
+	await expect(page).toHaveURL(/\/ar\/$/);
+});
+
+test('a file shared from another app, and "open with", arrive with the tools that fit; several files too', async ({ page }) => {
+	const one = give('contract.pdf', fx('pdf/text3.pdf'));
+	sh(`am start -n ${ID}/.MainActivity -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM '${one}'`);
+	await expect(page).toHaveURL(/\/ar\/share\/\?open=/, { timeout: 30_000 });
+	await expect(page.getByTestId('shared-files')).toContainText('contract.pdf');
+	await page.locator('[data-tool="compress-pdf"]').first().click();
+	await expect(page).toHaveURL(/compress-pdf\/$/);
+	await expect(page.locator('.fcard .fn')).toHaveText(['contract.pdf']);
+
+	// "Open with" from a file manager.
+	const pic = give('photo.jpg', fx('pdf/photo-src.jpg'));
+	sh(`am start -n ${ID}/.MainActivity -a android.intent.action.VIEW -d '${pic}' -t image/jpeg`);
+	await expect(page).toHaveURL(/\/ar\/share\/\?open=/, { timeout: 30_000 });
+	await expect(page.getByTestId('shared-files')).toContainText('photo.jpg');
+});
+
+test('the home-screen shortcuts open their page', async ({ page }) => {
+	sh(`am start -a android.intent.action.VIEW -d rozma://go/merge-pdf ${ID}`);
+	await expect(page).toHaveURL(/\/ar\/merge-pdf\/$/, { timeout: 30_000 });
+	sh(`am start -a android.intent.action.VIEW -d rozma://go/scan ${ID}`);
+	await expect(page).toHaveURL(/\/ar\/scan\/$/, { timeout: 30_000 });
+	// Only the app's own pages: anything else is ignored.
+	sh(`am start -a android.intent.action.VIEW -d 'rozma://go/..%2F..%2Fx' ${ID}`);
+	await sleep(1500);
+	await expect(page).toHaveURL(/\/ar\/scan\/$/);
+	expect(sh('dumpsys shortcut').match(/rozma:\/\/go\/(scan|merge-pdf|compress-pdf)/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+});
+
+test('printing opens the system print dialog with the document', async ({ page }) => {
+	await page.goto('ar/invoice-maker/');
+	await page.getByRole('button', { name: 'طباعة / حفظ PDF' }).click();
+	await expect.poll(onTop, { timeout: 60_000 }).toContain('printspooler');
+	sh('input keyevent 4');
+	await expect.poll(onTop).toContain(ID);
+});
+
+test('"save somewhere else" asks the system where, and the file is written there', async ({ page }) => {
+	sh('rm -f /sdcard/Download/alpha*.jpg');
+	await page.goto('ar/convert-to-jpg/');
+	await page.getByTestId('file-input').setInputFiles(fx('images/alpha.png'));
+	await page.getByTestId('run').click();
+	await page.getByTestId('save-as').click();
+	await expect.poll(onTop, { timeout: 30_000 }).toContain('documentsui');
+	// The picker's own SAVE button, found on the screen.
+	let tapped = false;
+	for (let i = 0; i < 10 && !tapped; i++) {
+		await sleep(1500);
+		const xml = sh('uiautomator dump /dev/tty').replace(/\r/g, '');
+		const m = /text="(?:SAVE|Save|حفظ)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(xml);
+		if (m) {
+			sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`);
+			tapped = true;
+		}
+	}
+	expect(tapped, 'the picker showed a Save button').toBe(true);
+	await expect.poll(onTop, { timeout: 30_000 }).toContain(ID);
+	await expect(page.getByRole('status').filter({ hasText: 'حُفظ باسم' })).toBeVisible({ timeout: 20_000 });
+	expect(sh('ls /sdcard/Download/ /sdcard/Documents/ 2>/dev/null')).toContain('alpha');
+});
+
+test('an AI model is downloaded with its checksum, served to the page, and deleted', async ({ page }) => {
+	const call = <T>(method: string, options: object = {}) => page.evaluate(([m, o]) => (window as unknown as Native).Capacitor.nativePromise('Rozma', m as string, o as object), [method, options] as const) as Promise<T>;
+	type List = { list: { id: string; state: string; size: number; done: number; error?: string }[] };
+	const upscale = async () => (await call<List>('models')).list.find((m) => m.id === 'upscale')!;
+	expect((await call<List>('models')).list.map((m) => m.id).sort()).toEqual(['background', 'translate', 'upscale']);
+	expect((await upscale()).state).toBe('none');
+	await call('getModel', { id: 'upscale' });
+	await expect.poll(async () => (await upscale()).state, { timeout: 180_000, intervals: [1000] }).toBe('ready');
+	expect(sh(`run-as ${ID} sh -c 'ls -l files/models/CoderViking/realesr-general-x4v3-onnx/'`)).toContain('4866417');
+	const size = await page.evaluate(async () => (await (await fetch('/models/CoderViking/realesr-general-x4v3-onnx/realesr-general-x4v3.onnx')).arrayBuffer()).byteLength);
+	expect(size).toBe(4866417);
+	await call('dropModel', { id: 'upscale' });
+	expect((await upscale()).state).toBe('none');
+});

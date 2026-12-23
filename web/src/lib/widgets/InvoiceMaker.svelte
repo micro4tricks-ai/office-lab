@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { printDocument } from '../platform';
 	import SavedAssets from '../components/SavedAssets.svelte';
 	import { onDestroy, onMount } from 'svelte';
 	import FileField from '../components/FileField.svelte';
@@ -98,7 +99,8 @@
 		inv.logo = c.toDataURL('image/png');
 	}
 
-	function print() {
+	async function print() {
+		if (await printDocument(html(), t(lang, 'inv.print'), "document.fonts.status==='loaded'")) return;
 		printFrame?.remove();
 		printFrame = document.createElement('iframe');
 		printFrame.title = t(lang, 'inv.print');
