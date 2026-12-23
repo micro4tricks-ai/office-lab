@@ -21,9 +21,35 @@
 	const FEATURES = ['private', 'scan', 'pdf', 'ocr', 'images', 'docs', 'media', 'office', 'arabic'] as const;
 	const ICONS = { private: 'shield-check', scan: 'scan', pdf: 'file-pdf', ocr: 'text-aa', images: 'image', docs: 'file-doc', media: 'film-strip', office: 'calculator', arabic: 'translate' } as const;
 
+	/**
+	 * What GitHub says is the latest published release: its number and the address of each file, so the
+	 * page stays right after a new release without being published again. 'none': nothing is published yet.
+	 */
+	let latest = $state<{ version: string; files: Record<string, string> } | 'none' | null>(null);
+	const ENDS = { setup: 'windows-setup.exe', portable: 'windows-portable.exe', apk: 'android.apk', deb: 'linux-amd64.deb', appimage: 'linux-x86_64.AppImage' } as const;
+	async function ask() {
+		try {
+			const res = await fetch(`https://api.github.com/repos/${REPO_URL.split('github.com/')[1]}/releases/latest`, { headers: { accept: 'application/vnd.github+json' } });
+			if (res.status === 404) return void (latest = 'none');
+			if (!res.ok) return;
+			const r = (await res.json()) as { tag_name: string; assets: { name: string; browser_download_url: string }[] };
+			const files: Record<string, string> = {};
+			for (const [kind, end] of Object.entries(ENDS)) {
+				const hit = r.assets.find((a) => a.name.endsWith(end) && a.browser_download_url.startsWith(`${REPO_URL}/releases/download/`));
+				if (hit) files[kind] = hit.browser_download_url;
+			}
+			latest = { version: r.tag_name.replace(/^v/, ''), files };
+		} catch {
+			/* no answer: the addresses built from this page's own version stay */
+		}
+	}
+	const shown = $derived(latest && latest !== 'none' ? latest.version : VERSION);
+	const hrefOf = (kind: string, built: string) => (latest && latest !== 'none' ? (latest.files[kind] ?? built) : built);
+
 	/** The visitor's own system first. */
 	let mine = $state<string>('');
 	onMount(() => {
+		ask();
 		const ua = navigator.userAgent;
 		mine = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : /Linux/i.test(ua) ? 'linux' : '';
 	});
@@ -37,7 +63,8 @@
 		<Logo />
 		<h1 class="h1">{t(lang, 'dl.title')}</h1>
 		<p class="lead">{t(lang, 'dl.lead')}</p>
-		<p class="muted">{t(lang, 'dl.version', { v: VERSION })}</p>
+		{#if latest === 'none'}<p class="soon" role="status" data-testid="dl-soon">{t(lang, 'dl.soon')}</p>
+		{:else}<p class="muted">{t(lang, 'dl.version', { v: shown })}</p>{/if}
 	</header>
 
 	<section class="packs" aria-label={t(lang, 'dl.title')}>
@@ -45,11 +72,13 @@
 			<div class="card pack" class:mine={p.id === mine} data-testid="dl-{p.id}">
 				<h2 class="h2"><Ui name={p.icon} w="fill" />{t(lang, `dl.${p.id}`)}{#if p.id === mine}<span class="badge">{t(lang, 'dl.yours')}</span>{/if}</h2>
 				<p class="muted">{t(lang, `dl.${p.id}.needs`)}</p>
-				<div class="btns">
-					{#each p.files as [kind, href], i (kind)}
-						<a class="btn {i === 0 ? 'big' : 'line'}" {href} rel="noopener"><Ui name="download-simple" />{t(lang, `dl.file.${kind}`)}</a>
-					{/each}
-				</div>
+				{#if latest !== 'none'}
+					<div class="btns">
+						{#each p.files as [kind, href], i (kind)}
+							<a class="btn {i === 0 ? 'big' : 'line'}" href={hrefOf(kind, href)} rel="noopener"><Ui name="download-simple" />{t(lang, `dl.file.${kind}`)}</a>
+						{/each}
+					</div>
+				{/if}
 				<ol class="steps">
 					{#each [1, 2, 3] as const as n (n)}<li>{t(lang, `dl.${p.id}.step${n}`)}</li>{/each}
 				</ol>
@@ -84,6 +113,12 @@
 		max-width: 60ch;
 		font-size: var(--fs-lg, 1.15rem);
 		color: var(--ink2);
+	}
+	.soon {
+		font-weight: 600;
+		padding: 8px 16px;
+		border-radius: var(--r-pill);
+		background: var(--info-tint);
 	}
 	.packs {
 		display: grid;

@@ -964,5 +964,6 @@
 	"dl.f.arabic": "Made for Arabic",
 	"dl.f.arabic.p": "A full right-to-left Arabic interface, a search that understands everyday words, and English.",
 	"site.app": "Rozma is now an app for Windows, Linux and Android that works offline.",
-	"site.appGet": "Download the app"
+	"site.appGet": "Download the app",
+	"dl.soon": "The first release is not published yet. The download buttons will appear here when it is."
 }
