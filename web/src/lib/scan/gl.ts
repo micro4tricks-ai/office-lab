@@ -28,11 +28,18 @@ void main(){
 	vec3 l = max(texture(light, page).rgb, vec3(0.02));
 	if (look == 3) {
 		// A little blur against grain, then by what is around each point.
-		vec2 s = pixel * 0.75;
+		// In poor light the grain is loud once the page is made bright: it is smoothed over a wider
+		// patch there, and a point must be darker than its surroundings by more before it counts as ink.
+		float dimBw = 1.0 - smoothstep(0.35, 0.6, gray(l));
+		vec2 s = pixel * (0.75 + 0.5 * dimBw);
 		float g = gray(c / l) * 0.4;
 		g += 0.15 * (gray(at(page + vec2(s.x, 0.0)) / l) + gray(at(page - vec2(s.x, 0.0)) / l) + gray(at(page + vec2(0.0, s.y)) / l) + gray(at(page - vec2(0.0, s.y)) / l));
+		if (dimBw > 0.0) {
+			float far = gray(at(page + s) / l) + gray(at(page - s) / l) + gray(at(page + vec2(s.x, -s.y)) / l) + gray(at(page + vec2(-s.x, s.y)) / l);
+			g = mix(g, g * 0.6 + far * 0.1, dimBw);
+		}
 		float mean = texture(around, page).r;
-		color = vec4(vec3(g > mean - 0.055 && g > 0.31 ? 1.0 : 0.0), 1.0);
+		color = vec4(vec3(g > mean - (0.055 + 0.045 * dimBw) && g > 0.31 ? 1.0 : 0.0), 1.0);
 		return;
 	}
 	float dim = 1.0 - smoothstep(0.35, 0.6, gray(l));
