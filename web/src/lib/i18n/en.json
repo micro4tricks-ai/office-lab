@@ -608,7 +608,7 @@
 	"done.nextMany": "Go on with another tool",
 	"done.preview": "Result preview",
 	"result.share": "Share",
-	"result.saveAs": "Save somewhere else",
+	"result.saveAs": "Choose where to save",
 	"result.savedAs": "Saved as {name}",
 	"result.intoFolder": "Save all into a folder",
 	"result.savedIn": "Saved in the folder",

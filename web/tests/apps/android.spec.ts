@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from 'playwright/test';
+import { expect, test } from '@playwright/test';
 
 /** What makes it an Android app: back, files from other apps, shortcuts, printing, saving where the person says, AI models. */
 test.skip(process.env.APP_SHELL !== 'android', 'Android only');
@@ -16,11 +16,17 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const onTop = () => /mResumedActivity[^\n]*|topResumedActivity[^\n]*/.exec(sh('dumpsys activity activities'))?.[0] ?? '';
 type Native = { Capacitor: { nativePromise<T>(plugin: string, method: string, options: object): Promise<T> } };
 
-/** A file of the app's own, reachable by an address other apps would hand over (its file provider reads the cache). */
+/** A file in the phone's shared storage, by the address another app would hand over (the system's media store). */
 function give(name: string, from: string) {
-	execFileSync('adb', ['shell', `run-as ${ID} sh -c 'mkdir -p cache/given && cat > "cache/given/${name}"'`], { input: readFileSync(from) });
-	return `content://${ID}.fileprovider/my_cache_images/given/${name}`;
+	execFileSync('adb', ['shell', `mkdir -p /sdcard/Download && cat > "/sdcard/Download/${name}"`], { input: readFileSync(from) });
+	sh(`am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/${name}" >/dev/null; content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1; true`);
+	const row = sh(`content query --uri content://media/external/file --projection _id --where "_display_name='${name}'"`);
+	const id = /_id=(\d+)/.exec(row)?.[1];
+	if (!id) throw new Error(`the media store does not list ${name}: ${row}`);
+	return `content://media/external/file/${id}`;
 }
+/** Read leave for the file goes with the intent, as when a person shares it. */
+const GRANT = '--grant-read-uri-permission';
 
 test('back goes one page back, and from the first page leaves the app without closing it', async ({ page }) => {
 	await page.goto('ar/merge-pdf/');
@@ -38,7 +44,7 @@ test('back goes one page back, and from the first page leaves the app without cl
 
 test('a file shared from another app, and "open with", arrive with the tools that fit; several files too', async ({ page }) => {
 	const one = give('contract.pdf', fx('pdf/text3.pdf'));
-	sh(`am start -n ${ID}/.MainActivity -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM '${one}'`);
+	sh(`am start -n ${ID}/.MainActivity -a android.intent.action.SEND -t application/pdf ${GRANT} --eu android.intent.extra.STREAM '${one}'`);
 	await expect(page).toHaveURL(/\/ar\/share\/\?open=/, { timeout: 30_000 });
 	await expect(page.getByTestId('shared-files')).toContainText('contract.pdf');
 	await page.locator('[data-tool="compress-pdf"]').first().click();
@@ -47,9 +53,18 @@ test('a file shared from another app, and "open with", arrive with the tools tha
 
 	// "Open with" from a file manager.
 	const pic = give('photo.jpg', fx('pdf/photo-src.jpg'));
-	sh(`am start -n ${ID}/.MainActivity -a android.intent.action.VIEW -d '${pic}' -t image/jpeg`);
+	sh(`am start -n ${ID}/.MainActivity -a android.intent.action.VIEW -d '${pic}' -t image/jpeg ${GRANT}`);
 	await expect(page).toHaveURL(/\/ar\/share\/\?open=/, { timeout: 30_000 });
 	await expect(page.getByTestId('shared-files')).toContainText('photo.jpg');
+
+	// An address of the app's own files, sent by another app: refused, nothing opens.
+	sh(`run-as ${ID} sh -c 'mkdir -p cache/shared && echo private > cache/shared/mine.txt'`);
+	for (const mine of [`content://${ID}.fileprovider/shared/mine.txt`, `file:///data/data/${ID}/cache/shared/mine.txt`]) {
+		sh(`am start -n ${ID}/.MainActivity -a android.intent.action.SEND -t text/plain --eu android.intent.extra.STREAM '${mine}'`);
+		await sleep(2500);
+		await expect(page.getByTestId('shared-files')).toContainText('photo.jpg');
+		await expect(page.getByTestId('shared-files')).not.toContainText('mine.txt');
+	}
 });
 
 test('the home-screen shortcuts open their page', async ({ page }) => {
@@ -70,6 +85,12 @@ test('printing opens the system print dialog with the document', async ({ page }
 	await expect.poll(onTop, { timeout: 60_000 }).toContain('printspooler');
 	sh('input keyevent 4');
 	await expect.poll(onTop).toContain(ID);
+
+	// A document that cuts its own pages first (Markdown): printed once that is done.
+	await page.goto('ar/markdown-to-pdf/');
+	await page.getByTestId('md-print').click();
+	await expect.poll(onTop, { timeout: 90_000 }).toContain('printspooler');
+	sh('input keyevent 4');
 });
 
 test('"save somewhere else" asks the system where, and the file is written there', async ({ page }) => {

@@ -122,7 +122,10 @@ export async function shareFiles(files: File[]): Promise<void> {
  */
 export async function printDocument(html: string, name: string, ready = 'true'): Promise<boolean> {
 	if (platform() !== 'android') return false;
-	await capacitor()!.nativePromise('Rozma', 'print', { html, name, ready });
+	// The same rule as the app's own pages: its own files and what is inside the document, nothing from outside.
+	const rule = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' data: blob:; form-action 'none'">`;
+	const closed = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + rule) : html.replace(/^\s*(<!doctype[^>]*>)?/i, (m) => m + rule);
+	await capacitor()!.nativePromise('Rozma', 'print', { html: closed, name, ready });
 	return true;
 }
 

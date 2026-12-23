@@ -60,7 +60,7 @@ public class MainActivity extends BridgeActivity {
             if ("go".equals(data.getHost()) && page != null && page.matches("[a-z0-9-]{2,40}")) open("?go=" + page);
             return;
         }
-        List<Uri> uris = Incoming.urisOf(intent);
+        List<Uri> uris = Incoming.urisOf(this, intent);
         if (uris.isEmpty()) return;
         // Copying may take a while for large files: not on the main thread.
         new Thread(() -> {

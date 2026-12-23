@@ -95,7 +95,7 @@
 	async function print() {
 		await render();
 		// On Android the app prints the paginated document itself, once Paged.js has cut the pages.
-		if (await printDocument(buildDocument(rendered!, $state.snapshot(opts), 'preview', lang, t(lang, 'md.toc'), PAGED), name(), "document.querySelector('.pagedjs_page')&&document.fonts.status==='loaded'")) return;
+		if (await printDocument(buildDocument(rendered!, $state.snapshot(opts), 'preview', lang, t(lang, 'md.toc'), PAGED), name(), "document.documentElement.dataset.paged==='done'")) return;
 		printFrame?.remove();
 		printFrame = document.createElement('iframe');
 		printFrame.title = t(lang, 'md.print');

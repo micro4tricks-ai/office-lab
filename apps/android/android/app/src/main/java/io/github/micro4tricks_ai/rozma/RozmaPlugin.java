@@ -52,8 +52,18 @@ public class RozmaPlugin extends Plugin {
                 new WebViewClient() {
                     @Override
                     public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
-                        // The app's own files (fonts, scripts), the same way the main window gets them.
-                        return bridge.getLocalServer().shouldInterceptRequest(request);
+                        // The app's own files (fonts, scripts), the same way the main window gets them; nothing from outside,
+                        // whatever the document asks for (a picture by address in the person's text, say).
+                        Uri url = request.getUrl();
+                        String scheme = url.getScheme();
+                        if ("data".equals(scheme) || "blob".equals(scheme) || "about".equals(scheme)) return null;
+                        if ("https".equals(scheme) && "localhost".equals(url.getHost())) return bridge.getLocalServer().shouldInterceptRequest(request);
+                        return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", java.util.Map.of(), new java.io.ByteArrayInputStream(new byte[0]));
+                    }
+
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                        return true; // the document stays the document: no link is followed
                     }
 
                     @Override

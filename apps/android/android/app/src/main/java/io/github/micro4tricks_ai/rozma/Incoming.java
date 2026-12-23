@@ -31,8 +31,29 @@ final class Incoming {
 
     private static final Map<String, List<Item>> opened = new LinkedHashMap<>();
 
-    /** The addresses an intent carries. */
-    static List<Uri> urisOf(Intent intent) {
+    /**
+     * Only files another app offers through its own provider. Never a path (file://), a resource, or
+     * an address of this app's own providers: another app must not be able to make this one read
+     * its own private files.
+     */
+    static boolean foreign(Context context, Uri uri) {
+        if (uri == null || !"content".equals(uri.getScheme()) || uri.getAuthority() == null) return false;
+        String authority = uri.getAuthority();
+        authority = authority.substring(authority.lastIndexOf('@') + 1); // "10@authority" names another user's copy
+        if (authority.startsWith(context.getPackageName())) return false;
+        android.content.pm.ProviderInfo who = context.getPackageManager().resolveContentProvider(authority, 0);
+        return who == null || !context.getPackageName().equals(who.packageName);
+    }
+
+    /** The addresses an intent carries, checked. */
+    static List<Uri> urisOf(Context context, Intent intent) {
+        List<Uri> all = raw(intent);
+        List<Uri> out = new ArrayList<>();
+        for (Uri u : all) if (foreign(context, u)) out.add(u);
+        return out;
+    }
+
+    private static List<Uri> raw(Intent intent) {
         List<Uri> out = new ArrayList<>();
         String action = intent.getAction();
         if (Intent.ACTION_SEND.equals(action)) {
@@ -41,7 +62,7 @@ final class Incoming {
         } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
             List<Uri> many = IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri.class);
             if (many != null) out.addAll(many);
-        } else if (Intent.ACTION_VIEW.equals(action) && intent.getData() != null && "content".equals(intent.getData().getScheme())) {
+        } else if (Intent.ACTION_VIEW.equals(action) && intent.getData() != null) {
             out.add(intent.getData());
         }
         ClipData clip = out.isEmpty() && !Intent.ACTION_VIEW.equals(action) ? intent.getClipData() : null;
