@@ -271,3 +271,11 @@ test.describe('web pages to PDF and pictures, inside the app', () => {
 		expect(codes).toEqual([422, 422, 422, 422, 404]);
 	});
 });
+
+test('"report a problem" opens an issue that names the version and the system, and nothing else', async ({ page }) => {
+	await page.goto('ar/settings/');
+	const link = new URL((await page.getByTestId('report').getAttribute('href'))!);
+	expect(link.origin + link.pathname).toBe('https://github.com/micro4tricks-ai/office-lab/issues/new');
+	expect([...link.searchParams.keys()].sort()).toEqual(['device', 'template']);
+	expect(link.searchParams.get('device')).toMatch(/^Rozma \d+\.\d+\.\d+, (Windows|Linux|Android)$/);
+});
