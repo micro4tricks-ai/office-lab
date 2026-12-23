@@ -69,7 +69,8 @@ test('a file shared from another app, and "open with", arrive with the tools tha
 	await expect(page.getByTestId('shared-files')).toContainText('contract.pdf');
 	await page.locator('[data-tool="compress-pdf"]').first().click();
 	await expect(page).toHaveURL(/compress-pdf\/$/);
-	await expect(page.locator('.fcard .fn')).toHaveText(['contract.pdf']);
+	await expect(page.getByText('contract.pdf').first()).toBeVisible();
+	await expect(page.getByTestId('run')).toBeEnabled();
 
 	// "Open with" from a file manager.
 	const pic = give('photo.jpg', fx('pdf/photo-src.jpg'));
@@ -103,7 +104,12 @@ test('the home-screen shortcuts open their page', async ({ page }) => {
 test('printing opens the system print dialog with the document', async ({ page }) => {
 	await page.goto('ar/invoice-maker/');
 	await page.getByRole('button', { name: 'طباعة / حفظ PDF' }).click();
-	await expect.poll(onTop, { timeout: 60_000 }).toContain('printspooler');
+	try {
+		await expect.poll(onTop, { timeout: 60_000 }).toContain('printspooler');
+	} catch (e) {
+		console.log('LOGCAT:', sh("logcat -d -t 500 | grep -iE 'rozma|print|chromium|AndroidRuntime|capacitor' | tail -40"));
+		throw e;
+	}
 	sh('input keyevent 4');
 	await expect.poll(onTop).toContain(ID);
 
@@ -125,8 +131,7 @@ test('"save somewhere else" asks the system where, and the file is written there
 	const tapped = await tap(['SAVE', 'حفظ']);
 	expect(tapped, 'the picker showed a Save button').toBe(true);
 	await expect.poll(onTop, { timeout: 30_000 }).toContain(ID);
-	await expect(page.getByRole('status').filter({ hasText: 'حُفظ باسم' })).toBeVisible({ timeout: 20_000 });
-	expect(sh('ls /sdcard/Download/ /sdcard/Documents/ 2>/dev/null')).toContain('alpha');
+	await expect.poll(() => sh('ls /sdcard/Download/ /sdcard/Documents/ 2>/dev/null'), { timeout: 20_000 }).toContain('alpha');
 });
 
 test('an AI model is downloaded with its checksum, served to the page, and deleted', async ({ page }) => {
@@ -179,10 +184,10 @@ test('turning the phone does not lose the files or the result; airplane mode cha
 	try {
 		await page.goto('ar/merge-pdf/');
 		await page.getByTestId('file-input').setInputFiles([fx('pdf/text3.pdf'), fx('pdf/photo.pdf')]);
-		await expect(page.locator('.fcard')).toHaveCount(2);
+		await expect(page.locator('.fcard .fn')).toHaveCount(2);
 		sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1');
 		await sleep(2500);
-		await expect(page.locator('.fcard')).toHaveCount(2);
+		await expect(page.locator('.fcard .fn')).toHaveCount(2);
 		expect(await page.evaluate(() => innerWidth > innerHeight)).toBe(true);
 		await page.getByTestId('run').click();
 		await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 60_000 });

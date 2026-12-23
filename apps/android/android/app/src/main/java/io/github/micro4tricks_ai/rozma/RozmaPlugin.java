@@ -37,6 +37,9 @@ import java.io.OutputStream;
 @CapacitorPlugin(name = "Rozma", permissions = { @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" }) })
 public class RozmaPlugin extends Plugin {
 
+    /** A view that is on no screen never runs what is posted to it: the print window's waiting goes through this. */
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+
     /** Kept while the print dialog is open: a WebView nobody holds would be collected. */
     private WebView printing;
 
@@ -90,10 +93,10 @@ public class RozmaPlugin extends Plugin {
             "(function(){try{return !!(" + ready + ")}catch(e){return false}})()",
             (answer) -> {
                 if (!"true".equals(answer) && tries < 66) {
-                    v.postDelayed(() -> waitThenPrint(v, name, ready, tries + 1, call), 300);
+                    main.postDelayed(() -> waitThenPrint(v, name, ready, tries + 1, call), 300);
                     return;
                 }
-                v.postDelayed(
+                main.postDelayed(
                     () -> {
                         PrintManager manager = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
                         manager.print(name, v.createPrintDocumentAdapter(name), new PrintAttributes.Builder().build());
