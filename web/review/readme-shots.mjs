@@ -1,0 +1,23 @@
+// The pictures on the project page: node review/readme-shots.mjs  (needs APP=1 build)
+import { _electron } from 'playwright';
+import { createRequire } from 'node:module';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+const desktop = resolve(import.meta.dirname, '../../apps/desktop');
+const out = resolve(import.meta.dirname, '../../docs/screenshots');
+const data = mkdtempSync(join(tmpdir(), 'office-lab-shots-'));
+const app = await _electron.launch({ executablePath: createRequire(join(desktop, 'package.json'))('electron'), args: [desktop], cwd: desktop, env: { ...process.env, OFFICE_LAB_USER_DATA: data, OFFICE_LAB_UPDATES: 'off', OFFICE_LAB_MODELS: resolve(import.meta.dirname, '../static/models') } });
+const page = await app.firstWindow();
+await page.waitForURL(/\/ar\//);
+await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1366, 800));
+await page.locator('.shelves').waitFor();
+await page.evaluate(() => document.activeElement?.blur());
+await page.waitForTimeout(800);
+await page.screenshot({ path: join(out, 'app-windows.png') });
+await page.goto('app://office-lab/ar/merge-pdf/');
+await page.getByTestId('file-input').setInputFiles([resolve(import.meta.dirname, '../tests/fixtures/pdf/text3.pdf'), resolve(import.meta.dirname, '../tests/fixtures/pdf/photo.pdf')]);
+await page.waitForTimeout(1500);
+await page.screenshot({ path: join(out, 'app-tool.png') });
+await app.close();
+rmSync(data, { recursive: true, force: true, maxRetries: 5 });

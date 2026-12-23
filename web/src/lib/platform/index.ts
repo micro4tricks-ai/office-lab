@@ -115,7 +115,68 @@ export async function shareFiles(files: File[]): Promise<void> {
 	else await navigator.share({ files });
 }
 
+/**
+ * Android's WebView has no print of its own: the whole document goes to the app, which lays it out
+ * off screen and opens the system's print dialog (it can also save a PDF). `ready` is a test in
+ * the document's page that turns true when it may be printed. False where the page prints itself.
+ */
+export async function printDocument(html: string, name: string, ready = 'true'): Promise<boolean> {
+	if (platform() !== 'android') return false;
+	// The same rule as the app's own pages: its own files and what is inside the document, nothing from outside.
+	const rule = `<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' data: blob:; form-action 'none'">`;
+	const closed = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + rule) : html.replace(/^\s*(<!doctype[^>]*>)?/i, (m) => m + rule);
+	await capacitor()!.nativePromise('Rozma', 'print', { html: closed, name, ready });
+	return true;
+}
+
+/** Android: the system's own "save as" (any folder, a cloud drive, a USB stick). Gives the name it got, or null when the person changed their mind. */
+export async function saveAsOnAndroid(blob: Blob, name: string): Promise<string | null> {
+	const call = <T = unknown>(plugin: string, method: string, options: object) => capacitor()!.nativePromise<T>(plugin, method, options);
+	const path = `saving/${Date.now()}`;
+	const at = { path, directory: 'CACHE' };
+	await call('Filesystem', 'writeFile', { ...at, data: await base64(blob.slice(0, PIECE)), recursive: true });
+	try {
+		for (let i = PIECE; i < blob.size; i += PIECE) await call('Filesystem', 'appendFile', { ...at, data: await base64(blob.slice(i, i + PIECE)) });
+		const r = await call<{ saved: boolean; name?: string }>('Rozma', 'saveAs', { path, name, type: blob.type || 'application/octet-stream' });
+		return r.saved ? (r.name ?? name) : null;
+	} finally {
+		await call('Filesystem', 'deleteFile', at).catch(() => {});
+	}
+}
+
+/** The app's own part on Android (apps/android: RozmaPlugin). */
+export const android = <T = unknown>(method: string, options: object = {}) => capacitor()!.nativePromise<T>('Rozma', method, options);
+
 export async function saveFile(blob: Blob, name: string): Promise<void> {
 	if (platform() === 'android') await saveOnAndroid(blob, name);
 	else saveByLink(blob, name);
+}
+
+/**
+ * Android: a job that runs long is kept alive when the person leaves the app, with a notice that
+ * shows the progress and a cancel button. Call with the progress (0…1) while it runs and null at
+ * the end; quick jobs never show anything. `onCancel` is the page's own way to stop.
+ */
+let job: { since: number; shown: boolean; last: number } | null = null;
+let stopJob: (() => void) | null = null;
+if (typeof window !== 'undefined') window.addEventListener('rozma-cancel', () => stopJob?.());
+export function longJob(ratio: number | null, words: { title: string; cancel: string }, onCancel: () => void) {
+	if (platform() !== 'android') return;
+	if (ratio === null) {
+		if (job?.shown) void android('jobEnd').catch(() => {});
+		job = stopJob = null;
+		return;
+	}
+	const now = Date.now();
+	job ??= { since: now, shown: false, last: 0 };
+	stopJob = onCancel;
+	if (!job.shown && now - job.since > 4000) {
+		job.shown = true;
+		void android('jobStart', words).catch(() => {});
+	}
+	if (job.shown && now - job.last > 1000) {
+		job.last = now;
+		const percent = Math.round(ratio * 100);
+		void android('jobProgress', { percent, text: `${percent}%` }).catch(() => {});
+	}
 }

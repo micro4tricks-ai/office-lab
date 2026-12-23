@@ -4,6 +4,7 @@
 	import Shell from '#lib/components/Shell.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import { keepOfflineCurrent } from '#lib/offline.ts';
+	import { IS_APP } from '#lib/platform/index.ts';
 	import { BUNDLED, safeLink, siteConfig, type Notice } from '#lib/site-config.ts';
 	import { resolve } from '$app/paths';
 	import { loadUpdate, noteSeen, seenUpdate, update } from '#lib/updates.svelte.ts';
@@ -49,6 +50,13 @@
 				{bannerText}
 				{#if bannerLink}<a href={bannerLink} rel={bannerLink.startsWith('/') ? undefined : 'noopener'}><u>{t(lang, 'site.more')}</u></a>{/if}
 			</p>
+		</div>
+	{/if}
+	{#if !IS_APP && page.route.id !== '/[lang]/download'}
+		<!-- The website points to the program; the apps never show this. -->
+		<div class="note upnote" data-testid="get-app">
+			<p>{t(lang, 'site.app')}</p>
+			<a class="btn soft" href={resolve('/[lang]/download', { lang }) + '/'}>{t(lang, 'site.appGet')}</a>
 		</div>
 	{/if}
 	{#if fresh}

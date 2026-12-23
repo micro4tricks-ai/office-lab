@@ -22,7 +22,7 @@
 
 	onMount(async () => {
 		const asked = new URLSearchParams(location.search);
-		const token = platform() === 'desktop' ? asked.get('open') : null;
+		const token = platform() !== 'web' ? asked.get('open') : null; // the desktop's file manager, Android's "Share" and "Open with"
 		[files, caps] = await Promise.all([token ? readList(`/api/opened/${token}`).catch(() => []) : readInbox(), serverCapabilities()]);
 		// A right-click action names its tool: straight to it.
 		const tool = tools.find((x) => x.id === asked.get('tool'));

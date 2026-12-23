@@ -26,6 +26,8 @@ export type ErrorCode =
 	| 'pages'
 	| 'nothing'
 	| 'unknown'
+	// The device ran out of memory on this file.
+	| 'memory'
 	// The browser can't decode or encode this audio/video codec.
 	| 'codec'
 	// Needs WebGPU (a model too slow on the CPU).

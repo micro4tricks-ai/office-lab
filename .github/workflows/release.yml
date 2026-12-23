@@ -1,0 +1,245 @@
+name: Release
+
+# Pushing the tag v1.2.3 builds every package from that commit, runs the checks, signs the list of
+# files, and makes a DRAFT release. The owner looks at it and publishes it himself.
+# A branch named release-test-* does the same without making a release (a rehearsal): the files
+# are kept as artifacts of the run, and the project's keys are not used (keys made for the run sign instead).
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    branches: ['release-test-**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APP: '1'
+  BASE_PATH: ''
+  PUBLIC_API_URL: ''
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 200
+      # Before any of the repository's own code runs.
+      - name: A release is made only from what is on the main branch
+        if: github.ref_type == 'tag'
+        run: |
+          git fetch -q --depth=200 origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::the tagged commit is not on main"; exit 1; }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: One version everywhere, and the tag says the same
+        id: version
+        run: |
+          v=$(node -p "require('./web/package.json').version")
+          for f in apps/desktop/package.json apps/android/package.json; do
+            [ "$(node -p "require('./$f').version")" = "$v" ] || { echo "::error::$f is not version $v (node scripts/set-version.mjs $v)"; exit 1; }
+          done
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$v" ]; then echo "::error::the tag is $GITHUB_REF_NAME but the apps say $v"; exit 1; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+        working-directory: web
+      - run: npm run check
+        working-directory: web
+      - run: npx vitest run
+        working-directory: web
+        env:
+          APP: '' # the unit tests describe the shared code as the website builds it
+
+  linux:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: web
+      # Without the AI models: they are not in the packages (downloaded from inside the app).
+      - run: node scripts/copy-assets.mjs && npx vite build
+        working-directory: web
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: npx electron-builder --linux --publish never
+        working-directory: apps/desktop
+      - name: The package installs and the tools run in it
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y ./apps/desktop/dist/*.deb
+          cd web && APP_EXECUTABLE=/opt/Rozma/rozma APP_NAME=release xvfb-run -a npx playwright test -c playwright.apps.config.ts smoke.spec.ts pdf.spec.ts --retries 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-linux
+          path: |
+            apps/desktop/dist/*.AppImage
+            apps/desktop/dist/*.deb
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    needs: checks
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            apps/desktop/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: node scripts/copy-assets.mjs && npx vite build
+        working-directory: web
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: npx electron-builder --win --publish never
+        working-directory: apps/desktop
+      - name: The installer installs and the tools run in it
+        run: |
+          ./apps/desktop/dist/rozma-*-windows-setup.exe //S
+          cd web && APP_EXECUTABLE="$LOCALAPPDATA/Programs/Rozma/Rozma.exe" APP_NAME=release npx playwright test -c playwright.apps.config.ts smoke.spec.ts pdf.spec.ts --grep-invert "cancel stops|a11y|accessibility|without WebGPU" --retries 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-windows
+          path: apps/desktop/dist/rozma-*-windows-*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  android:
+    needs: checks
+    runs-on: ubuntu-24.04
+    # The keys live in the environment "release", which only a v* tag may use and which waits for the owner's approval.
+    # A rehearsal runs in an environment that holds no secrets.
+    environment: ${{ github.ref_type == 'tag' && 'release' || 'rehearsal' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            apps/android/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            apps/android/android/**/*.gradle
+            apps/android/android/gradle/wrapper/gradle-wrapper.properties
+      - run: npm ci
+        working-directory: web
+      - run: node scripts/copy-assets.mjs && npx vite build
+        working-directory: web
+      - run: npm ci
+        working-directory: apps/android
+      - name: The signed APK and the store bundle
+        env:
+          # The project's key reaches a tagged release only. A rehearsal never sees it: it signs with a key made for the run.
+          ANDROID_KEYSTORE: ${{ github.ref_type == 'tag' && secrets.ANDROID_KEYSTORE || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ github.ref_type == 'tag' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+        run: |
+          mkdir -p release
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            if [ -z "$ANDROID_KEYSTORE" ]; then echo "::error::the secrets ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD are missing (docs/ANDROID-STORE.md)"; exit 1; fi
+            echo "$ANDROID_KEYSTORE" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          else
+            export ANDROID_KEYSTORE_PASSWORD="rehearsal-$RANDOM$RANDOM"
+            keytool -genkeypair -keystore "$ANDROID_KEYSTORE_FILE" -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias rozma -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Rozma rehearsal" 2>/dev/null
+          fi
+          node sync.mjs && cd android
+          build() { bash ./gradlew -I ../mirror.init.gradle --no-daemon -q assembleRelease bundleRelease; }
+          build || { sleep 60; build; }
+          rm -f "$ANDROID_KEYSTORE_FILE"
+          v=${{ needs.checks.outputs.version }}
+          cp app/build/outputs/apk/release/app-release.apk ../release/rozma-$v-android.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../release/rozma-$v-android.aab
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" verify --print-certs ../release/rozma-$v-android.apk | grep -i "SHA-256"
+          if unzip -l ../release/rozma-$v-android.apk | grep -q '\.so$'; then "$(dirname "$apksigner")/zipalign" -c -P 16 -v 4 ../release/rozma-$v-android.apk | tail -3; else echo "no native libraries: the 16 KB page-size rule is met"; fi
+        working-directory: apps/android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-android
+          path: apps/android/release/*
+          if-no-files-found: ignore
+          retention-days: 14
+
+  draft:
+    needs: [checks, linux, windows, android]
+    runs-on: ubuntu-24.04
+    # The keys live in the environment "release", which only a v* tag may use and which waits for the owner's approval.
+    # A rehearsal runs in an environment that holds no secrets.
+    environment: ${{ github.ref_type == 'tag' && 'release' || 'rehearsal' }}
+    timeout-minutes: 15
+    permissions:
+      contents: write # to make the draft release; nothing else in this workflow may write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: files
+      - name: The list of files with their SHA-256, signed with the project's key
+        env:
+          # As above: the real key for a tagged release only.
+          UPDATE_SIGNING_KEY: ${{ github.ref_type == 'tag' && secrets.UPDATE_SIGNING_KEY || '' }}
+        run: |
+          ls -l files
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            # Without the signature the installed apps would refuse to update themselves from this release.
+            if [ -z "$UPDATE_SIGNING_KEY" ]; then echo "::error::the secret UPDATE_SIGNING_KEY is missing (docs/SIGNING.md)"; exit 1; fi
+          else
+            export UPDATE_SIGNING_KEY="$(node -e "console.log(require('node:crypto').generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'pem'}))")"
+          fi
+          # The store bundle is for Google Play only: not among the files people download.
+          node apps/desktop/sign-release.mjs files $(cd files && ls | grep -v '\.aab$')
+      - if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rehearsal
+          path: |
+            files/SHA256SUMS.txt
+            files/SHA256SUMS.txt.sig
+          retention-days: 14
+      - name: The draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ needs.checks.outputs.version }}
+          sed "s/{v}/$v/g" .github/release-notes.md > notes.md
+          # (The store bundle stays with the run's files, under release-android: it goes to Google Play, not to the download page.)
+          gh release create "v$v" --draft --verify-tag --title "Rozma $v · روزمة" --notes-file notes.md $(ls files/* | grep -v '\.aab$')

@@ -24,7 +24,9 @@ self.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
 			: await adapter.convert(inputs[0], options, progress);
 		post({ id, kind: 'done', files }, [...new Set(files.map((f) => f.bytes.buffer as ArrayBuffer))]);
 	} catch (e) {
-		const code = e instanceof ConvertError ? e.code : 'unknown';
+		// What an engine says when the device has no more memory to give (a very large file on a small phone).
+		const full = (e instanceof Error && /out of memory|allocation failed|invalid (typed )?array length|array buffer allocation|memory access out of bounds|cannot enlarge memory/i.test(e.message));
+		const code = e instanceof ConvertError ? e.code : full ? 'memory' : 'unknown';
 		post({ id, kind: 'error', code, message: e instanceof Error ? (code === 'unknown' && e.stack) || e.message : String(e) });
 	}
 };

@@ -5,7 +5,7 @@ Called Office Lab / «المعمل» until 2026-12-20. The repo, the website add
 In Arabic the name is feminine: «روزمة تعمل على جهازك».
 
 Free, open-source, offline apps for office files: Windows, Linux, Android. Arabic-first (RTL), English second.
-**Plan (source of truth): `office-lab-apps-roadmap.md`**: one stage at a time, stop for the owner's approval after each.
+**Plan (source of truth): `office-lab-apps-roadmap.md`** (stages 0 to 5, all built by 2026-12-23): one stage at a time, stop for the owner's approval after each.
 Owner's decision 2026-12-20: apps only. The website and the server version are not developed further; leave them working.
 State + next step: `docs/PROGRESS.md`. `docs/BUILD_PROMPT.md` is the original website spec (history).
 
@@ -49,6 +49,12 @@ npx vitest run                                # unit tests (formats.test.ts: doc
 node scripts/fetch-models.mjs --update        # after adding a model to scripts/models.json (pins SHA-256)
 MSYS_NO_PATHCONV=1 BASE_PATH=/office-lab npx playwright test   # e2e (needs a build first)
 ```
+
+## Releases
+- One number everywhere: `node scripts/set-version.mjs 1.2.3`, merge, then push the tag `v1.2.3`. `release.yml` makes a DRAFT release; the owner publishes it. Rehearse with a branch named `release-test-*`.
+- Keys are never in the repository: the update key and the Android key live on the owner's computer and as Actions secrets (`docs/SIGNING.md`, `docs/ANDROID-STORE.md`, `docs/RELEASE-GUIDE.md`).
+- Clean-machine check: a commit message with `[clean]` (`clean.yml`). Android has no toolchain on the owner's PC: the emulator in `apps.yml` is where it compiles and runs (~35 minutes a cycle).
+- Public pages (README, the website's download page) say what the program is and does, never the plan or the old name.
 
 ## Server version (Phase 4) — Docker Desktop is installed on this PC (WSL2)
 - Git Bash needs `export PATH="$PATH:/c/Program Files/Docker/Docker/resources/bin"` for `docker`.

@@ -45,6 +45,13 @@
 	] as const;
 	const total = $derived(recent.list.reduce((n, r) => n + r.size, 0));
 	const inLang = (l: string) => page.url.pathname.replace(/\/(ar|en)(\/|$)/, `/${l}$2`);
+	/** A new issue that already says the app's version and the kind of system: nothing else, never a file's name or content. */
+	let reportLink = $state(`${REPO_URL}/issues/new/choose`);
+	onMount(() => {
+		const where = platform();
+		const system = where === 'android' ? 'Android' : where === 'web' ? 'Website' : /Windows/i.test(navigator.userAgent) ? 'Windows' : 'Linux';
+		reportLink = `${REPO_URL}/issues/new?template=bug_report.yml&device=${encodeURIComponent(`Rozma ${VERSION}, ${system}`)}`;
+	});
 	let asking = $state(false);
 	const chevron = $derived(lang === 'ar' ? 'caret-left' : 'caret-right');
 </script>
@@ -192,7 +199,7 @@
 				</div>
 				<a class="srow" href={resolve('/[lang]/privacy', { lang }) + '/'}><span class="stx"><strong>{t(lang, 'privacy.title')}</strong><small>{t(lang, 'set.privacyHint')}</small></span><Ui name={chevron} w="bold" /></a>
 				<a class="srow" href={resolve('/[lang]/licenses', { lang }) + '/'}><span class="stx"><strong>{t(lang, 'lic.title')}</strong><small>{t(lang, 'lic.hint')}</small></span><Ui name={chevron} w="bold" /></a>
-				<a class="srow" href="{REPO_URL}/issues/new/choose" target="_blank" rel="noopener"><span class="stx"><strong>{t(lang, 'set.report')}</strong><small>{t(lang, 'set.reportHint')}</small></span><Ui name={chevron} w="bold" /></a>
+				<a class="srow" href={reportLink} target="_blank" data-testid="report" rel="noopener"><span class="stx"><strong>{t(lang, 'set.report')}</strong><small>{t(lang, 'set.reportHint')}</small></span><Ui name={chevron} w="bold" /></a>
 				{#if scanner}
 					<div class="srow"><span class="stx"><strong>{t(lang, 'set.scanner')}</strong><small>{t(lang, 'set.scannerHint')}</small><small class="facts" dir="ltr">{scanner}</small></span><CopyButton {lang} text={scanner} /></div>
 				{/if}

@@ -94,6 +94,8 @@ test.describe('Markdown studio', () => {
 		await expect(preview.locator('html[data-paged="done"]')).toHaveCount(1, { timeout: 60_000 });
 		expect(await preview.locator('.pagedjs_page').count()).toBeGreaterThan(0);
 
+		// On Android the app prints through the system's dialog (tests/apps/android.spec.ts).
+		if (process.env.APP_SHELL === 'android') return;
 		// The print frame paginates, then opens the print dialog (a no-op in a headless browser).
 		await page.getByTestId('md-print').click();
 		const printFrame = page.frameLocator('iframe[title="طباعة / حفظ PDF"]');

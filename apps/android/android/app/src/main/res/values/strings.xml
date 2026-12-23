@@ -4,4 +4,8 @@
     <string name="title_activity_main">روزمة</string>
     <string name="package_name">io.github.micro4tricks_ai.rozma</string>
     <string name="custom_url_scheme">io.github.micro4tricks_ai.rozma</string>
+    <string name="shortcut_scan">المسح الضوئي</string>
+    <string name="shortcut_merge">دمج PDF</string>
+    <string name="shortcut_compress">ضغط PDF</string>
+    <string name="jobs_channel">المهام الجارية</string>
 </resources>

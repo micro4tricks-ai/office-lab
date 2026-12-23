@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app's icon: straight to the three most used things. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="scan" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_scan">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.micro4tricks_ai.rozma" android:targetClass="io.github.micro4tricks_ai.rozma.MainActivity" android:data="rozma://go/scan" />
+    </shortcut>
+    <shortcut android:shortcutId="merge" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_merge">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.micro4tricks_ai.rozma" android:targetClass="io.github.micro4tricks_ai.rozma.MainActivity" android:data="rozma://go/merge-pdf" />
+    </shortcut>
+    <shortcut android:shortcutId="compress" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_compress">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.micro4tricks_ai.rozma" android:targetClass="io.github.micro4tricks_ai.rozma.MainActivity" android:data="rozma://go/compress-pdf" />
+    </shortcut>
+</shortcuts>

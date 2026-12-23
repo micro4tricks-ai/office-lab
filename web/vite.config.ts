@@ -21,7 +21,8 @@ export default defineConfig({
 			adapter: adapter({ fallback: '404.html', ...(app && { pages: 'build-app', assets: 'build-app' }) }),
 			serviceWorker: { register: !app },
 			paths: { base },
-			prerender: { entries: ['*'] },
+			// The program's page is linked from the website only; the apps' build must still find it.
+			prerender: { entries: ['*', '/ar/download/', '/en/download/'] },
 			// Small stylesheets go inline: a tool page linked ~16 of them, which delayed the first paint.
 			inlineStyleThreshold: 8192
 		})

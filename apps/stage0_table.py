@@ -1,14 +1,14 @@
 """Writes the table of every tool by platform into docs/APPS-STAGE-0.md.
 
 First written in stage 0 from estimates; the desktop column holds real results since stage 3
-(helper programs and AI models are downloaded from inside the app). The Android column is stage 4's.
+(helper programs and AI models are downloaded from inside the app), the Android column since stage 4.
 """
 import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 tools = json.loads((root / "web/src/lib/site-config.json").read_text("utf8"))["tools"]
-OK, WORK, NO = "✅ تعمل", "🔧 تحتاج شغلًا", "❌ غير ممكنة دون إنترنت"
+OK, WORK, NO = "✅ تعمل", "🔧 تحتاج شغلًا", "💻 في برنامج الحاسوب فقط"
 
 ENGINE = {}
 for ids, engine in {
@@ -32,11 +32,8 @@ FAULT = {
 MERGED = {"compress-pdf-strong": "ضغط PDF", "ocr-pdf-server": "استخراج النص من PDF"}
 
 MODEL = {"translate-document": "235 MB", "remove-background": "121 MB", "upscale-image": "5 MB"}
-ANDROID = {
-    "hijri-date": "التحويل يعمل، لكن اسم الشهر يظهر ميلاديًا",
-    "markdown-to-pdf": "المعاينة تعمل، والطباعة وحفظ PDF لا يعملان بعد",
-    "invoice-maker": "الفاتورة والمعاينة تعملان، والطباعة وحفظ PDF لا يعملان بعد",
-}
+# Faults left on Android (none known after stage 4; what a real phone shows goes here).
+ANDROID = {}
 URL = {"url-to-pdf", "url-to-image"}
 
 rows, count = [], {"d": {}, "a": {}}
@@ -47,13 +44,11 @@ for t in tools:
         why = f"الحاسوب: ببرنامج مساعد يُنزَّل من داخل التطبيق ({ENGINE[i]})" if ENGINE[i] else "الحاسوب: بمتصفح التطبيق نفسه"
         if i in URL:
             why += ". تحتاج إنترنت بطبيعتها لفتح الصفحة"
-        elif i == "html-to-pdf":
-            a, why = WORK, why + ". أندرويد: ممكنة عبر طباعة النظام"
         if i in MERGED:
             why += f". في التطبيقات صارت اختيارًا داخل «{MERGED[i]}»"
     elif i in MODEL:
-        d, a = OK, WORK
-        why = f"الحاسوب: النموذج يُنزَّل من داخل التطبيق ({MODEL[i]}). أندرويد: شاشة التنزيل لم تُبنَ بعد"
+        d = a = OK
+        why = f"النموذج يُنزَّل من داخل التطبيق ({MODEL[i]})"
     else:
         d, a = OK, WORK if i in ANDROID else OK
         why = f"أندرويد: {ANDROID[i]}" if i in ANDROID else ""
@@ -72,4 +67,4 @@ for mark, lines in (("TOTAL", total), ("TABLE", ["| # | الأداة | ويند�
     head, rest = text.split(a, 1)
     text = head + a + "\n" + "\n".join(lines) + "\n" + b + rest.split(b, 1)[1]
 doc.write_text(text, "utf8", newline="\n")
-print("\n".join(total), len(rows))
+print(len(rows), count)
