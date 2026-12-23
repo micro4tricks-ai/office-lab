@@ -15,6 +15,7 @@
 
 ### ما الذي يعمل الآن في النسخة التجريبية
 
+- **ماسح ضوئي بالكاميرا:** صوّر الأوراق بالهاتف واحفظها ملف PDF.
 - **PDF:** دمج، وتقسيم، وترتيب، وتوقيع، وتعبئة نماذج، وضغط، وحماية بكلمة مرور، وإخفاء معلومات، وتحويل إلى صور.
 - **OCR** بالعربية والإنجليزية للصور وملفات PDF الممسوحة، والبيانات اللازمة داخل البرنامج.
 - **الصور:** تحويل (ومنها HEIC)، وضغط، وتغيير الحجم، وعلامة مائية، وحذف بيانات الموقع.
@@ -27,7 +28,7 @@
 - [x] المرحلة 0: الفحص والتجربة على المنصات الثلاث ([النتيجة وجدول الأدوات الـ114](docs/APPS-STAGE-0.md))
 - [x] المرحلة 1: تصميم جديد للبرنامج
 - [x] المرحلة 2: ماسح ضوئي بالكاميرا ينتج PDF
-- [ ] المرحلة 3: برنامج ويندوز ولينكس، ومنه تحويل Word وExcel وPowerPoint والكتب دون إنترنت
+- [x] المرحلة 3: برنامج ويندوز ولينكس، ومنه تحويل Word وExcel وPowerPoint والكتب دون إنترنت ببرامج مساعدة تُنزَّل من داخله، وفتح الملفات والمجلدات كاملة، والقائمة عند النقر بالزر الأيمن، وعدة نوافذ، ونقل صور الهاتف برمز QR، وتنزيل نماذج الذكاء الاصطناعي، والتحديث من داخل البرنامج بعد إذنك. جُرّب التثبيت والعمل دون إنترنت والتحديث والإزالة على أجهزة نظيفة.
 - [ ] المرحلة 4: تطبيق أندرويد
 - [ ] المرحلة 5: الإصدار الأول
 
@@ -48,6 +49,7 @@ It runs on your own device, **offline and without an account**, and never upload
 
 ### What already works in the trial builds
 
+- **Camera scanner:** photograph paper with your phone and save it as a PDF.
 - **PDF:** merge, split, organize, sign, fill forms, compress, protect, redact, turn into images.
 - **OCR** in Arabic and English for photos and scanned PDFs, with the language data included.
 - **Images:** convert (HEIC too), compress, resize, watermark, remove location data.
@@ -55,7 +57,7 @@ It runs on your own device, **offline and without an account**, and never upload
 - **Audio and video:** MP4, MP3, compress, trim, rotate, GIF.
 - **Office helpers:** amounts in Arabic words, Hijri dates, a tax calculator for any rate, QR codes, barcodes, WhatsApp chat to PDF.
 
-Next: the Windows and Linux programs with Office and ebook conversion, the Android app, then the first release. See the [apps roadmap](office-lab-apps-roadmap.md) and the [stage 0 report with all 114 tools](docs/APPS-STAGE-0.md) (Arabic).
+Done: the Windows and Linux programs with offline Word, Excel, PowerPoint and ebook conversion (helper programs and AI models downloaded from inside the app, whole folders, right-click actions, several windows, phone photos to the PC by QR, updates that ask first); install, offline use, update and uninstall were checked on clean machines. Next: the Android app, then the first release. See the [apps roadmap](office-lab-apps-roadmap.md) and the [stage 0 report with all 114 tools](docs/APPS-STAGE-0.md) (Arabic).
 
 ### Build from source
 
