@@ -193,7 +193,7 @@ test('turning the phone does not lose the files or the result; airplane mode cha
 		await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 60_000 });
 		sh('settings put system user_rotation 0');
 		await sleep(2500);
-		await expect(page.getByRole('button', { name: /^حفظ / })).toBeVisible();
+		await expect(page.getByRole("button", { name: /^حفظ text3/ })).toBeVisible();
 		expect(await page.evaluate(() => innerWidth < innerHeight)).toBe(true);
 	} finally {
 		sh('settings put system user_rotation 0; cmd connectivity airplane-mode disable');

@@ -259,7 +259,7 @@
 				<input id="q" type="search" bind:this={box} bind:value={search.q} onkeydown={toFirst} placeholder={t(lang, 'search.placeholder')} autocomplete="off" enterkeyhint="search" aria-keyshortcuts="/ Control+K" />
 				{#if search.q}
 					<button class="iconbtn sm" type="button" onclick={() => ((search.q = ''), box.focus())} aria-label={t(lang, 'search.clear')}><Ui name="x" /></button>
-				{:else}<kbd>{mac ? '⌘' : 'Ctrl'} K</kbd>{/if}
+				{:else if !android}<kbd>{mac ? '⌘' : 'Ctrl'} K</kbd>{/if}
 			</div>
 			<button class="btn openbtn" type="button" onclick={() => fileInput.click()} aria-label={t(lang, 'home.open')}><Ui name="folder-open" w="fill" /><span>{t(lang, 'home.open')}</span></button>
 		</header>
@@ -332,11 +332,11 @@
 			<section class="doors">
 				<button class="drop" type="button" onclick={() => fileInput.click()}>
 					<span class="dropart"><Ui name="files" w="duotone" /></span>
-					<span class="droptx"><strong>{t(lang, 'home.drop')}</strong><span>{t(lang, 'home.dropHint')}</span></span>
+					<span class="droptx"><strong>{t(lang, android ? 'home.open' : 'home.drop')}</strong><span>{t(lang, android ? 'home.openHint' : 'home.dropHint')}</span></span>
 				</button>
 				<a class="door toscan" href={resolve('/[lang]/scan', { lang }) + '/'} data-testid="scan-door">
 					<span class="dropart"><Ui name="scan" w="fill" /></span>
-					<span class="droptx"><strong>{t(lang, 'home.scan')}</strong><span class="onpc">{t(lang, 'home.scanHintPc')}</span><span class="onphone">{t(lang, 'home.scanHint')}</span></span>
+					<span class="droptx"><strong>{t(lang, 'home.scan')}</strong><span class="onpc">{t(lang, android ? 'home.scanHint' : 'home.scanHintPc')}</span><span class="onphone">{t(lang, 'home.scanHint')}</span></span>
 					<Ui name={lang === 'ar' ? 'caret-left' : 'caret-right'} w="bold" />
 				</a>
 				<button class="door open onphone" type="button" onclick={() => fileInput.click()}>
