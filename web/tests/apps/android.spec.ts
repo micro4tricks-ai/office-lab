@@ -110,8 +110,11 @@ test('printing opens the system print dialog with the document', async ({ page }
 		console.log('LOGCAT:', sh("logcat -d -t 500 | grep -iE 'rozma|print|chromium|AndroidRuntime|capacitor' | tail -40"));
 		throw e;
 	}
+	// Close the dialog. (Where back lands depends on how far the dialog had come: the app is brought to the front by name.)
 	sh('input keyevent 4');
-	await expect.poll(onTop).toContain(ID);
+	await sleep(1500);
+	sh(`am start -n ${ID}/.MainActivity`);
+	await expect.poll(onTop, { timeout: 15_000 }).toContain(ID);
 
 	// A document that cuts its own pages first (Markdown): printed once that is done.
 	await page.goto('ar/markdown-to-pdf/');
