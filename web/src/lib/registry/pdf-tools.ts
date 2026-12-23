@@ -294,7 +294,7 @@ export const pdfTools: Tool[] = [
 				default: 'none',
 				choices: [
 					{ value: 'none', label: { ar: 'بدون (كما هي)', en: 'None (as they are)' } },
-					{ value: 'scan', label: { ar: 'كمستند ممسوح ضوئيًا (لصور الموبايل)', en: 'Like a scanned document (phone photos)' } }
+					{ value: 'scan', label: { ar: 'كمستند ممسوح ضوئيًا (لصور الهاتف)', en: 'Like a scanned document (phone photos)' } }
 				]
 			},
 			{

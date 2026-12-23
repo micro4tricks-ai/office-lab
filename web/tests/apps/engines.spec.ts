@@ -108,6 +108,10 @@ test('PDF to Word and Excel', async ({ page }) => {
 	test.skip(!has('word'));
 	expect(zipText((await convert(page, 'pdf-to-word', 'text.pdf')).bytes, /word\/document\.xml/).length).toBeGreaterThan(500);
 	expect((await convert(page, 'pdf-to-word', 'locked.pdf')).code).toBe('password');
+	// A page turned for the reader (page 2 of this file) used to lose all its text, with no word about it.
+	const turned = { name: 'turned.pdf', text: readFileSync(fileURLToPath(new URL('../fixtures/pdf/text3.pdf', import.meta.url))) };
+	const words = zipText((await convert(page, 'pdf-to-word', turned)).bytes, /word\/document\.xml/).replace(/<[^>]+>/g, ' ');
+	for (const w of ['fox', 'Invoice', '1500', 'Cairo']) expect(words).toContain(w);
 	const x = await convert(page, 'pdf-to-excel', 'text.pdf');
 	if (x.status === 200) expect(Object.keys(unzipSync(x.bytes))).toContain('xl/workbook.xml');
 	else expect(x.code).toBe('nothing');

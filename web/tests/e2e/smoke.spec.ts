@@ -246,3 +246,30 @@ for (const path of ['ar/', 'en/', 'ar/txt-to-html/', 'ar/files/', 'ar/pipelines/
 		expect(serious.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 	});
 }
+
+test('a file over a tool\'s limit is offered the tools that make it smaller first, when they can take it', async ({ page }) => {
+	test.skip(process.env.APP_SHELL === 'android', 'tens of megabytes through the test bridge; the page is the same');
+	// Files on the disk: the test tools refuse this much from memory.
+	const { mkdirSync, mkdtempSync, writeFileSync } = await import('node:fs');
+	const { tmpdir } = await import('node:os');
+	const { join } = await import('node:path');
+	const dir = mkdtempSync(join(tmpdir(), 'office-lab-big-'));
+	const picture = (mb: number) => {
+		const at = join(dir, String(mb), 'big.png');
+		mkdirSync(join(dir, String(mb)));
+		writeFileSync(at, Buffer.alloc(mb * 1024 * 1024 + 1));
+		return at;
+	};
+	await page.goto('en/ocr-image/'); // takes up to 30 MB; Compress image takes 50
+	await page.getByTestId('file-input').setInputFiles(picture(31));
+	await expect(page.getByRole('alert')).toContainText('larger than the limit');
+	await page.getByTestId('smaller-compress-image').click();
+	await expect(page).toHaveURL(/compress-image\/$/);
+	await expect(page.getByText('big.png').first()).toBeVisible(); // the file came along
+
+	// Too large for those tools as well: nothing is offered that would only fail again.
+	await page.goto('en/ocr-image/');
+	await page.getByTestId('file-input').setInputFiles(picture(51));
+	await expect(page.getByRole('alert')).toContainText('larger than the limit');
+	await expect(page.locator('[data-testid^="smaller-"]')).toHaveCount(0);
+});
