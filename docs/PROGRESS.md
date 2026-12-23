@@ -31,7 +31,8 @@ The owner tried stage 4 on his phone and said to go on (2026-12-23). He asked fo
 - [x] The program's page on the website (`/[lang]/download/`): the file for the visitor's device, install steps, features; a line on the website points to it. The apps show neither.
 - [x] "Report a problem" opens an issue with the version and the system only.
 - [x] `docs/PRIVACY.md` (also the public address the store asks for), `docs/RELEASE-GUIDE.md` (one page, Arabic: the keys, a new release, what to do when something goes wrong).
-- Waiting for the owner: the three secrets (`UPDATE_SIGNING_KEY`, `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`), then the tag `v1.0.0`, then publishing the draft; the website is published by hand (`pages.yml`) after that, so its download buttons lead somewhere.
+- [x] **Rozma 1.0.0 was published on 2026-12-23** from the tag `v1.0.0`: the environment `release` (the owner approves, `v*` tags only) holds the three keys; the owner approved the two signing steps and published the draft. Checked after publishing: `SHA256SUMS.txt` carries the project's signature, the APK is signed with the project's Android key, and the website's program page offers the five files.
+- Not tried yet: an update from inside an installed program (it needs a 1.0.1), Google Play (the owner's account steps, `docs/ANDROID-STORE.md`; the `.aab` is in the release run's files for 14 days), applying to SignPath Foundation (`docs/SIGNING.md`).
 
 ## Apps, stage 4: Android (branch `apps-stage-4`)
 Stage 3 was merged on 2026-12-23 (PR #19). No Android toolchain on the owner's PC: everything here was compiled and run on the emulator on GitHub (Android 16, `tests/apps/android.spec.ts`).

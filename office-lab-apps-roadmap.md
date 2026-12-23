@@ -174,6 +174,6 @@ A complete scanner, as good as the well-known scanning apps, fully offline.
 - [x] Stage 2: Scanner
 - [x] Stage 3: Windows and Linux apps
 - [x] Stage 4: Android app
-- [ ] Stage 5: Release
+- [x] Stage 5: Release (1.0.0 published 2026-12-23)
 
 **Start now with Stage 0 only. When it is done, stop and report to me in simple Arabic.**
