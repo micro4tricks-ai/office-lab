@@ -131,3 +131,62 @@ test('an AI model is downloaded with its checksum, served to the page, and delet
 	await call('dropModel', { id: 'upscale' });
 	expect((await upscale()).state).toBe('none');
 });
+
+test('a long job shows its progress in a notice, goes on while the app is in the background, and the notice can cancel it', async ({ page }) => {
+	const notice = () => sh('dumpsys notification --noredact').includes(`pkg=${ID}`);
+	const start = async () => {
+		await page.goto('ar/ocr-image/');
+		await page.getByTestId('file-input').setInputFiles([fx('ocr/arabic.png'), fx('ocr/arabic.png'), fx('ocr/arabic.png'), fx('ocr/arabic.png')]);
+		await page.getByTestId('run').click();
+	};
+	await start();
+	expect(notice()).toBe(false); // nothing for the first seconds: quick jobs never show a notice
+	await expect.poll(notice, { timeout: 60_000 }).toBe(true);
+	// The person goes to the home screen: the work goes on and ends.
+	sh('input keyevent 3');
+	await expect.poll(onTop).not.toContain(ID);
+	await expect(page.locator('[data-status="done"]')).toHaveCount(4, { timeout: 200_000 });
+	await expect.poll(notice, { timeout: 15_000 }).toBe(false);
+	sh(`am start -n ${ID}/.MainActivity`);
+	await expect.poll(onTop).toContain(ID);
+
+	// Again, and this time "cancel" is pressed on the notice.
+	await start();
+	await expect.poll(notice, { timeout: 60_000 }).toBe(true);
+	sh('cmd statusbar expand-notifications');
+	let tapped = false;
+	for (let i = 0; i < 8 && !tapped; i++) {
+		await sleep(1500);
+		const m = /text="إلغاء"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(sh('uiautomator dump /dev/tty'));
+		if (m) {
+			sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`);
+			tapped = true;
+		}
+	}
+	sh('cmd statusbar collapse');
+	expect(tapped, 'the notice has a cancel button').toBe(true);
+	await expect(page.getByTestId('run')).toBeEnabled({ timeout: 30_000 });
+	await expect(page.locator('[data-status="working"]')).toHaveCount(0);
+	await expect.poll(notice, { timeout: 15_000 }).toBe(false);
+});
+
+test('turning the phone does not lose the files or the result; airplane mode changes nothing', async ({ page }) => {
+	sh('cmd connectivity airplane-mode enable');
+	try {
+		await page.goto('ar/merge-pdf/');
+		await page.getByTestId('file-input').setInputFiles([fx('pdf/text3.pdf'), fx('pdf/photo.pdf')]);
+		await expect(page.locator('.fcard')).toHaveCount(2);
+		sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1');
+		await sleep(2500);
+		await expect(page.locator('.fcard')).toHaveCount(2);
+		expect(await page.evaluate(() => innerWidth > innerHeight)).toBe(true);
+		await page.getByTestId('run').click();
+		await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 60_000 });
+		sh('settings put system user_rotation 0');
+		await sleep(2500);
+		await expect(page.getByRole('button', { name: /^حفظ / })).toBeVisible();
+		expect(await page.evaluate(() => innerWidth < innerHeight)).toBe(true);
+	} finally {
+		sh('settings put system user_rotation 0; cmd connectivity airplane-mode disable');
+	}
+});

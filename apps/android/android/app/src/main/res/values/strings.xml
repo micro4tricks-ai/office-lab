@@ -7,4 +7,5 @@
     <string name="shortcut_scan">المسح الضوئي</string>
     <string name="shortcut_merge">دمج PDF</string>
     <string name="shortcut_compress">ضغط PDF</string>
+    <string name="jobs_channel">المهام الجارية</string>
 </resources>

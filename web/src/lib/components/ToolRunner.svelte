@@ -15,7 +15,7 @@
 	import { keepResults, loadRecent, recent, recentFile, type Recent } from '../recent.svelte';
 	import { saveAll } from '../save';
 	import { reportRun } from '../stats';
-	import { platform } from '../platform';
+	import { longJob, platform } from '../platform';
 	import { chooseFolder, saveInto, showFolder, taskbar, type Folder } from '../platform/desktop';
 	import { say } from '../toast.svelte';
 	import { takes } from '../suggest';
@@ -63,8 +63,15 @@
 	const plainCards = $derived(items.length > 40);
 	$effect(() => {
 		if (desktop) taskbar(busy ? progress : null);
+		else longJob(busy ? progress : null, { title: `${tool.i18n[lang].title}: ${t(lang, 'tool.converting')}`, cancel: t(lang, 'tool.cancel') }, cancel);
 	});
-	onDestroy(() => desktop && taskbar(null));
+	// A job whose progress stands still for a while still counts its seconds.
+	const tick = setInterval(() => busy && !desktop && longJob(progress, { title: `${tool.i18n[lang].title}: ${t(lang, 'tool.converting')}`, cancel: t(lang, 'tool.cancel') }, cancel), 1500);
+	onDestroy(() => {
+		clearInterval(tick);
+		if (desktop) taskbar(null);
+		else longJob(null, { title: '', cancel: '' }, cancel);
+	});
 
 	const comma = $derived(lang === 'ar' ? '، ' : ', ');
 	const pending = $derived(items.some((i) => i.status === 'waiting'));

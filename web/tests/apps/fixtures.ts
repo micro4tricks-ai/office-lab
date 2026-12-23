@@ -150,6 +150,8 @@ async function androidPage(device: AndroidDevice, use: (page: Page) => Promise<v
 	emptySaved();
 	await device.shell(`am force-stop ${ANDROID_ID}`);
 	await device.shell(`pm clear ${ANDROID_ID}`);
+	// A long job asks once whether notices may be shown; a system dialog in the middle of a test would cover the page.
+	await device.shell(`pm grant ${ANDROID_ID} android.permission.POST_NOTIFICATIONS`);
 	await device.shell(`am start -n ${ANDROID_ID}/.MainActivity`);
 	const view = await device.webView({ pkg: ANDROID_ID }, { timeout: 60_000 });
 	const page = await view.page();

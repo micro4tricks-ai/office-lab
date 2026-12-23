@@ -151,3 +151,32 @@ export async function saveFile(blob: Blob, name: string): Promise<void> {
 	if (platform() === 'android') await saveOnAndroid(blob, name);
 	else saveByLink(blob, name);
 }
+
+/**
+ * Android: a job that runs long is kept alive when the person leaves the app, with a notice that
+ * shows the progress and a cancel button. Call with the progress (0…1) while it runs and null at
+ * the end; quick jobs never show anything. `onCancel` is the page's own way to stop.
+ */
+let job: { since: number; shown: boolean; last: number } | null = null;
+let stopJob: (() => void) | null = null;
+if (typeof window !== 'undefined') window.addEventListener('rozma-cancel', () => stopJob?.());
+export function longJob(ratio: number | null, words: { title: string; cancel: string }, onCancel: () => void) {
+	if (platform() !== 'android') return;
+	if (ratio === null) {
+		if (job?.shown) void android('jobEnd').catch(() => {});
+		job = stopJob = null;
+		return;
+	}
+	const now = Date.now();
+	job ??= { since: now, shown: false, last: 0 };
+	stopJob = onCancel;
+	if (!job.shown && now - job.since > 4000) {
+		job.shown = true;
+		void android('jobStart', words).catch(() => {});
+	}
+	if (job.shown && now - job.last > 1000) {
+		job.last = now;
+		const percent = Math.round(ratio * 100);
+		void android('jobProgress', { percent, text: `${percent}%` }).catch(() => {});
+	}
+}

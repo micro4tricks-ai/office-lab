@@ -18,6 +18,13 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import com.getcapacitor.PermissionState;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
+import android.os.Build;
+import androidx.core.content.ContextCompat;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
@@ -27,7 +34,7 @@ import java.io.OutputStream;
  * What the page cannot do by itself on Android: print, save where the person chooses (the
  * system's own picker, so no storage permission), and fetch an AI model.
  */
-@CapacitorPlugin(name = "Rozma")
+@CapacitorPlugin(name = "Rozma", permissions = { @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" }) })
 public class RozmaPlugin extends Plugin {
 
     /** Kept while the print dialog is open: a WebView nobody holds would be collected. */
@@ -144,6 +151,81 @@ public class RozmaPlugin extends Plugin {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    // ---- long jobs (see JobService)
+
+    private boolean running;
+    private String jobTitle = "";
+    private String jobCancel = "";
+    private final BroadcastReceiver cancelPressed = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            bridge.triggerWindowJSEvent("rozma-cancel"); // the page stops its own work
+        }
+    };
+
+    @Override
+    public void load() {
+        ContextCompat.registerReceiver(getContext(), cancelPressed, new IntentFilter(JobService.CANCEL), ContextCompat.RECEIVER_NOT_EXPORTED);
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        try {
+            getContext().unregisterReceiver(cancelPressed);
+        } catch (Exception e) {
+            /* was not registered */
+        }
+        stopJob();
+    }
+
+    /** Called once a job has been running for a few seconds. The first time, the person is asked whether notices may be shown. */
+    @PluginMethod
+    public void jobStart(PluginCall call) {
+        jobTitle = call.getString("title", "");
+        jobCancel = call.getString("cancel", "");
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") == PermissionState.PROMPT) {
+            requestPermissionForAlias("notifications", call, "asked");
+            return;
+        }
+        startJob(call);
+    }
+
+    @PermissionCallback
+    private void asked(PluginCall call) {
+        startJob(call); // refused: the app is still kept alive, only without a visible notice
+    }
+
+    private void startJob(PluginCall call) {
+        try {
+            Intent start = new Intent(getContext(), JobService.class).putExtra("title", jobTitle).putExtra("cancel", jobCancel);
+            ContextCompat.startForegroundService(getContext(), start);
+            running = true;
+        } catch (Exception e) {
+            running = false; // the system refused (the app is not in front): the job goes on as before
+        }
+        JSObject out = new JSObject();
+        out.put("ok", running);
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void jobProgress(PluginCall call) {
+        if (running) JobService.update(getContext(), jobTitle, call.getString("text", ""), Math.max(0, Math.min(100, call.getInt("percent", 0))), jobCancel);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void jobEnd(PluginCall call) {
+        stopJob();
+        call.resolve();
+    }
+
+    private void stopJob() {
+        if (!running) return;
+        running = false;
+        getContext().stopService(new Intent(getContext(), JobService.class));
     }
 
     // ---- AI models (see Models)
