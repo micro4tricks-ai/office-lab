@@ -26,7 +26,8 @@
 		type Chain,
 		type RunStep
 	} from '#lib/pipeline.ts';
-	import { formatList, toolById } from '#lib/registry/tools.ts';
+	import { optionsOf } from '#lib/registry/merged.ts';
+	import { formatList, runTool, toolById } from '#lib/registry/tools.ts';
 	import { ConvertError, type FileData, type OptionSpec, type Options, type Tool } from '#lib/registry/types.ts';
 	import { prepare } from '#lib/workers/prepare.ts';
 	import { acceptOf, createRunner } from '#lib/workers/runner.svelte.ts';
@@ -68,7 +69,8 @@
 	const choices = $derived(nextTools(plain).filter(usable));
 	const quick = $derived(EVERYDAY.filter((id) => choices.some((x) => x.id === id) && !steps.some((s) => s.tool.id === id)).slice(0, 9));
 	const first = $derived(steps[0]?.tool);
-	const shown = (s: UiStep) => (s.tool.options ?? []).filter((o: OptionSpec) => !o.when || o.when.in.includes(s.options[o.when.id] as string));
+	const shown = (s: UiStep) =>
+		optionsOf(s.tool, !!s.tool.via && caps.has(s.tool.via.tool)).filter((o: OptionSpec) => !o.when || o.when.in.includes(s.options[o.when.id] as string));
 
 	/** The builder and the run, shown once a chain is open. */
 	let open = $state(false);
@@ -129,11 +131,15 @@
 	}
 
 	/** One step's work: worker engines in the browser, a request for server tools. */
-	const runStep: RunStep = async (tool, inputs, options, progress) => {
-		const opts = { ...tool.params, ...($state.snapshot(options) as Options), uiLang: lang };
-		if (tool.runtime === 'server') return (await tool.load()).convert(inputs[0], opts, progress);
-		return runner.runData(tool.engine, tool.combine ? inputs : inputs[0], opts, progress);
-	};
+	const runStep: RunStep = (step, inputs, options, progress) =>
+		// Some choices are another tool's work (the strongest PDF compression).
+		runTool(step, $state.snapshot(options) as Options, async (tool, chosen) => {
+			const opts = { ...tool.params, ...chosen, uiLang: lang };
+			// Where two ways may run, each gets its own copy: the bytes are handed over to the worker.
+			const mine = step.via?.own ? inputs.map((f) => ({ ...f, bytes: f.bytes.slice() })) : inputs;
+			if (tool.runtime === 'server') return (await tool.load()).convert(mine[0], opts, progress);
+			return runner.runData(tool.engine, tool.combine ? mine : mine[0], opts, progress);
+		});
 
 	async function run() {
 		for (const [i, s] of steps.entries()) {

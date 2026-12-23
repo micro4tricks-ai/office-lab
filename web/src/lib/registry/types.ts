@@ -41,7 +41,13 @@ export type ErrorCode =
 	// Switched off in the admin dashboard.
 	| 'disabled'
 	// An ebook with the publisher's copy protection.
-	| 'drm';
+	| 'drm'
+	// Desktop app: the tool's helper program is not on the computer yet.
+	| 'engine'
+	| 'cancelled'
+	// Saving into a chosen folder (desktop app).
+	| 'space'
+	| 'write';
 
 export class ConvertError extends Error {
 	constructor(
@@ -113,5 +119,20 @@ export type Tool = {
 	editor?: 'organize' | 'place' | 'form';
 	/** A page of its own instead of the file runner (editors, calculators, generators). */
 	widget?: WidgetKey;
+	/**
+	 * For some choices the work is another tool's (the apps: the strongest PDF compression is the
+	 * helper program's). `options` turns this tool's options into that tool's.
+	 */
+	via?: {
+		tool: string;
+		when: { id: string; in: string[] };
+		options: (o: Options) => Options;
+		/** Options for this tool's own way too, where it may win: both run and the smaller result is kept. */
+		own?: (o: Options) => Options | null;
+	};
+	/** The apps gave this tool another tool's job: Home takes its description from here, not from the site's list. */
+	absorbs?: string;
+	/** The apps show this tool as part of another one: off Home and the lists, its own page still works. */
+	mergedInto?: string;
 	i18n: Record<Lang, ToolText>;
 };

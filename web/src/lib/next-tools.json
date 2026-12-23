@@ -1,0 +1,99 @@
+{
+	"note": "What usually comes next: by the tool that made the result, else by the result's kind. Only tools that take the file and run on this device are shown.",
+	"tool": {
+		"merge-pdf": [
+			"organize-pdf",
+			"compress-pdf",
+			"pdf-page-numbers",
+			"sign-pdf",
+			"protect-pdf",
+			"watermark-pdf"
+		],
+		"image-to-pdf": [
+			"compress-pdf",
+			"organize-pdf",
+			"ocr-pdf",
+			"sign-pdf",
+			"protect-pdf",
+			"merge-pdf"
+		],
+		"compress-pdf": [
+			"protect-pdf",
+			"sign-pdf",
+			"organize-pdf",
+			"split-pdf",
+			"pdf-page-numbers",
+			"merge-pdf"
+		],
+		"sign-pdf": [
+			"protect-pdf",
+			"compress-pdf",
+			"flatten-pdf",
+			"merge-pdf"
+		],
+		"unlock-pdf": [
+			"compress-pdf",
+			"organize-pdf",
+			"sign-pdf",
+			"pdf-to-word",
+			"edit-pdf",
+			"merge-pdf"
+		],
+		"word-to-pdf": [
+			"sign-pdf",
+			"compress-pdf",
+			"protect-pdf",
+			"pdf-page-numbers",
+			"watermark-pdf",
+			"merge-pdf"
+		],
+		"ocr-pdf": [
+			"translate-document",
+			"pdf-to-word",
+			"compress-pdf"
+		],
+		"ocr-image": [
+			"translate-document"
+		]
+	},
+	"kind": {
+		"pdf": [
+			"compress-pdf",
+			"organize-pdf",
+			"sign-pdf",
+			"protect-pdf",
+			"pdf-page-numbers",
+			"merge-pdf",
+			"pdf-to-word",
+			"pdf-to-image"
+		],
+		"image": [
+			"compress-image",
+			"resize-image",
+			"image-to-pdf",
+			"crop-rotate-image",
+			"convert-to-jpg",
+			"remove-background",
+			"ocr-image",
+			"watermark-image"
+		],
+		"docx": [
+			"word-to-pdf",
+			"translate-document"
+		],
+		"xlsx": [
+			"excel-to-pdf",
+			"excel-to-csv",
+			"clean-data",
+			"remove-duplicates"
+		],
+		"txt": [
+			"translate-document"
+		],
+		"csv": [
+			"convert-to-excel",
+			"clean-data",
+			"remove-duplicates"
+		]
+	}
+}

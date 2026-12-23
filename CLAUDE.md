@@ -1,4 +1,8 @@
-# Office Lab / «المعمل» — notes for Claude
+# Rozma / «روزمة» — notes for Claude
+
+Called Office Lab / «المعمل» until 2026-12-20. The repo, the website address and inner names (`OFFICE_LAB_*`,
+`app://office-lab`, the databases, `x-office-lab-note`) keep the old word; people only ever see the new one.
+In Arabic the name is feminine: «روزمة تعمل على جهازك».
 
 Free, open-source, offline apps for office files: Windows, Linux, Android. Arabic-first (RTL), English second.
 **Plan (source of truth): `office-lab-apps-roadmap.md`**: one stage at a time, stop for the owner's approval after each.

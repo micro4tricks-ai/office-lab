@@ -11,12 +11,18 @@
 	let {
 		lang,
 		kinds,
-		onuse
+		onuse,
+		saving = true
 	}: {
 		lang: Lang;
 		/** Which assets make sense in this tool, in the order shown. */
 		kinds: AssetKind[];
 		onuse: (kind: AssetKind, file: File) => void;
+		/**
+		 * Offer "save your…" for what is not saved yet. Off in the page editor, where the person
+		 * saves the thing they have just placed (nothing to read before the first signature).
+		 */
+		saving?: boolean;
 	} = $props();
 
 	let error = $state<string | null>(null);
@@ -44,7 +50,7 @@
 	}
 </script>
 
-{#if assets.ready && assets.ok}
+{#if assets.ready && assets.ok && (saving || any)}
 	<div class="saved" role="group" aria-label={t(lang, 'assets.title')}>
 		<span class="label">{t(lang, 'assets.title')}</span>
 		{#each kinds as kind (kind)}
@@ -53,7 +59,7 @@
 				<button class="btn small" type="button" onclick={() => onuse(kind, s.file)}>
 					<img src={s.url} alt="" />{t(lang, `assets.use.${kind}`)}
 				</button>
-			{:else}
+			{:else if saving}
 				<label class="btn small">
 					{t(lang, `assets.save.${kind}`)}
 					<input

@@ -113,7 +113,7 @@ export const imageTools: Tool[] = [
 				choices: [
 					{ value: 'px', label: { ar: 'الأبعاد بالبكسل', en: 'Pixels' } },
 					{ value: 'percent', label: { ar: 'نسبة مئوية', en: 'Percentage' } },
-					{ value: 'kb', label: { ar: 'حجم الملف (ك.ب)', en: 'File size (KB)' } }
+					{ value: 'kb', label: { ar: 'حجم الملف (كيلوبايت)', en: 'File size (KB)' } }
 				]
 			},
 			{ id: 'width', type: 'number', label: { ar: 'العرض الأقصى', en: 'Max width' }, default: 1280, min: 0, max: 20000, unit: 'px', when: { id: 'mode', in: ['px'] } },
@@ -206,7 +206,7 @@ export const imageTools: Tool[] = [
 					{ value: 'logo', label: { ar: 'شعار (صورة)', en: 'Logo (image)' } }
 				]
 			},
-			{ id: 'text', type: 'text', label: { ar: 'النص', en: 'Text' }, default: '© المعمل', when: { id: 'kind', in: ['text'] } },
+			{ id: 'text', type: 'text', label: { ar: 'النص', en: 'Text' }, default: '© روزمة', when: { id: 'kind', in: ['text'] } },
 			{ id: 'color', type: 'color', label: { ar: 'اللون', en: 'Colour' }, default: '#ffffff', when: { id: 'kind', in: ['text'] } },
 			{ id: 'logo', type: 'image', label: { ar: 'صورة الشعار', en: 'Logo image' }, default: null, when: { id: 'kind', in: ['logo'] } },
 			{
@@ -319,8 +319,8 @@ export const imageTools: Tool[] = [
 				label: { ar: 'ما في الصورة', en: 'What is in the picture' },
 				default: 'person',
 				choices: [
-					{ value: 'person', label: { ar: 'شخص (صورة شخصية) — سريع، 7 ميجا', en: 'A person (portrait) — fast, 7 MB' } },
-					{ value: 'any', label: { ar: 'أي شيء (منتج، شعار...) — 115 ميجا، يحتاج WebGPU', en: 'Anything (product, logo...) — 115 MB, needs WebGPU' } }
+					{ value: 'person', label: { ar: 'شخص (صورة شخصية) — سريع، 7 ميجابايت', en: 'A person (portrait) — fast, 7 MB' } },
+					{ value: 'any', label: { ar: 'أي شيء (منتج، شعار...) — 115 ميجابايت، يحتاج إلى معالجة رسومية', en: 'Anything (product, logo...) — 115 MB, needs WebGPU' } }
 				]
 			},
 			{

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
+	import ModelCard from '#lib/components/ModelCard.svelte';
+	import PackCard from '#lib/components/PackCard.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import Tile from '#lib/components/Tile.svelte';
 	import ToolRunner from '#lib/components/ToolRunner.svelte';
@@ -8,7 +10,10 @@
 	import { DELETE_AFTER_MIN, serverInfo } from '#lib/config.ts';
 	import { minutes, t } from '#lib/i18n/index.ts';
 	import { IS_APP, platform } from '#lib/platform/index.ts';
+	import { loadModels, MODEL_OF, models } from '#lib/ai-models.svelte.ts';
 	import { modelHere } from '#lib/models.ts';
+	import { noteTool } from '#lib/recent-tools.ts';
+	import { loadPacks, packs, type PackId } from '#lib/packs.svelte.ts';
 	import { toolById } from '#lib/registry/tools.ts';
 	import { absolute, BASE as base } from '#lib/seo.ts';
 	import { siteConfig } from '#lib/site-config.ts';
@@ -22,6 +27,12 @@
 	const text = $derived(tool.i18n[lang]);
 
 	let serverOk = $state(false);
+	/** The helper program this tool needs, while it is not on the computer. */
+	let packOf = $state<Record<string, string>>({});
+	/** The other tool that does the work for the choices made (e.g. the strongest compression). */
+	let doing = $state<string | null>(null);
+	const pack = $derived((packOf[doing ?? tool.id] as PackId | undefined) ?? null);
+	const packMissing = $derived(!!pack && packs.list.find((p) => p.id === pack)?.state !== 'ready');
 	let deleteMin = $state(DELETE_AFTER_MIN);
 	let android = $state(false);
 	/** Switched off in the admin dashboard (server version). The page stays: links keep working. */
@@ -29,17 +40,26 @@
 	/** The runner has its main button on screen (phones pin it to the bottom edge). */
 	let cta = $state(false);
 	/** The app has no copy of the AI model this tool needs. */
-	let noModel = $state(false);
+	let missing = $state(false);
+	/** In the desktop app it can be downloaded from here. */
+	const model = $derived(models.list.find((m) => m.id === MODEL_OF[tool.id]));
+	const noModel = $derived(model ? model.state !== 'ready' : missing);
 	onMount(async () => {
-		if (IS_APP) modelHere(tool.id).then((ok) => (noModel = !ok));
+		if (IS_APP) modelHere(tool.id).then((ok) => (missing = !ok));
+		if (MODEL_OF[tool.id]) loadModels();
 		android = platform() === 'android';
+		noteTool(tool.mergedInto ?? tool.id);
 		const [s, cfg] = await Promise.all([serverInfo(), siteConfig()]);
+		if (s.packs[tool.id] || (tool.via && s.packs[tool.via.tool])) {
+			await loadPacks();
+			packOf = s.packs;
+		}
 		serverOk = s.tools.has(tool.id);
 		deleteMin = s.deleteAfterMin;
 		off = cfg.tools.some((e) => e.id === tool.id && !e.enabled);
 	});
 	const usable = $derived(tool.runtime === 'browser' || serverOk);
-	const tall = $derived(!noModel && !off && usable && !tool.widget);
+	const tall = $derived(!noModel && !packMissing && !off && usable && !tool.widget);
 </script>
 
 <Seo
@@ -83,20 +103,26 @@
 			<h1 class="h1">{text.title}</h1>
 			<p class="tdesc">{text.desc}</p>
 		</div>
-		{#if tool.runtime === 'browser'}
+		{#if IS_APP && tool.widget === 'web-capture'}
+			{#if usable}<span class="local"><Ui name="globe" w="fill" /><span>{t(lang, 'badge.online')}</span></span>{/if}
+		{:else if tool.runtime === 'browser' || IS_APP}
 			<span class="local" title={t(lang, 'tool.private')}><Ui name="shield-check" w="fill" /><span>{t(lang, 'tool.privacy')}</span></span>
 		{:else if usable}
 			<span class="local" title={t(lang, 'tool.serverDelete', { min: minutes(lang, deleteMin) })}><Ui name="hard-drives" w="fill" /><span>{t(lang, 'badge.serverAuto', { min: minutes(lang, deleteMin) })}</span></span>
 		{/if}
 	</header>
 
-	{#if noModel}
+	{#if noModel && model}
+		<ModelCard {lang} id={model.id} />
+	{:else if noModel}
 		<section class="card problem" role="note">
 			<span class="badge warn"><Ui name="cloud-arrow-down" w="fill" /></span>
 			<h2 class="h1">{t(lang, 'tool.modelTitle')}</h2>
 			<p>{t(lang, 'tool.model')}</p>
 			<a class="btn big" href={resolve('/[lang]', { lang }) + '/'}>{t(lang, 'nav.home')}</a>
 		</section>
+	{:else if usable && packMissing && pack && tool.widget}
+		<PackCard {lang} id={pack} />
 	{:else if off || !usable}
 		<section class="card problem" role="note">
 			<span class="badge warn"><Ui name="desktop" w="fill" /></span>
@@ -111,8 +137,10 @@
 			{/await}
 		{/key}
 	{:else}
+		<!-- The file can be chosen while the helper program downloads. -->
+		{#if usable && packMissing && pack}<PackCard {lang} id={pack} slim />{/if}
 		{#key tool.id}
-			<ToolRunner {tool} {lang} bind:cta />
+			<ToolRunner {tool} {lang} bind:cta bind:doing blocked={usable && packMissing} />
 		{/key}
 	{/if}
 </div>

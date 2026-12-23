@@ -2,6 +2,8 @@ import type { IconName } from '../components/Ui.svelte';
 import { scanner, type Scanner } from './client';
 import type { Filter } from './enhance';
 import type { Quad } from './geometry';
+import { note } from './facts';
+import type { Made } from './scan.worker';
 import { units, type Unit } from './unfinished';
 import { allPages, blob, erase, eraseAll, imageKey, photoKey, thumbKey, write, type Mode, type ScanPage } from './store';
 
@@ -35,22 +37,28 @@ export function createScan() {
 			s.busy--;
 		}
 	}
+	/** The look the person chose for all pages, if any: new pages follow it. */
+	let lookAll: Filter | null = null;
 	const at = (id: string) => s.pages.findIndex((p) => p.id === id);
 	const renumber = () => s.pages.forEach((p, i) => (p.pos = i));
 
 	/** Cuts, flattens and enhances one page from its photo, and saves the result. */
-	async function make(id: string, straighten = false, photo?: Blob, held?: number) {
+	async function make(id: string, straighten = false) {
 		const p = s.pages[at(id)];
 		if (!p) return;
-		photo ??= await blob(photoKey(p.photo));
+		const photo = await blob(photoKey(p.photo));
 		if (!photo) throw new Error('the photo is gone');
 		const { quad, turns, tilt, filter, half } = plain(p);
-		const made = await lab().make({ photo, held, look: { quad, turns, tilt, filter }, half, straighten });
+		await keepMade(id, await lab().make({ key: p.photo, photo, look: { quad, turns, tilt, filter }, half, straighten }));
+	}
+	/** Shows a made page and writes it to the device. */
+	async function keepMade(id: string, made: Made, photo?: Blob) {
 		const i = at(id);
 		if (i < 0) return; // deleted meanwhile
 		Object.assign(s.pages[i], { width: made.width, height: made.height, tilt: made.tilt });
-		await write([plain(s.pages[i])], { [imageKey(id)]: made.image, [thumbKey(id)]: made.thumb });
 		show(id, made.thumb);
+		const p = plain(s.pages[i]);
+		await write([p], { [imageKey(id)]: made.image, [thumbKey(id)]: made.thumb, ...(photo && { [photoKey(p.photo)]: photo }) });
 	}
 
 	return {
@@ -71,49 +79,34 @@ export function createScan() {
 			for (const p of [...s.pages]) if (!s.thumbs[p.id]) await working(() => make(p.id)).catch((e) => console.error('[office-lab] scan:', e));
 		},
 
-		/** A new photo. `hint`: the edges the live camera saw, in fractions of the picture. */
-		add: (photo: Blob, name: string, mode: Mode, opt: { hint?: Quad; filter?: Filter; rightFirst?: boolean; replace?: string } = {}) =>
+		/** A new photo (or a frame of the live picture). `hint`: the edges the live camera saw, in fractions of the same picture. */
+		add: (photo: Blob | ImageBitmap, name: string, mode: Mode, opt: { hint?: Quad; filter?: Filter; rightFirst?: boolean; replace?: string } = {}) =>
 			working(async () => {
-				const taken = await lab().take(photo, name, opt.hint);
 				const key = uid();
-				const common = { photo: key, photoW: taken.width, photoH: taken.height, quad: taken.quad, sure: taken.sure, at: Date.now() };
 				const old = opt.replace ? s.pages[at(opt.replace)] : undefined;
+				// Retake: both pages of a book's photo follow it, with the look they had.
+				const both = old ? s.pages.filter((p) => p.photo === old.photo) : [];
+				const halves: ScanPage['half'][] = old ? both.map((p) => p.half) : mode !== 'book' ? [undefined] : opt.rightFirst ? ['right', 'left'] : ['left', 'right'];
+				const filter = old?.filter ?? lookAll ?? opt.filter ?? MODES.find((m) => m.id === mode)!.filter;
+				const shot = await lab().shoot({ key, photo, name, hint: opt.hint && plain(opt.hint), filter, halves });
+				note({ photo: `${shot.width}×${shot.height}`, ...shot.took });
+				const common = { photo: key, photoW: shot.width, photoH: shot.height, quad: shot.quad, sure: shot.sure, turns: 0, tilt: 0, filter, at: Date.now() };
 				if (old) {
-					// Retake: both pages of a book's photo follow it.
 					const before = old.photo;
-					const both = s.pages.filter((p) => p.photo === before);
-					for (const p of both) Object.assign(p, common, { turns: 0, tilt: 0, width: 0, height: 0 });
-					await write(both.map(plain), { [photoKey(key)]: taken.photo });
-					await erase([], [photoKey(before), ...both.flatMap((p) => [imageKey(p.id), thumbKey(p.id)])]);
-					for (const p of both) await make(p.id, false, taken.photo, taken.held);
-					return { sure: taken.sure, ids: both.map((p) => p.id) };
+					for (const p of both) Object.assign(s.pages[at(p.id)] ?? {}, common);
+					for (const [i, p] of both.entries()) await keepMade(p.id, shot.made[i], shot.photo);
+					await erase([], [photoKey(before)]);
+					return { sure: shot.sure, ids: both.map((p) => p.id) };
 				}
-				const fresh = (more: Partial<ScanPage>): ScanPage => ({
-					...common,
-					id: uid(),
-					pos: s.pages.length,
-					turns: 0,
-					tilt: 0,
-					filter: opt.filter ?? MODES.find((m) => m.id === mode)!.filter,
-					mode,
-					width: 0,
-					height: 0,
-					...more
-				});
-				let list: ScanPage[];
-				if (mode === 'book') {
-					const order = opt.rightFirst ? (['right', 'left'] as const) : (['left', 'right'] as const);
-					list = order.map((half, i) => fresh({ half, pos: s.pages.length + i }));
-				} else if (mode === 'card') {
+				let card: string | undefined;
+				if (mode === 'card') {
 					const last = s.pages.findLast((p) => p.card);
-					const open = last && s.pages.filter((p) => p.card === last.card).length === 1;
-					list = [fresh({ card: open ? last.card : uid() })];
-				} else list = [fresh({})];
-				// The photo is safe on the disk before the slow part begins.
-				await write(list, { [photoKey(key)]: taken.photo });
+					card = last && s.pages.filter((p) => p.card === last.card).length === 1 ? last.card : uid();
+				}
+				const list = halves.map((half, i): ScanPage => ({ ...common, id: uid(), pos: s.pages.length + i, mode, half, card, width: 0, height: 0 }));
 				s.pages.push(...list);
-				for (const p of list) await make(p.id, false, taken.photo, taken.held);
-				return { sure: taken.sure, ids: list.map((p) => p.id) };
+				for (const [i, p] of list.entries()) await keepMade(p.id, shot.made[i], shot.photo);
+				return { sure: shot.sure, ids: list.map((p) => p.id) };
 			}),
 
 		/** Changes how a page is cut or looks, and makes it again. */
@@ -125,8 +118,17 @@ export function createScan() {
 				for (const x of all) Object.assign(x, look, look.quad ? { sure: true } : {});
 				for (const x of all) await make(x.id, straighten);
 			}),
+		/** One page as it would be with another look: a small picture for the review's choices, not kept. */
+		async lookSample(id: string, filter: Filter): Promise<Blob | undefined> {
+			const p = s.pages[at(id)];
+			const photo = p && (await blob(photoKey(p.photo)));
+			if (!p || !photo) return;
+			const { quad, turns, tilt, half } = plain(p);
+			return (await lab().make({ key: p.photo, photo, look: { quad, turns, tilt, filter }, half })).thumb;
+		},
 		lookForAll: (filter: Filter, progress: (done: number) => void) =>
 			working(async () => {
+				lookAll = filter; // pages added later take it too
 				let n = 0;
 				for (const p of [...s.pages]) {
 					const i = at(p.id);
@@ -160,6 +162,7 @@ export function createScan() {
 			delete s.thumbs[id];
 		},
 		async clear() {
+			lookAll = null;
 			await eraseAll();
 			for (const u of Object.values(s.thumbs)) URL.revokeObjectURL(u);
 			s.pages = [];

@@ -24,7 +24,7 @@
 	} = $props();
 
 	/** `free`: width and height resize separately (redaction boxes). */
-	type Item = Placement & { id: number; url: string; label: string; free?: boolean };
+	type Item = Placement & { id: number; url: string; label: string; free?: boolean; keep?: boolean };
 	type Size = { w: number; h: number };
 
 	let sizes = $state<Size[]>([]);
@@ -81,20 +81,22 @@
 	const page = $derived(sizes[current] ?? { w: 595, h: 842 });
 
 	/** Adds a PNG to the current page; `printedWidth` in points (else a share of the page). */
-	function add(png: FileData, label: string, { printedWidth = 0, share = 0.3, y = 0.5 } = {}) {
+	function add(png: FileData, label: string, { printedWidth = 0, share = 0.3, y = 0.5, keep = false } = {}) {
 		const px = pngSize(png.bytes);
 		const w = Math.min(0.9, printedWidth ? printedWidth / page.w : share);
 		const h = (w * page.w * (px.h / px.w)) / page.h;
 		const item: Item = {
 			id: ++seq,
 			page: current,
-			x: 0.5 - w / 2,
+			// Each new item a little aside of the ones already on the page, so none hides another.
+			x: Math.min(1 - w, Math.max(0, 0.5 - w / 2 - 0.12 * (items.filter((i) => i.page === current).length % 4))),
 			y: Math.min(1 - h, Math.max(0, y - h / 2)),
 			w,
 			h,
 			png,
 			url: URL.createObjectURL(new Blob([png.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' })),
-			label
+			label,
+			keep
 		};
 		items.push(item);
 		selected = item.id;
@@ -150,7 +152,7 @@
 		const f = input.files?.[0];
 		input.value = '';
 		if (!f) return;
-		add(await imageToPng(f), f.name, { share: mode === 'sign' ? 0.25 : 0.4, y: mode === 'sign' ? 0.82 : 0.5 });
+		add(await imageToPng(f), f.name, { share: mode === 'sign' ? 0.25 : 0.4, y: mode === 'sign' ? 0.82 : 0.5, keep: true });
 	}
 
 	// --- drawing pad ---
@@ -183,7 +185,7 @@
 	async function padDone(keep = false) {
 		if (!inked) return;
 		const png = await exportInk(pad!);
-		add(png, t(lang, 'place.drawn'), { share: 0.28, y: 0.82 });
+		add(png, t(lang, 'place.drawn'), { share: 0.28, y: 0.82, keep: !keep });
 		inked = false;
 		// Roadmap Stage 2.6: keep the drawn signature in this browser for next time.
 		if (keep) await saveAsset('signature', new File([png.bytes as BlobPart], 'signature.png', { type: 'image/png' })).catch(() => {});
@@ -193,6 +195,21 @@
 	async function useSaved(kind: AssetKind, f: File) {
 		const sign = kind === 'signature';
 		add(await imageToPng(f), t(lang, `assets.use.${kind}`), { share: sign ? 0.28 : 0.25, y: sign ? 0.82 : 0.75 });
+	}
+
+	/** What a placed picture can be kept as for next time, in this tool. */
+	const kinds: AssetKind[] = $derived(mode === 'sign' ? ['signature', 'stamp', 'logo'] : ['logo', 'stamp']);
+	let kept = $state('');
+	/** Keeps the selected drawing or picture on this device, to place it again another day. */
+	async function keepAs(item: Item, kind: AssetKind) {
+		kept = '';
+		try {
+			await saveAsset(kind, new File([item.png.bytes as BlobPart], `${kind}.png`, { type: 'image/png' }));
+			item.keep = false;
+			kept = t(lang, 'assets.done');
+		} catch {
+			kept = t(lang, 'assets.tooBig');
+		}
 	}
 
 	// --- moving and resizing items ---
@@ -287,9 +304,18 @@
 	</div>
 
 	{#if mode !== 'redact'}
-		<SavedAssets {lang} kinds={mode === 'sign' ? ['signature', 'stamp', 'logo'] : ['logo', 'stamp']} onuse={useSaved} />
+		<SavedAssets {lang} {kinds} onuse={useSaved} saving={false} />
 	{/if}
 
+	<!-- Offered where it is seen: beside the tools, for the picture just placed. -->
+	{#if sel?.keep && mode !== 'redact'}
+		<div class="x-row keep" role="group" aria-label={t(lang, 'assets.keep')}>
+			<span class="x-hint">{t(lang, 'assets.keep')}</span>
+			{#each kinds as kind (kind)}
+				<button class="btn" type="button" onclick={() => sel && keepAs(sel, kind)} data-testid="keep-{kind}">{t(lang, `assets.as.${kind}`)}</button>
+			{/each}
+		</div>
+	{/if}
 	{#if panel === 'draw'}
 		<div class="panel">
 			<p class="x-hint">{t(lang, 'place.drawHint')}</p>
@@ -410,6 +436,7 @@
 				<button class="btn" type="button" onclick={() => remove(sel.id)}><Icon name="x" />{t(lang, 'place.remove')}</button>
 			</div>
 		{/if}
+		<p class="x-hint" role="status">{kept}</p>
 		<p class="x-hint">{items.length ? t(lang, 'place.count', { n: items.length }) : t(lang, mode === 'redact' ? 'place.redactEmpty' : 'place.empty')}</p>
 	{/if}
 </section>
@@ -567,6 +594,9 @@
 		background: var(--accent);
 		border: 2px solid #fff;
 		cursor: nwse-resize;
+	}
+	.keep {
+		align-items: center;
 	}
 	.selbar {
 		align-items: center;

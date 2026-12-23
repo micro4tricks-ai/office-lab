@@ -1,0 +1,25 @@
+// Pictures of the updates card and the new-version notice: node review/update-shot.mjs <out folder>
+import { _electron } from 'playwright';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+const out = resolve(process.argv[2] ?? '.');
+const desktop = resolve(import.meta.dirname, '../../apps/desktop');
+const feed = createServer((_q, res) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ tag_name: 'v0.2.0', assets: [] })));
+await new Promise((r) => feed.listen(0, '127.0.0.1', r));
+const data = mkdtempSync(join(tmpdir(), 'office-lab-shot-'));
+const app = await _electron.launch({ executablePath: createRequire(join(desktop, 'package.json'))('electron'), args: [desktop], cwd: desktop, env: { ...process.env, OFFICE_LAB_USER_DATA: data, OFFICE_LAB_UPDATES: `http://127.0.0.1:${feed.address().port}` } });
+const page = await app.firstWindow();
+await page.waitForURL(/\/ar\//);
+await page.waitForTimeout(1200);
+await page.reload();
+await page.getByTestId('update-note').waitFor();
+await page.screenshot({ path: join(out, 'update-note.png') });
+await page.goto('app://office-lab/ar/settings/');
+await page.getByTestId('update').scrollIntoViewIfNeeded();
+await page.screenshot({ path: join(out, 'update-settings.png') });
+await app.close();
+feed.close();
+rmSync(data, { recursive: true, force: true, maxRetries: 5 });

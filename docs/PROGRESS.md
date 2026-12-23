@@ -1,9 +1,46 @@
 # Progress
-Current work: **the apps** (`office-lab-apps-roadmap.md`, the source of truth since 2026-12-20). Stage 0 approved; stage 1 (the chosen design) approved and merged; stage 2 (scanner) in progress on branch `apps-stage-2`.
+Current work: **the apps** (`office-lab-apps-roadmap.md`, the source of truth since 2026-12-20). Stage 0 approved; stage 1 (the chosen design) approved and merged; stage 2 (scanner) merged (PR #16), the owner's phone test still to be reported; stage 3 (desktop) in progress on branch `apps-stage-3`. Decided 2026-12-20: physical scanners postponed; photos from the phone by QR over Wi-Fi belong to stage 3.
 The website and server phases below are finished history; the owner stopped developing them on 2026-12-20.
 Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done, live), Stage 2 (done, live), then Stage 3 Part B (admin dashboard: done, awaiting the owner's OK).
 
-## Apps, stage 2: scanner (branch `apps-stage-2`, waiting for the owner's phone test)
+## Quality review (branch `apps-quality`, from `apps-stage-3`; comes before the rest of stage 3)
+Brief: the owner's `rozma-fable-prompt.md` (2026-12-22). Part 1 is `docs/QUALITY-REVIEW.md` with its pictures in `docs/quality-review/`. The owner chose design A on the computer and B on the phone, a Share action, «المسح الضوئي» for scanning, and approved making the look-alike tools one.
+- [x] Part 1: review, measurements, two designs, plan.
+- [x] Step 1 search: everyday Arabic and English words find the tool; pages are found too.
+- [x] Step 2 errors: a locked PDF is asked for its password in place; a bad file in a merge is named and the rest can go on.
+- [x] Step 3 result screen: made for the job (no size bars after a merge), where the file went with "show in folder", many results into a folder.
+- [x] Share on Android through the system's share sheet (`@capacitor/share`, MIT). Not yet tried on a phone.
+- [x] Step 7: a scanned PDF given to PDF to Word, Excel or EPUB is noticed, with a way to extract its text first.
+- [x] Step 8: the file can be chosen while a helper program downloads; seconds instead of a bar stuck at 0%.
+- [x] Step 10: saving a signature is offered for the picture just placed.
+- [x] Step 11: with a keyboard, Home opens with the focus in search.
+- [x] Step 12: in the apps, Compress PDF and text from PDF each took in their look-alike tool (`registry/merged.ts`); old ids keep working; the website is unchanged.
+- [x] Step 9 wording, Arabic and English.
+- [x] Steps 4 and 5 Home: tiles plus a scanner door and a recent line on the computer; jobs first on the phone.
+- [x] Step 6 scanner review: pages first, one look for all pages shown on the real page, one large page on a phone.
+- [x] The tests put off while the PC was loaded were run once it was quiet: `docs/quality-review/PENDING-TESTS.md` (Windows 147 passed, 0 failed; CI on Linux and Android green at `6a0e116`).
+- [x] Part 3: a fresh reviewer repeated the eight jobs and tried to find faults; what it found and what was fixed is in `docs/quality-review/PART3.md`.
+- [ ] Waiting for the owner: the checklist on the phone and the computer, and the decisions listed in PART3.md (PDF to Word and a rotated page, the black-and-white look on dark photos, the way out for a file over the limit, a few words).
+- Not built, said plainly: a way out for a file over the size limit (none exists yet; no fake exit was added), and the three-step strip on the result screen.
+
+## Apps, stage 3: desktop (branch `apps-stage-3`)
+- [x] html-to-pdf, url-to-pdf, url-to-image run inside the app (`apps/desktop/local.mjs`): it answers the server version's own addresses, so the page did not change. A saved HTML page opens with the network shut.
+- [x] Engine packs (`docs/ENGINE-PACKS.md`): all 21 server tools now run in the desktop app; on Windows all 17 engine tools passed on real files.
+- The engines get no internet (a dead proxy), LibreOffice's own profile refuses outside pictures and links; a test feeds hostile documents. Once, in one of about ten runs of the engine tests on Windows, the app's window closed by itself in the middle (2026-12-20); not seen again, cause unknown: watch for it.
+- [x] Desktop behaviour (`desk.mjs`, `main.mjs`): one program with several windows (Ctrl+N), Ctrl+O, zoom, remembered size, save dialog in the last folder, taskbar progress, files from "Open with" and the command line, whole folders in and results straight into a folder (never replacing a file), right-click actions in Windows as a switch in Settings (this user's registry only, removed with the app).
+- [x] Pictures from the phone (`phone.mjs`): a QR code opens a page on the local network, with a random key, only while the window is open.
+- [x] Temporary folders carry the program's number: an app that starts no longer clears the folders of one that is running.
+- [x] The quality review (branch `apps-quality`) is merged into the stage; the owner approved it on 2026-12-23. The decisions he has not picked yet stay listed in `docs/quality-review/PART3.md`.
+- [x] Updates (`update.mjs`): the app asks GitHub for the number of the latest release, once a day, with a name that is the same from every copy; a switch in Settings turns it off; nothing is downloaded or installed unasked. The Windows installer and the AppImage replace themselves; the portable file and the .deb show the download page. electron-updater was left out: it sends a per-install id with every check.
+- [x] An update is installed only when the release's `SHA256SUMS.txt` carries the project's Ed25519 signature (public key in `update.mjs`; the private key is on the owner's computer, to become the secret `UPDATE_SIGNING_KEY` before the first release; `sign-release.mjs` signs). Found by the automated security review of the first version.
+- [x] AI models (`models.mjs`): translation, background removal and enlarging download their model from inside the app (Hugging Face, pinned revisions, SHA-256), with a delete button in Settings. Before, the installed program said "in a coming version".
+- [x] Signing research: `docs/SIGNING.md`. SignPath Foundation's conditions are met except two: nothing is released yet, and the project has no reputation. Apply after the first release.
+- [x] Tool table with real desktop results: `docs/APPS-STAGE-0.md` (114 of 114 on the desktop; the Android column is stage 4's).
+- [x] Clean machines (`.github/workflows/clean.yml`, `web/tests/clean/clean.mjs`; a commit that says [clean]): on fresh Windows Server 2022 and 2025 (the Windows 10 and 11 families) and Ubuntu 22.04 and 24.04: install, the tool tests behind a proxy that is not there, update to a higher version from a signed feed, uninstall with nothing left. It found and fixed: a 100 MB copy of the installer kept for an updater we do not use, left behind after uninstalling; the settings folder and helper programs left after uninstalling (now removed; an update keeps them); a helper process of the old AppImage staying after an update.
+- Tests at the end (2026-12-23, commit `e571d27`): clean machines all four green; Linux 150 passed and the three Android parts green on GitHub (one sign-editor test failed once on Linux and passed on the re-run, unchanged); Windows on the owner's PC 150 passed, 16 of them only on a second go because the PC was loaded that night (the run took 39 minutes instead of 6, all 16 were timeouts); unit tests 256.
+- Not tried, said plainly: a real Windows 10 or 11 desktop (the machines are the server editions of the same families); a real update from a published GitHub release (there is none yet; the feed was on the test machine); the SmartScreen warning itself; the .deb cannot update itself (it shows the download page).
+
+## Apps, stage 2: scanner (merged 2026-12-20)
 - Code: `web/src/lib/scan/`. Page finder `detect.ts`, flattening and looks `enhance.ts`, one long-lived worker (OpenCV 5 WASM, Apache-2.0, copied to `static/opencv`), pages kept in IndexedDB `office-lab-scan` as they are taken, export engines in `adapters/pdf/scan-pdf.ts` (no page cap).
 - Finder on REAL phone frames (SmartDoc 2015, CC BY 4.0, half never used for tuning, 249 frames): page found well (overlap > 0.9) in 88.8%; it says "sure" in 89.2%, and is wrong in 0.5% of those. By desk: 100%, 98.3%, 100%, 97.6%, and 0% on the fifth (white desk buried under papers and cables), where it says "not sure". Repeat: `web/scripts/scan-bench.py`, then `SMARTDOC=<folder> npx vitest run scan-bench`.
 - Finder on DRAWN photos (tilted, shadow, low light, dark table, white on white; 4 each): 20 of 20, furthest corner under 0.3% off. These only guard against breakage.
@@ -130,7 +167,7 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done
 - First visit saves only the shell (~1 MB); everything else on use, or all at once on request / for the installed app — not 55 MB for every visitor.
 - Small CSS inlined (`inlineStyleThreshold: 8192`): a tool page linked 16 stylesheets (tool page performance 89 → 94).
 - Lighthouse 12 dropped the PWA category: "installable" is checked by the manifest e2e test instead.
-- Name: **Office Lab** / «المعمل» (owner renamed from Hawwil). Repo `micro4tricks-ai/office-lab`, local `C:\Users\Admin\projects\office-lab`.
+- Name: **Rozma** / «روزمة» since 2026-12-20 (before: Office Lab / «المعمل», and Hawwil). Repo `micro4tricks-ai/office-lab`, local `E:\Projects\office-lab` (a USB drive that can drop out when a build and tests run on it together).
 - SvelteKit **3** (what `sv create` installs now): config in `web/vite.config.ts`, `#lib/...` imports with file extensions.
 - `/` redirects to `/ar/` (or `/en/` if chosen before, saved in localStorage). `trailingSlash: 'always'` for Pages.
 - `<html lang dir>` set at prerender in `hooks.server.ts`; theme set client-side (no inline script → CSP-friendly).
@@ -174,7 +211,7 @@ Roadmap order agreed 2026-12-18: Stage 3 Part A first (done), then Stage 1 (done
 - CSP keeps 'unsafe-inline' for scripts (SvelteKit start-up script, Markdown preview iframe) — connect-src 'self' is what stops files leaving.
 
 ## Next step (exact)
-- **Since 2026-12-20 the plan is `office-lab-apps-roadmap.md`** (Windows, Linux, Android apps; no VPS). Stage 0 is done and approved (Electron + Capacitor, 2026-12-20); stage 1 (design by Fable) is next; results in `docs/APPS-STAGE-0.md`. Build: `APP=1 npm run build` → `web/build-app`; tests inside the apps: `npx playwright test -c playwright.apps.config.ts`; Linux + Android: `.github/workflows/apps.yml`.
+- **Since 2026-12-20 the plan is `office-lab-apps-roadmap.md`** (Windows, Linux, Android apps; no VPS). Stages 0 to 2 are merged; stage 3 (desktop) is on `apps-stage-3`: left are updates through GitHub Releases, signing research, the tool table with real results, and install/uninstall on clean machines. Stage 0 results in `docs/APPS-STAGE-0.md`. Build: `APP=1 npm run build` → `web/build-app`; tests inside the apps: `npx playwright test -c playwright.apps.config.ts`; Linux + Android: `.github/workflows/apps.yml`.
 - The roadmap's three stages are done. Next: the owner's OK on Part B (PR), then hosting the server version (deploy/DEPLOY.md) — and the roadmap's "Later ideas" only when the owner asks.
 - Planned work is done except accounts/payments (commercial phase, needs its own plan with the owner).
 - Pages has no custom domain: Search Console wants robots.txt at the domain root, so submit sitemap.xml by hand (or move to the VPS domain).

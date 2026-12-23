@@ -1,0 +1,20 @@
+// The real thing once: the small enlarging model from Hugging Face into an empty folder. node review/model-real.mjs
+import { _electron } from 'playwright';
+import { createRequire } from 'node:module';
+import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+const desktop = resolve(import.meta.dirname, '../../apps/desktop');
+const data = mkdtempSync(join(tmpdir(), 'office-lab-real-'));
+const models = join(data, 'models');
+const app = await _electron.launch({ executablePath: createRequire(join(desktop, 'package.json'))('electron'), args: [desktop], cwd: desktop, env: { ...process.env, OFFICE_LAB_USER_DATA: data, OFFICE_LAB_MODELS: models, OFFICE_LAB_UPDATES: 'off' } });
+const page = await app.firstWindow();
+await page.waitForURL(/\/ar\//);
+await page.goto('app://office-lab/ar/upscale-image/');
+const t0 = Date.now();
+await page.getByTestId('model').getByRole('button', { name: /تنزيل/ }).click();
+await page.getByTestId('file-input').waitFor({ state: 'attached', timeout: 120_000 });
+const dir = join(models, 'CoderViking/realesr-general-x4v3-onnx');
+console.log('downloaded in', Date.now() - t0, 'ms:', readdirSync(dir).map((f) => `${f} ${statSync(join(dir, f)).size}`));
+await app.close();
+rmSync(data, { recursive: true, force: true, maxRetries: 5 });

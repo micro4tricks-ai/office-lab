@@ -12,6 +12,8 @@
 		label?: string;
 		/** "Before" size when it is not the file's own (combined jobs). */
 		inputSize?: number;
+		/** Already written into the folder the person chose, under this name; the bytes are let go. */
+		savedAs?: string;
 	};
 	export const sizeBefore = (i: Item) => i.inputSize ?? i.file.size;
 	export const sizeAfter = (i: Item) => i.outputs.reduce((s, o) => s + o.bytes.byteLength, 0);
@@ -24,6 +26,7 @@
 </script>
 
 <script lang="ts">
+	import { fileIcon } from '../file-icon';
 	import { formatSize, t } from '../i18n';
 	import type { Lang } from '../registry/types';
 	import { saveOne } from '../save';
@@ -58,10 +61,12 @@
 	{#each items as item (item.id)}
 		<li class="one" class:error={item.status === 'error'} data-status={item.status}>
 			<div class="frow">
-				<span class="fthumb"><FilePreview file={item.outputs.length === 1 ? asFile(item.outputs[0]) : item.file} width={96} /></span>
+				<span class="fthumb">{#if items.length > 40}<span class="ftype"><Ui name={fileIcon(item.file)} w="fill" /></span>{:else}<FilePreview file={item.outputs.length === 1 ? asFile(item.outputs[0]) : item.file} width={96} />{/if}</span>
 				<div class="fi">
 					<strong class="fname">{item.outputs.length === 1 ? item.outputs[0].name : (item.label ?? item.file.name)}</strong>
-					{#if item.status === 'done'}
+					{#if item.savedAs}
+						<small class="less">{t(lang, 'batch.savedAs', { name: item.savedAs })}</small>
+					{:else if item.status === 'done'}
 						<small>
 							{formatSize(lang, sizeBefore(item))} {lang === 'ar' ? '←' : '→'} {formatSize(lang, sizeAfter(item))}
 							{#if smaller(item)}<b class="less">{t(lang, 'result.smaller', { pct: smaller(item)! })}</b>{/if}

@@ -1,4 +1,4 @@
-# Office Lab «المعمل» design system (direction C2, "colour tiles")
+# Rozma «روزمة» design system (direction C2, "colour tiles")
 
 The owner chose this design on 2026-12-20. It is the interface of the apps; the code is in `web/src`.
 
@@ -16,7 +16,7 @@ The Scanner (`web/src/lib/scan/`) uses the scanner classes in `components.css`.
 
 ## 1. The idea
 
-Office Lab is a drawer of small, friendly apps. Every tool is a coloured app tile; you find the tile, it opens, you finish, you leave.
+Rozma is a drawer of small, friendly apps. Every tool is a coloured app tile; you find the tile, it opens, you finish, you leave.
 
 - **The tile is the identity.** Tools are recognised by tile colour and drawing first, name second. Colour means file family (red = PDF pages, blue-ink = edit and sign, teal = images, green = tables, orange = OCR, amber = office helpers, rose = media, slate = files and data, brown = e-books).
 - **White cards on a light grey page.** Cards group, they do not decorate. One soft shadow, large radii, plenty of air inside.
@@ -113,15 +113,18 @@ Width (viewport of the app window, so split screen and resized windows follow th
 
 | Width | Navigation | Home | Task screens |
 |---|---|---|---|
-| under 600px | Bottom bar, 5 items. Hidden inside a task | 4 columns, 8 most-used tools in two rows, no drop target | One column. Main button pinned to the bottom edge with the safe area |
-| 600 to 1023px | Rail 76px, icons with labels | 8 columns (82px cells), no drop target | Two panes: stage and a 264 to 300px options pane. Toolbar labels collapse to icons |
-| 1024px and wider | Rail 84px | 12 columns at 1280, 18 at 1920; drop target beside the most-used row | Stage in the centre, options pane 300 to 360px, main button at the bottom of the pane |
+| under 600px | Bottom bar, 5 items. Hidden inside a task | Starts from the job: two doors (scanner, open a file), eight job cards in two columns, the recent strip, "all tools". The shelves and the type tabs open from a card or from "all tools"; the back button returns | One column. Main button pinned to the bottom edge with the safe area |
+| 600 to 1023px | Rail 76px, icons with labels | 8 columns (82px cells), the scanner door alone (no drop target), the recent line | Two panes: stage and a 264 to 300px options pane. Toolbar labels collapse to icons |
+| 1024px and wider | Rail 84px | 12 columns at 1280, 18 at 1920; two doors side by side (drop target, scanner), then the recent line | Stage in the centre, options pane 300 to 360px, main button at the bottom of the pane |
 
 Height:
 
 - On ≥600px a task page fills the window exactly; the stage and the options scroll inside and the main button never leaves the screen.
-- Under 500px tall (landscape phone, split screen): rail shrinks to 68px without the brand name, Home puts search, open and tabs on one row and uses 44px icons (16 tools visible at 800x360), tool pages drop the help line and hint, option cards lose their second line, and the scanner moves the shutter into a column beside the picture with the top bar floating over it.
-- Home shelves are packed by script (`packShelves`): big groups keep their order, small groups fill the row, every row ends flush.
+- Under 500px tall (landscape phone, split screen): rail shrinks to 68px without the brand name, Home puts search, open and tabs on one row and uses 44px icons (the doors give their height to tools), tool pages drop the help line and hint, option cards lose their second line, and the scanner moves the shutter into a column beside the picture with the top bar floating over it.
+- Home shelves are packed by script (`packShelves`): groups keep their order, two small ones (`pdf-safe`, `ocr`) may fill a row, every row ends flush.
+- Home's groups follow how common the job is on the computer (to PDF, from PDF, pages, edit, protect, text, pictures, tables, documents, office, files, media, books); data formats are last and never fill a gap higher up. A phone does not copy this order: it starts from the jobs.
+- The recent line holds the person's own last tools, then the common ones, eight at most, none twice, only what this device can run. It is a row of small shortcuts with the same short names as the tiles; the large tiles themselves are never doubled.
+- With a keyboard and mouse, Home opens with the focus in search.
 - Touch targets are at least 48x48 under 1024px. Desktop may use 40px icon buttons.
 - 200% text: sizes are `rem`; Home falls to 2 columns, bars and buttons grow, nothing is clipped. Navigation labels stop growing at 14px.
 
@@ -156,7 +159,11 @@ Do
 - Say what happened and offer the way out in the same place (wrong password: the field is right there; file too large: split it, or use the desktop app).
 - Show sizes, counts and time as plain numbers with units; show a saving as a picture.
 - Use a drawn or real page preview instead of a file name alone.
-- Write simple Modern Standard Arabic. Name a button by what it does: «اضغط الملف», «حفظ», «أكمل المسح».
+- Write simple Modern Standard Arabic with the terms common online. Name a button by what it does: «ضغط الملف», «حفظ». Scanning is «المسح الضوئي» and the scanner «الماسح الضوئي»; never «امسح» or «المسح» alone, which read as deleting. Units are «ميجابايت» and «جيجابايت». No "browser" and no program names in what the apps show.
+- In the scanner's review the pages come first, with no instruction card above them. A page's name and its three-dots button sit under the page, never on the document. The look of all pages is chosen from small pictures of the real page, made in the background and never in the way of the person's own work. On a phone one page is shown large with the others in a strip under it: the first touch shows a page, the second edits it.
+- The scanner is one tap from Home on every size (a door on Home, plus its place in the navigation). No button on Home may look like the scanner and do something else.
+- In the apps, look-alike tools are one tool with a choice (Compress PDF: light to smallest, or a target size). Offer a choice only where the device can do it, and name it by what it does, not by a promise ("strongest", not "smallest possible").
+- Offer saving a thing (a signature, a stamp) after it exists, not before.
 - Keep tools a device cannot run visible in their own "available in the desktop app" group, greyed with a monitor mark, and explain in one sheet.
 
 Don't

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { serverInfo } from '#lib/config.ts';
 	import FilePreview from '#lib/components/FilePreview.svelte';
 	import Tile from '#lib/components/Tile.svelte';
 	import ToolCell from '#lib/components/ToolCell.svelte';
@@ -54,7 +55,9 @@
 	const time = (at: number) => new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(at);
 	const days = $derived([...new Set(shown.map((r) => dayOf(r.at)))].map((d) => ({ d, list: shown.filter((r) => dayOf(r.at) === d) })));
 
-	const next = $derived(chosen ? suggest([chosen.file], homeTools(), { serverTools: new Set() }).slice(0, 12) : []);
+	let caps = $state<Set<string>>(new Set());
+	onMount(() => serverInfo().then((s) => (caps = s.tools)));
+	const next = $derived(chosen ? suggest([chosen.file], homeTools(), { serverTools: caps }).slice(0, 12) : []);
 	async function openWith(r: Recent) {
 		chosen = { entry: r, file: await recentFile(r) };
 	}

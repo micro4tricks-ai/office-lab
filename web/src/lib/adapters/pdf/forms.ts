@@ -104,7 +104,7 @@ const adapter: Adapter = {
 			// Ask the viewer to draw these values itself (it can shape Arabic; pdf-lib can't).
 			form.acroForm.dict.set(lib.PDFName.of('NeedAppearances'), lib.PDFBool.True);
 		}
-		doc.setProducer('Office Lab');
+		doc.setProducer('Rozma');
 		return [pdfOut(input.name, await doc.save({ useObjectStreams: true, updateFieldAppearances: false }))];
 	}
 };

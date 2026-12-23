@@ -55,6 +55,11 @@ export function angles(q: readonly Point[]): number[] {
 export const scaled = (q: Quad, sx: number, sy = sx): Quad => q.map((p) => ({ x: p.x * sx, y: p.y * sy })) as Quad;
 export const fullFrame = (w: number, h: number): Quad => [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
 
+/** Pages are cut this far inside their edges (share of the long side). */
+export const MARGIN = 0.004;
+/** The corners are those of the whole picture. */
+export const isWhole = (q: Quad, w: number, h: number) => q.every((p) => (p.x <= 1 || p.x >= w - 1) && (p.y <= 1 || p.y >= h - 1));
+
 /** Keeps a corner inside the picture. */
 export const clampPoint = (p: Point, w: number, h: number): Point => ({ x: Math.min(w, Math.max(0, p.x)), y: Math.min(h, Math.max(0, p.y)) });
 

@@ -65,8 +65,29 @@ test('what this shell can do', async ({ page }, info) => {
 });
 
 test('opens on the Arabic home page', async ({ page }) => {
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('المعمل');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('روزمة');
 	if (process.env.APP_SHELL !== 'android') await page.screenshot({ path: `app-results/shots/${process.env.APP_NAME ?? 'desktop'}.png` });
+});
+
+test('look-alike tools are one tool each; the old pages still open', async ({ page }) => {
+	// Home has one Compress PDF and one text-from-PDF (the owner's decision, 2026-12-22).
+	await page.goto('ar/');
+	await expect(page.locator('a[href$="/compress-pdf/"]').first()).toBeVisible();
+	await expect(page.locator('a[href$="/compress-pdf-strong/"], a[href$="/ocr-pdf-server/"]')).toHaveCount(0);
+	// On the computer Compress PDF also offers the helper program's two choices; not on the phone.
+	await page.goto('en/compress-pdf/');
+	await page.getByTestId('file-input').setInputFiles(fx('pdf/text3.pdf'));
+	const level = page.locator('#opt-level');
+	if (process.env.APP_SHELL === 'android') {
+		await expect(level.locator('option')).toHaveCount(3);
+	} else {
+		await expect(level.locator('option[value="target"]')).toHaveCount(1);
+		await level.selectOption('target');
+		await expect(page.locator('#opt-target_mb')).toBeVisible();
+	}
+	// A link, a saved chain or an old shortcut to the old tool still lands on a working page.
+	await page.goto('en/ocr-pdf-server/');
+	await expect(page.getByTestId('file-input')).toBeAttached();
 });
 
 test('the page has no Node and cannot send anything out', async ({ page }) => {
@@ -86,6 +107,20 @@ test('MP4 conversion makes a real MP4', async ({ page }) => {
 	const codec = await (await input.getPrimaryVideoTrack())!.getCodec();
 	console.log('MP4 codec', codec, bytes.length);
 	expect(['avc', 'vp9', 'av1', 'hevc']).toContain(codec);
+});
+
+test('after a merge: no size bars, the tools that follow a merge, and where the file went', async ({ page }) => {
+	test.skip(process.env.APP_SHELL === 'android', 'the phone says where it saved in a toast');
+	await page.goto('en/merge-pdf/');
+	await page.getByTestId('file-input').setInputFiles([fx('pdf/text3.pdf'), fx('pdf/photo.pdf')]);
+	await page.getByTestId('run').click();
+	await expect(page.locator('.done')).toBeVisible();
+	await expect(page.locator('.done .bars')).toHaveCount(0);
+	expect((await page.locator('.nexttools [data-tool]').evaluateAll((a) => a.map((x) => (x as HTMLElement).dataset.tool))).slice(0, 3)).toEqual(['organize-pdf', 'compress-pdf', 'pdf-page-numbers']);
+	const dl = page.waitForEvent('download');
+	await page.getByRole('button', { name: /^Save / }).first().click();
+	await dl;
+	await expect(page.getByTestId('saved-where')).toContainText('Saved in the folder');
 });
 
 test('a big file is saved whole', async ({ page }) => {
@@ -122,7 +157,7 @@ test('saving beside a file of the same name that is not ours', async ({ page }) 
 	test.skip(process.env.APP_SHELL !== 'android', 'the other systems ask where to save');
 	const { execFileSync } = await import('node:child_process');
 	const sh = (cmd: string) => execFileSync('adb', ['shell', cmd]).toString();
-	const dir = '/sdcard/Documents/Office Lab';
+	const dir = '/sdcard/Documents/Rozma';
 	sh(`mkdir -p '${dir}' && echo theirs > '${dir}/alpha.jpg'`);
 	await page.goto('en/convert-to-jpg/');
 	await page.getByTestId('file-input').setInputFiles([fx('images/alpha.png')]);
@@ -135,8 +170,104 @@ test('saving beside a file of the same name that is not ours', async ({ page }) 
 test('the live camera opens in the Scanner on Android', async ({ page }) => {
 	test.skip(process.env.APP_SHELL !== 'android', 'the website run plays a film into the camera');
 	const { execFileSync } = await import('node:child_process');
-	execFileSync('adb', ['shell', 'pm grant io.github.micro4tricks_ai.officelab android.permission.CAMERA']);
+	execFileSync('adb', ['shell', 'pm grant io.github.micro4tricks_ai.rozma android.permission.CAMERA']);
 	await page.goto('ar/scan/');
 	await expect(page.getByTestId('scan-video')).toHaveAttribute('data-live', 'true', { timeout: 40_000 });
 	await expect.poll(() => page.getByTestId('scan-video').evaluate((v: HTMLVideoElement) => v.videoWidth), { timeout: 20_000 }).toBeGreaterThan(0);
+});
+
+/** The tools that ran on the server and now run in the desktop app itself (apps/desktop/local.mjs). */
+test.describe('web pages to PDF and pictures, inside the app', () => {
+	test.skip(process.env.APP_SHELL === 'android', 'desktop only');
+	const pdfText = async (bytes: Buffer) => {
+		const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+		const doc = await getDocument({ data: new Uint8Array(bytes), verbosity: 0 }).promise;
+		const items = (await (await doc.getPage(1)).getTextContent()).items;
+		const raw = items.map((i) => ('str' in i ? i.str : '')).join(' ');
+		// Chromium writes Arabic as joined letter shapes, last letter first: read it back as letters.
+		const text = raw + ' ' + [...raw.normalize('NFKC').replace(/ی/g, 'ي').replace(/\s/g, '')].reverse().join('');
+		return { pages: doc.numPages, text };
+	};
+	/** A small site on this computer; notes which pages were asked for. */
+	async function site(html: string) {
+		const { createServer } = await import('node:http');
+		const asked: string[] = [];
+		const server = createServer((req, res) => {
+			asked.push(req.url ?? '');
+			res.setHeader('content-type', 'text/html; charset=utf-8');
+			res.end(html);
+		});
+		await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+		const { port } = server.address() as { port: number };
+		return { url: `http://127.0.0.1:${port}/`, asked, close: () => server.close() };
+	}
+
+	test('a saved HTML page becomes a PDF, and cannot call anywhere', async ({ page }) => {
+		const spy = await site('x');
+		// WebRTC does not pass where requests are stopped: listen for it on its own.
+		const udp = (await import('node:dgram')).createSocket('udp4');
+		let packets = 0;
+		udp.on('message', () => packets++);
+		await new Promise<void>((r) => udp.bind(0, '127.0.0.1', r));
+		const rtc = `try{const c=new RTCPeerConnection({iceServers:[{urls:"stun:127.0.0.1:${udp.address().port}"}]});c.createDataChannel("x");c.createOffer().then((o)=>c.setLocalDescription(o))}catch{}`;
+		const wait = '<script>window.PagedConfig={};setTimeout(()=>document.documentElement.dataset.paged="done",4000)</script>';
+		const html = `<!doctype html><meta charset="utf-8"><body dir="rtl"><h1>تقرير الصيانة</h1><img src="${spy.url}pixel.png">${wait}<script>${rtc}</script><script>new WebSocket("${spy.url}".replace("http","ws")).onerror=()=>{}</script><script>fetch("${spy.url}secret?" + document.body.innerText);document.body.append(" node:" + typeof require + typeof process)</script>`;
+		await page.goto('en/html-to-pdf/');
+		await page.getByTestId('file-input').setInputFiles([{ name: 'page.html', mimeType: 'text/html', buffer: Buffer.from(html) }]);
+		await page.getByTestId('run').click();
+		await expect(page.locator('[data-status="done"]')).toBeVisible({ timeout: 50_000 });
+		const dl = page.waitForEvent('download');
+		await page.getByRole('button', { name: /^Save (?!all)/ }).first().click();
+		const file = await dl;
+		expect(file.suggestedFilename()).toBe('page.pdf');
+		const { text } = await pdfText(readFileSync((await file.path())!));
+		expect(text).toContain('الصيانة');
+		expect(text).toContain('undefinedundefined');
+		expect(spy.asked).toEqual([]);
+		expect(packets).toBe(0);
+		udp.close();
+		spy.close();
+	});
+
+	test('a web address becomes a PDF and a whole-page picture', async ({ page }) => {
+		const web = await site('<!doctype html><meta charset="utf-8"><body style="margin:0"><h1>صفحة ويب</h1><div style="height:3000px;background:linear-gradient(red,blue)"></div><p>آخر الصفحة</p>');
+		await page.goto('en/url-to-pdf/');
+		await page.getByTestId('web-url').fill(web.url);
+		await page.getByRole('button', { name: 'Convert' }).click();
+		await expect(page.getByTestId('web-result')).toBeVisible({ timeout: 50_000 });
+		const dl = page.waitForEvent('download');
+		await page.getByTestId('web-result').getByRole('button').click();
+		const { pages, text } = await pdfText(readFileSync((await (await dl).path())!));
+		expect(text).toContain('صفحة');
+		expect(pages).toBeGreaterThan(2);
+
+		await page.goto('en/url-to-image/');
+		await page.getByTestId('web-url').fill(web.url);
+		await page.getByRole('button', { name: 'Convert' }).click();
+		const img = page.getByTestId('web-result').locator('img');
+		await expect(img).toBeVisible({ timeout: 50_000 });
+		const size = await img.evaluate(async (i: HTMLImageElement) => (await i.decode(), [i.naturalWidth, i.naturalHeight]));
+		expect(size[0]).toBe(1366);
+		expect(size[1]).toBeGreaterThan(3000);
+		web.close();
+	});
+
+	test('a page that is not there, and an address that is not the web, are explained', async ({ page }) => {
+		await page.goto('en/url-to-pdf/');
+		await page.getByTestId('web-url').fill('http://127.0.0.1:9/');
+		await page.getByRole('button', { name: 'Convert' }).click();
+		await expect(page.getByRole('alert')).toContainText('could not be opened', { timeout: 30_000 });
+		const codes = await page.evaluate(async () => {
+			const out: number[] = [];
+			for (const url of ['file:///C:/Windows/win.ini', 'app://office-lab/ar/', 'http://a:b@127.0.0.1/', 'x']) {
+				const f = new FormData();
+				f.append('url', url);
+				f.append('options', '{}');
+				out.push((await fetch('/api/convert/url-to-pdf', { method: 'POST', body: f })).status);
+			}
+			out.push((await fetch('/api/convert/constructor', { method: 'POST', body: new FormData() })).status);
+			return out;
+		});
+		expect(codes).toEqual([422, 422, 422, 422, 404]);
+	});
 });

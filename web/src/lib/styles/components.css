@@ -1,4 +1,4 @@
-/* Office Lab «المعمل» — components. Needs tokens.css. Logical properties only, so the same rules serve RTL and LTR.
+/* Rozma «روزمة» — components. Needs tokens.css. Logical properties only, so the same rules serve RTL and LTR.
    Sections: base · shell · buttons · fields · home · tool page · files in order · page editor · results · notes ·
    overlays · scanner · lists (files, chains, settings) · responsive rules. */
 
@@ -20,8 +20,8 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .page{padding:18px 28px 40px;max-width:1920px;margin-inline:auto;width:100%;flex:1 0 auto;display:flex;flex-direction:column}
 .rail{background:var(--card);display:flex;flex-direction:column;align-items:center;padding:16px 0 12px;gap:4px;padding-inline-start:env(safe-area-inset-left)}
 .brand{min-width:48px;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:700;font-size:var(--fs-sm);margin-bottom:14px}
-.logo{width:42px;height:42px;border-radius:14px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center}
-.logo .ui{width:24px;height:24px}
+.logo{width:42px;height:42px;border-radius:14px;background:#0f6e66;display:grid;place-items:center}
+.logo .ui{width:30px;height:30px}
 .brand.mob{display:none}
 .nav{display:flex;flex-direction:column;gap:6px;align-items:center}
 .navi{width:76px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:var(--fs-xs);font-weight:500;color:var(--muted);text-align:center;line-height:1.25}
@@ -153,7 +153,22 @@ kbd{font:inherit;font-size:var(--fs-xs);color:var(--muted);border:1px solid var(
 [dir=rtl] .tabsmore{background:linear-gradient(to right,var(--bg) 62%,transparent)}
 .tabswrap.more .tabsmore{display:flex}
 .tabsmore .iconbtn{width:40px;height:40px;background:var(--card);box-shadow:var(--sh-raise)}
-.hero{display:grid;grid-template-columns:minmax(250px,.36fr) minmax(0,1fr);gap:14px;margin-top:14px}
+/* Home: two doors (give a file, scan a paper), then the recently used line */
+.doors{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.door{display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:22px;min-width:0;text-align:start}
+.door.toscan{background:var(--brand);color:var(--on-brand)}
+.door.toscan:hover{filter:brightness(1.07)}
+.door.toscan .dropart{background:color-mix(in srgb,var(--on-brand) 16%,transparent);color:var(--on-brand)}
+.door.toscan .droptx span{color:var(--on-brand);opacity:.9}
+.door>.ui{margin-inline-start:auto;opacity:.85;flex:none}
+.door.open{background:var(--card);border:1.5px dashed var(--brand-line)}
+.onphone,.viewhead{display:none}
+.recentline{display:flex;align-items:center;gap:8px;margin-top:12px;min-width:0}
+.recentline .sh{margin:0 6px;flex:none}
+.rline{display:flex;flex:1;min-width:0;flex-wrap:wrap;gap:0 6px;height:44px;overflow:hidden} /* what does not fit the line is left out, never cut */
+.rtool{display:flex;align-items:center;gap:8px;min-height:44px;padding-inline:6px 12px;border-radius:var(--r-pill);font-size:var(--fs-sm);font-weight:500;color:var(--ink2);white-space:nowrap}
+.rtool:hover{background:var(--card);color:var(--ink)}
+.rtool .tile{width:34px;height:34px;box-shadow:var(--sh-tile)}
 .drop{border:1.5px dashed var(--brand-line);border-radius:22px;background:var(--card);display:flex;align-items:center;gap:14px;padding:14px 20px;text-align:start}
 .drop:hover{background:var(--brand-tint)}
 .dropart{width:60px;height:60px;border-radius:20px;background:var(--brand-tint);color:var(--brand-ink);display:grid;place-items:center;flex:none}
@@ -161,11 +176,12 @@ kbd{font:inherit;font-size:var(--fs-xs);color:var(--muted);border:1px solid var(
 .droptx{display:flex;flex-direction:column;gap:3px}
 .droptx strong{font-size:var(--fs-lg);font-weight:600}
 .droptx span{font-size:var(--fs-sm);color:var(--muted)}
-.feat{padding:10px 12px 6px}
-.featgrid{display:grid;grid-template-columns:repeat(var(--fcols,8),minmax(0,1fr))}
 .shelves{display:grid;grid-template-columns:repeat(var(--cols,12),minmax(0,1fr));gap:12px;margin-top:16px;--cell:var(--pitch)}
 .shelf{padding:10px 6px 4px}
 .cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,128px))}
+/* Until pack.ts has measured the page (a slow phone shows this for a moment): one group under the other. */
+.shelves:not([style])>.shelf{grid-column:1/-1}
+.shelves:not([style]) .cells{grid-template-columns:repeat(auto-fill,minmax(var(--pitch),1fr))}
 .shelf.pcshelf{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
 .pcnote{display:flex;gap:10px;align-items:center;margin:4px 8px 6px;font-size:var(--fs-sm);color:var(--muted)}
 .found{margin:16px 6px 0;font-size:var(--fs-sm);color:var(--muted)}
@@ -303,6 +319,8 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
 .note .ntx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .note strong{font-weight:600}
 .note p{color:var(--ink2);font-size:var(--fs-sm)}
+.upnote{align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.upnote p{flex:1;min-width:12ch;color:var(--ink);font-size:var(--fs-md,1rem);font-weight:600}
 .note.err{background:var(--err-tint)} .note.err>.ui{color:var(--err)}
 .note.warn{background:var(--warn-tint)} .note.warn>.ui{color:var(--warn)}
 .note.ok{background:var(--ok-tint)} .note.ok>.ui{color:var(--ok)}
@@ -382,7 +400,7 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
 .ctool:hover{background:rgba(255,255,255,.14)}
 .cam .btn{background:var(--cam-accent);color:#062623}
 .cam .btn.ghost{background:rgba(255,255,255,.12);color:var(--cam-ink)}
-.pgrid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;padding:16px;align-content:start;align-items:start;flex:1}
+.pgrid{overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:16px;align-content:start;align-items:start;flex:1}
 .pg{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 10px 6px;border-radius:var(--r-md);background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
 .pg .paper{width:100%}
 .pg .pn{font-size:var(--fs-sm);font-weight:600;color:var(--ink2)}
@@ -453,7 +471,7 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
 .meter i{display:block;height:100%;width:var(--w);background:var(--brand);border-radius:4px}
 .about{display:flex;align-items:center;gap:14px}
 .about .logo{width:56px;height:56px;border-radius:18px}
-.about .logo .ui{width:32px;height:32px}
+.about .logo .ui{width:40px;height:40px}
 
 /* ---------- extras ---------- */
 .hits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px;margin-top:10px}
@@ -462,6 +480,8 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
 .hit strong{display:block;font-size:var(--fs-lg);font-weight:600}
 .hit small{color:var(--muted);font-size:var(--fs-sm)}
 .hit>.ui{color:var(--muted)}
+.pagetile{width:var(--icon);height:var(--icon);border-radius:var(--r-tile);background:var(--brand);color:var(--on-brand);display:grid;place-items:center;flex:none}
+.pagetile .ui{width:52%;height:52%}
 .paper.mini{width:44px;flex:none}
 .minipages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mp{padding:5px;border-radius:8px;text-align:center}
@@ -486,7 +506,7 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
 @media (max-width:1023.98px){
   .page{padding:14px 16px 32px}
   .tab{min-height:48px;padding-inline:14px 17px;flex:none}
-  .hero{grid-template-columns:1fr}
+  .doors{grid-template-columns:1fr}
   .drop{display:none}   /* touch screens open files with the button, so the drop target gives its room to tools */
   kbd{display:none}
   .work{grid-template-columns:minmax(0,1fr) minmax(264px,300px)}
@@ -514,18 +534,49 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
   .top{flex-wrap:wrap;gap:10px}
   .brand.mob{display:flex;flex-direction:row;gap:9px;font-size:var(--fs-xl);margin:0;min-height:48px}
   .brand.mob .logo{width:36px;height:36px;border-radius:12px}
-  .brand.mob .logo .ui{width:21px;height:21px}
+  .brand.mob .logo .ui{width:26px;height:26px}
   .search{order:3;flex:1 0 100%;max-width:none}
   .tabswrap{margin-inline:-12px;margin-top:10px}
   .tabs{padding-inline:12px}
   .tabsmore{display:none!important}
-  .hero{margin-top:10px;gap:10px}
   .drop{display:none}
-  .feat{padding:8px 6px 4px}
   .tool.big{font-size:var(--fs-sm)}
   .tool.big .tname{min-height:2.64em}
-  .featgrid,.sgrid{grid-template-columns:repeat(auto-fill,minmax(var(--pitch),1fr))}
+  .sgrid{grid-template-columns:repeat(auto-fill,minmax(var(--pitch),1fr))}
   .shelves{margin-top:12px;gap:12px 0}
+  /* Home starts from the job (design B): two doors, eight job cards, the recent strip, "all tools" */
+  .onpc{display:none}
+  .onphone{display:revert}
+  .doors{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+  .door,.door.open.onphone{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:start;gap:6px 10px;padding:12px 14px;border-radius:20px}
+  .door>.ui{display:none}
+  .door .dropart{width:44px;height:44px;border-radius:14px}
+  .door .dropart .ui{width:26px;height:26px}
+  .door .droptx{display:contents}
+  .door .droptx span{grid-column:1/-1}
+  .home.jobsview .openbtn{display:none}   /* the second door opens a file */
+  .ask{font-size:var(--fs-lg);font-weight:700;line-height:var(--lh-tight);margin:14px 6px 0}
+  .jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+  .job{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;min-width:0;text-align:start}
+  .job strong{font-size:var(--fs-lg);font-weight:700;line-height:1.35}
+  .job small{font-size:var(--fs-sm);color:var(--muted);line-height:1.45}
+  .fan{display:flex;margin-top:auto;padding-top:10px;padding-inline-start:2px}
+  .fan .tile{width:38px;height:38px;position:relative;box-shadow:0 0 0 2.5px var(--card),0 4px 8px -4px rgba(11,26,42,.35)}
+  .fan .tile+.tile{margin-inline-start:-8px}
+  .fan .tile:nth-child(1){transform:rotate(5deg);z-index:4}
+  .fan .tile:nth-child(2){transform:rotate(-4deg) translateY(-3px);z-index:3}
+  .fan .tile:nth-child(3){transform:rotate(3deg);z-index:2}
+  .fan .tile:nth-child(4){transform:rotate(-6deg) translateY(-2px)}
+  .recentline{display:block;margin:14px -12px 0}
+  .recentline .sh{margin:0 18px 2px}
+  .rline{height:auto;flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:none;padding-inline:10px}
+  .rtool{flex:none;width:74px;flex-direction:column;gap:5px;padding:5px 2px;white-space:normal;text-align:center;font-size:var(--fs-xs);line-height:1.3;border-radius:14px}
+  .rtool .tile{width:46px;height:46px}
+  .allrow.onphone{display:flex;justify-content:center;margin-top:12px}
+  .viewhead{display:flex;align-items:center;gap:10px;margin-top:10px}
+  /* jobs first: the type tabs and the shelves wait behind a job card or "all tools" */
+  .home.jobsview .tabswrap,.home.jobsview .shelves,.home.onejob .tabswrap{display:none}
+  .home:not(.jobsview) :is(.doors,.jobsec,.recentline,.allrow){display:none}
   .suggest{padding:10px;gap:8px}
   .bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line);z-index:5}
   .bottom .navi{width:auto;font-size:clamp(11px,.72rem,14px);overflow-wrap:anywhere;min-width:0}
@@ -596,7 +647,8 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
 /* short windows (landscape phones, split screen): thin bars, main button beside the content, never hidden */
 @media (max-height:500px){
   .page{padding-block:8px 12px}
-  .hero{margin-top:8px}
+  .doors{display:none}   /* a short window keeps its height for tools; the scanner is in the rail */
+  .recentline{margin-top:6px}
   .homehead{display:flex;gap:8px;align-items:center}
   .homehead .top{flex:0 1 300px;min-width:0;gap:8px}
   .homehead .tabswrap{flex:1;min-width:0;margin:0}
@@ -612,9 +664,6 @@ mark{background:none;color:var(--brand-ink);font-weight:700}
   .nav{gap:0}
   .navi{min-height:48px;gap:1px}
   .navic{height:26px}
-  .drop,.feat>.sh{display:none}
-  .hero{grid-template-columns:1fr}
-  .feat{padding-block:2px}
   .tool.big{font-size:var(--fs-sm)}
   .shelves{margin-top:8px;gap:8px}
   .tpage{gap:8px}

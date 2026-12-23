@@ -13,7 +13,7 @@ test('the manifest makes the site installable, with a share target', async ({ pa
 	const href = await page.locator('link[rel="manifest"]').getAttribute('href');
 	const url = new URL(href!, page.url()).href;
 	const manifest = await (await request.get(url)).json();
-	expect(manifest).toMatchObject({ display: 'standalone', lang: 'ar', dir: 'rtl', short_name: 'المعمل' });
+	expect(manifest).toMatchObject({ display: 'standalone', lang: 'ar', dir: 'rtl', short_name: 'روزمة' });
 	expect(manifest.start_url).toMatch(/\/$/);
 	for (const icon of manifest.icons) expect((await request.get(new URL(icon.src, url).href)).ok(), icon.src).toBe(true);
 	expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));

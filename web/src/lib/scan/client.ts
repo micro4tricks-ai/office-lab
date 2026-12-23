@@ -1,5 +1,4 @@
-import type { Quad } from './geometry';
-import type { Ask, Made, Seen, Taken } from './scan.worker';
+import type { Ask, Made, Seen, Shot } from './scan.worker';
 
 /** No step takes this long: after it the worker is taken for dead (phones close one that uses much memory, without a word). */
 export const PATIENCE = 90_000;
@@ -49,7 +48,7 @@ export function scanner(patience = PATIENCE) {
 	return {
 		load: () => ask<void>({ kind: 'load' }),
 		find: (frame: ImageBitmap) => ask<Seen>({ kind: 'find', frame }, [frame]),
-		take: (photo: Blob, name = 'photo.jpg', hint?: Quad) => ask<Taken>({ kind: 'take', photo, name, hint }),
+		shoot: (a: Omit<Extract<Ask, { kind: 'shoot' }>, 'kind'>) => ask<Shot>({ kind: 'shoot', ...a }, a.photo instanceof Blob ? [] : [a.photo]),
 		make: (a: Omit<Extract<Ask, { kind: 'make' }>, 'kind'>) => ask<Made>({ kind: 'make', ...a }),
 		card: (sides: Blob[]) => ask<Made>({ kind: 'card', sides }),
 		estimate: (pages: Blob[]) => ask<Record<'small' | 'medium' | 'high', number>>({ kind: 'estimate', pages }),

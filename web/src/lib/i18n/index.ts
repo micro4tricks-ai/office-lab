@@ -22,7 +22,7 @@ export const isLang = (s: string | undefined): s is Lang => s === 'ar' || s === 
 
 /** Byte count → "12.3 KB" digits as in the rest of the interface. */
 export function formatSize(lang: Lang, bytes: number) {
-	const units = lang === 'ar' ? ['بايت', 'كيلوبايت', 'ميغابايت', 'غيغابايت'] : ['B', 'KB', 'MB', 'GB'];
+	const units = lang === 'ar' ? ['بايت', 'كيلوبايت', 'ميجابايت', 'جيجابايت'] : ['B', 'KB', 'MB', 'GB'];
 	let i = 0;
 	let n = bytes;
 	while (n >= 1024 && i < units.length - 1) {

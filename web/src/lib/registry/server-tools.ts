@@ -1,3 +1,5 @@
+import { engines } from '../adapters';
+import { IS_APP } from '../platform';
 import { onServer } from '../remote';
 import { MEDIA_HEIGHT, MEDIA_KBPS, MEDIA_QUALITY } from './media-tools';
 import type { OptionSpec, Tool } from './types';
@@ -9,6 +11,24 @@ import type { OptionSpec, Tool } from './types';
 type Spec = Omit<Tool, 'runtime' | 'engine' | 'load' | 'maxMB' | 'batch'> & { batch?: boolean };
 
 const server = (t: Spec): Tool => ({ runtime: 'server', engine: 'server', load: onServer(t.id), maxMB: 100, batch: true, ...t });
+
+/** In the apps this one needs no helper program: the app's own text reader takes every page. */
+const bigOcr = (t: Tool): Tool =>
+	!IS_APP
+		? t
+		: {
+				...t,
+				runtime: 'browser',
+				engine: 'ocr',
+				load: () => engines.ocr(),
+				params: { output: 'pdf', allPages: true },
+				options: t.options?.filter((o) => o.id === 'lang'),
+				batch: false,
+				i18n: {
+					ar: { ...t.i18n.ar, desc: 'اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته. الصفحات التي بها نص تبقى كما هي.' },
+					en: { ...t.i18n.en, desc: 'Make a scanned PDF searchable and copyable, any number of pages. Pages that already have text stay as they are.' }
+				}
+			};
 
 const pdfa: OptionSpec = { id: 'pdfa', type: 'checkbox', label: { ar: 'PDF/A للأرشفة', en: 'PDF/A for archiving' }, default: false };
 const landscape: OptionSpec = { id: 'landscape', type: 'checkbox', label: { ar: 'الصفحة بالعرض', en: 'Landscape' }, default: false };
@@ -51,8 +71,8 @@ export const serverTools: Tool[] = [
 		to: ['pdf'],
 		options: [pdfa],
 		i18n: {
-			ar: { title: 'Word إلى PDF', desc: 'حوّل مستندات Word وODT وRTF إلى PDF بنفس التنسيق والخطوط العربية، عبر LibreOffice.', keywords: ['word', 'docx', 'doc', 'pdf', 'وورد'] },
-			en: { title: 'Word to PDF', desc: 'Turn Word, ODT and RTF documents into PDF with their layout and Arabic fonts, using LibreOffice.', keywords: ['word', 'docx', 'doc', 'pdf'] }
+			ar: { title: 'Word إلى PDF', desc: 'حوّل مستندات Word وODT وRTF إلى PDF بنفس التنسيق والخطوط العربية.', keywords: ['word', 'docx', 'doc', 'pdf', 'وورد'] },
+			en: { title: 'Word to PDF', desc: 'Turn Word, ODT and RTF documents into PDF with their layout and Arabic fonts.', keywords: ['word', 'docx', 'doc', 'pdf'] }
 		}
 	}),
 	server({
@@ -88,8 +108,8 @@ export const serverTools: Tool[] = [
 		to: ['pdf'],
 		options: [landscape, pdfa],
 		i18n: {
-			ar: { title: 'تحويل أي ملف إلى PDF', desc: 'حوّل ملفات Publisher وVisio والرسومات (ODG) والنصوص وملفات Apple (Pages وNumbers وKeynote) وغيرها إلى PDF، عبر LibreOffice.', keywords: ['تحويل إلى pdf', 'publisher', 'visio', 'odg', 'txt إلى pdf', 'pages'] },
-			en: { title: 'Convert anything to PDF', desc: 'Turn Publisher, Visio, drawings (ODG), plain text, Apple Pages/Numbers/Keynote and more into PDF, using LibreOffice.', keywords: ['convert to pdf', 'publisher to pdf', 'visio to pdf', 'txt to pdf', 'odg'] }
+			ar: { title: 'تحويل أي ملف إلى PDF', desc: 'حوّل ملفات Publisher وVisio والرسومات (ODG) والنصوص وملفات Apple (Pages وNumbers وKeynote) وغيرها إلى PDF.', keywords: ['تحويل إلى pdf', 'publisher', 'visio', 'odg', 'txt إلى pdf', 'pages'] },
+			en: { title: 'Convert anything to PDF', desc: 'Turn Publisher, Visio, drawings (ODG), plain text, Apple Pages/Numbers/Keynote and more into PDF.', keywords: ['convert to pdf', 'publisher to pdf', 'visio to pdf', 'txt to pdf', 'odg'] }
 		}
 	}),
 	server({
@@ -99,7 +119,7 @@ export const serverTools: Tool[] = [
 		to: ['pdf'],
 		options: [paper, landscape, background],
 		i18n: {
-			ar: { title: 'HTML إلى PDF', desc: 'اطبع صفحة HTML محفوظة إلى PDF بمتصفح Chromium، مع دعم كامل للعربية.', keywords: ['html', 'pdf', 'صفحة ويب'] },
+			ar: { title: 'HTML إلى PDF', desc: 'حوّل صفحة HTML محفوظة إلى PDF، مع دعم كامل للعربية.', keywords: ['html', 'pdf', 'صفحة ويب'] },
 			en: { title: 'HTML to PDF', desc: 'Print a saved HTML page to PDF with Chromium, with full Arabic support.', keywords: ['html', 'pdf', 'web page'] }
 		}
 	}),
@@ -241,8 +261,8 @@ export const serverTools: Tool[] = [
 			{ id: 'target_mb', type: 'number', label: { ar: 'الحجم المطلوب', en: 'Target size' }, default: 2, min: 0.05, max: 500, step: 0.1, unit: 'MB', when: { id: 'mode', in: ['target'] } }
 		],
 		i18n: {
-			ar: { title: 'ضغط PDF قوي', desc: 'ضغط أقوى بـGhostscript، أو اختر الحجم المطلوب (مثلًا ٢ ميجا لرفع الملف على بوابة حكومية).', keywords: ['ضغط pdf', 'تصغير pdf', 'حجم محدد', 'ghostscript'] },
-			en: { title: 'Strong PDF compression', desc: 'Stronger compression with Ghostscript, or pick a target size (e.g. 2 MB for an upload portal).', keywords: ['compress pdf', 'reduce pdf size', 'target size'] }
+			ar: { title: 'ضغط PDF قوي', desc: 'ضغط أقوى، أو اختر الحجم المطلوب (مثلًا 2 ميجابايت لرفع الملف على بوابة حكومية).', keywords: ['ضغط pdf', 'تصغير pdf', 'حجم محدد', 'ghostscript'] },
+			en: { title: 'Strong PDF compression', desc: 'Stronger compression, or pick a target size (e.g. 2 MB for an upload portal).', keywords: ['compress pdf', 'reduce pdf size', 'target size'] }
 		}
 	}),
 	server({
@@ -255,7 +275,8 @@ export const serverTools: Tool[] = [
 			en: { title: 'Repair PDF', desc: 'Try to fix a damaged PDF that won’t open by recovering what can still be read.', keywords: ['repair pdf', 'fix pdf', 'corrupted pdf'] }
 		}
 	}),
-	server({
+	bigOcr(
+		server({
 		id: 'ocr-pdf-server',
 		category: 'ocr',
 		from: ['pdf'],
@@ -277,10 +298,11 @@ export const serverTools: Tool[] = [
 			pdfa
 		],
 		i18n: {
-			ar: { title: 'OCR لملفات PDF الكبيرة', desc: 'اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته (OCRmyPDF)، مع تعديل الصفحات المائلة.', keywords: ['ocr', 'pdf ممسوح', 'بحث في pdf', 'ocrmypdf'] },
-			en: { title: 'OCR for large PDFs', desc: 'Make a scanned PDF searchable and copyable, any number of pages (OCRmyPDF), and straighten tilted pages.', keywords: ['ocr', 'scanned pdf', 'searchable pdf', 'ocrmypdf'] }
+			ar: { title: 'OCR لملفات PDF الكبيرة', desc: 'اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته، مع تعديل الصفحات المائلة.', keywords: ['ocr', 'pdf ممسوح', 'بحث في pdf', 'ocrmypdf'] },
+			en: { title: 'OCR for large PDFs', desc: 'Make a scanned PDF searchable and copyable, any number of pages, and straighten tilted pages.', keywords: ['ocr', 'scanned pdf', 'searchable pdf', 'ocrmypdf'] }
 		}
-	}),
+	})
+	),
 	server({
 		id: 'ebook-convert',
 		category: 'ebook',
@@ -288,8 +310,8 @@ export const serverTools: Tool[] = [
 		to: ['epub', 'azw3', 'mobi', 'fb2', 'docx', 'pdf', 'txt'],
 		options: [{ id: 'to', type: 'select', label: { ar: 'حوّل إلى', en: 'Convert to' }, default: 'epub', choices: EBOOKS }],
 		i18n: {
-			ar: { title: 'محوّل الكتب الإلكترونية', desc: 'حوّل الكتب بين EPUB وKindle (AZW3/MOBI) وFB2 وPDF وWord عبر calibre.', keywords: ['epub', 'kindle', 'mobi', 'azw3', 'كتاب إلكتروني', 'calibre'] },
-			en: { title: 'Ebook converter', desc: 'Convert books between EPUB, Kindle (AZW3/MOBI), FB2, PDF and Word with calibre.', keywords: ['epub', 'kindle', 'mobi', 'azw3', 'ebook', 'calibre'] }
+			ar: { title: 'محوّل الكتب الإلكترونية', desc: 'حوّل الكتب بين EPUB وKindle (AZW3/MOBI) وFB2 وPDF وWord.', keywords: ['epub', 'kindle', 'mobi', 'azw3', 'كتاب إلكتروني', 'calibre'] },
+			en: { title: 'Ebook converter', desc: 'Convert books between EPUB, Kindle (AZW3/MOBI), FB2, PDF and Word.', keywords: ['epub', 'kindle', 'mobi', 'azw3', 'ebook', 'calibre'] }
 		}
 	}),
 	server({
@@ -329,8 +351,8 @@ export const serverTools: Tool[] = [
 		to: ['docx', 'odt', 'md', 'html', 'epub', 'tex', 'rst'],
 		options: [{ id: 'to', type: 'select', label: { ar: 'حوّل إلى', en: 'Convert to' }, default: 'docx', choices: DOCS }],
 		i18n: {
-			ar: { title: 'محوّل المستندات (pandoc)', desc: 'حوّل بين Word وODT وMarkdown وHTML وEPUB وLaTeX، مع اتجاه عربي تلقائي.', keywords: ['pandoc', 'تحويل مستندات', 'docx', 'odt', 'latex', 'markdown'] },
-			en: { title: 'Document converter (pandoc)', desc: 'Convert between Word, ODT, Markdown, HTML, EPUB and LaTeX, with automatic Arabic direction.', keywords: ['pandoc', 'convert documents', 'docx', 'odt', 'latex', 'markdown'] }
+			ar: { title: 'محوّل المستندات', desc: 'حوّل بين Word وODT وMarkdown وHTML وEPUB وLaTeX، مع اتجاه عربي تلقائي.', keywords: ['pandoc', 'تحويل مستندات', 'docx', 'odt', 'latex', 'markdown'] },
+			en: { title: 'Document converter', desc: 'Convert between Word, ODT, Markdown, HTML, EPUB and LaTeX, with automatic Arabic direction.', keywords: ['pandoc', 'convert documents', 'docx', 'odt', 'latex', 'markdown'] }
 		}
 	}),
 	server({
@@ -380,8 +402,8 @@ export const serverTools: Tool[] = [
 			{ ...MEDIA_KBPS, when: { id: 'to', in: ['mp3', 'm4a', 'ogg'] } }
 		],
 		i18n: {
-			ar: { title: 'محوّل الصوت والفيديو (FFmpeg)', desc: 'للملفات الكبيرة والصيغ القديمة: AVI وWMV وFLV و3GP وAMR وWMA إلى MP4 أو MP3 وغيرها، مع الضغط وتغيير الدقة.', keywords: ['ffmpeg', 'avi إلى mp4', 'wmv', 'amr إلى mp3', 'تحويل فيديو', '3gp'] },
-			en: { title: 'Audio & video converter (FFmpeg)', desc: 'For big files and old formats: AVI, WMV, FLV, 3GP, AMR, WMA to MP4, MP3 and more, with compression and resizing.', keywords: ['ffmpeg', 'avi to mp4', 'wmv to mp4', 'amr to mp3', 'video converter', '3gp'] }
+			ar: { title: 'محوّل الصوت والفيديو', desc: 'للملفات الكبيرة والصيغ القديمة: AVI وWMV وFLV و3GP وAMR وWMA إلى MP4 أو MP3 وغيرها، مع الضغط وتغيير الدقة.', keywords: ['ffmpeg', 'avi إلى mp4', 'wmv', 'amr إلى mp3', 'تحويل فيديو', '3gp'] },
+			en: { title: 'Audio & video converter', desc: 'For big files and old formats: AVI, WMV, FLV, 3GP, AMR, WMA to MP4, MP3 and more, with compression and resizing.', keywords: ['ffmpeg', 'avi to mp4', 'wmv to mp4', 'amr to mp3', 'video converter', '3gp'] }
 		}
 	})
 ];

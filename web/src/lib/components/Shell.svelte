@@ -6,6 +6,7 @@
 	import type { Lang } from '../registry/types';
 	import { loadSettings, setTheme, settings } from '../settings.svelte';
 	import { toast } from '../toast.svelte';
+	import Logo from './Logo.svelte';
 	import Ui, { type IconName } from './Ui.svelte';
 
 	/** The app's frame: a rail on tablets and computers, a bottom bar on phones (DESIGN.md §6). */
@@ -47,7 +48,7 @@
 <div class="app" class:focus>
 	<nav class="rail" aria-label={t(lang, 'nav.main')}>
 		<a class="brand" href={at('')} aria-label={t(lang, 'app.name')}>
-			<span class="logo"><Ui name="flask" w="fill" /></span><span class="bname">{t(lang, 'app.name')}</span>
+			<Logo /><span class="bname">{t(lang, 'app.name')}</span>
 		</a>
 		<div class="nav">{@render items()}</div>
 		<button class="iconbtn themebtn" type="button" onclick={() => setTheme(settings.dark ? 'light' : 'dark')} aria-label={t(lang, settings.dark ? 'theme.toLight' : 'theme.toDark')}>

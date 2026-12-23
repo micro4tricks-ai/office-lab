@@ -1971,11 +1971,11 @@
 			],
 			"ar": {
 				"name": "OCR لملفات PDF الممسوحة",
-				"desc": "اجعل الملف الممسوح ضوئيًا قابلًا للبحث والنسخ، أو استخرج نصه (حتى ٢٠ صفحة في المتصفح)."
+				"desc": "اجعل الملف الممسوح ضوئيًا قابلًا للبحث والنسخ، أو استخرج نصه (حتى 20 صفحة)."
 			},
 			"en": {
 				"name": "OCR scanned PDFs",
-				"desc": "Make a scanned PDF searchable and copyable, or get its text (up to 20 pages in the browser)."
+				"desc": "Make a scanned PDF searchable and copyable, or get its text (up to 20 pages)."
 			}
 		},
 		{
@@ -2519,11 +2519,11 @@
 			],
 			"ar": {
 				"name": "Word إلى PDF",
-				"desc": "حوّل مستندات Word وODT وRTF إلى PDF بنفس التنسيق والخطوط العربية، عبر LibreOffice."
+				"desc": "حوّل مستندات Word وODT وRTF إلى PDF بنفس التنسيق والخطوط العربية."
 			},
 			"en": {
 				"name": "Word to PDF",
-				"desc": "Turn Word, ODT and RTF documents into PDF with their layout and Arabic fonts, using LibreOffice."
+				"desc": "Turn Word, ODT and RTF documents into PDF with their layout and Arabic fonts."
 			}
 		},
 		{
@@ -2614,11 +2614,11 @@
 			],
 			"ar": {
 				"name": "تحويل أي ملف إلى PDF",
-				"desc": "حوّل ملفات Publisher وVisio والرسومات (ODG) والنصوص وملفات Apple (Pages وNumbers وKeynote) وغيرها إلى PDF، عبر LibreOffice."
+				"desc": "حوّل ملفات Publisher وVisio والرسومات (ODG) والنصوص وملفات Apple (Pages وNumbers وKeynote) وغيرها إلى PDF."
 			},
 			"en": {
 				"name": "Convert anything to PDF",
-				"desc": "Turn Publisher, Visio, drawings (ODG), plain text, Apple Pages/Numbers/Keynote and more into PDF, using LibreOffice."
+				"desc": "Turn Publisher, Visio, drawings (ODG), plain text, Apple Pages/Numbers/Keynote and more into PDF."
 			}
 		},
 		{
@@ -2634,7 +2634,7 @@
 			],
 			"ar": {
 				"name": "HTML إلى PDF",
-				"desc": "اطبع صفحة HTML محفوظة إلى PDF بمتصفح Chromium، مع دعم كامل للعربية."
+				"desc": "حوّل صفحة HTML محفوظة إلى PDF، مع دعم كامل للعربية."
 			},
 			"en": {
 				"name": "HTML to PDF",
@@ -2744,11 +2744,11 @@
 			],
 			"ar": {
 				"name": "ضغط PDF قوي",
-				"desc": "ضغط أقوى بـGhostscript، أو اختر الحجم المطلوب (مثلًا ٢ ميجا لرفع الملف على بوابة حكومية)."
+				"desc": "ضغط أقوى، أو اختر الحجم المطلوب (مثلًا 2 ميجابايت لرفع الملف على بوابة حكومية)."
 			},
 			"en": {
 				"name": "Strong PDF compression",
-				"desc": "Stronger compression with Ghostscript, or pick a target size (e.g. 2 MB for an upload portal)."
+				"desc": "Stronger compression, or pick a target size (e.g. 2 MB for an upload portal)."
 			}
 		},
 		{
@@ -2782,11 +2782,11 @@
 			],
 			"ar": {
 				"name": "OCR لملفات PDF الكبيرة",
-				"desc": "اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته (OCRmyPDF)، مع تعديل الصفحات المائلة."
+				"desc": "اجعل ملف PDF الممسوح ضوئيًا قابلًا للبحث والنسخ مهما كان عدد صفحاته، مع تعديل الصفحات المائلة."
 			},
 			"en": {
 				"name": "OCR for large PDFs",
-				"desc": "Make a scanned PDF searchable and copyable, any number of pages (OCRmyPDF), and straighten tilted pages."
+				"desc": "Make a scanned PDF searchable and copyable, any number of pages, and straighten tilted pages."
 			}
 		},
 		{
@@ -2810,11 +2810,11 @@
 			],
 			"ar": {
 				"name": "محوّل الكتب الإلكترونية",
-				"desc": "حوّل الكتب بين EPUB وKindle (AZW3/MOBI) وFB2 وPDF وWord عبر calibre."
+				"desc": "حوّل الكتب بين EPUB وKindle (AZW3/MOBI) وFB2 وPDF وWord."
 			},
 			"en": {
 				"name": "Ebook converter",
-				"desc": "Convert books between EPUB, Kindle (AZW3/MOBI), FB2, PDF and Word with calibre."
+				"desc": "Convert books between EPUB, Kindle (AZW3/MOBI), FB2, PDF and Word."
 			}
 		},
 		{
@@ -2897,11 +2897,11 @@
 				"org"
 			],
 			"ar": {
-				"name": "محوّل المستندات (pandoc)",
+				"name": "محوّل المستندات",
 				"desc": "حوّل بين Word وODT وMarkdown وHTML وEPUB وLaTeX، مع اتجاه عربي تلقائي."
 			},
 			"en": {
-				"name": "Document converter (pandoc)",
+				"name": "Document converter",
 				"desc": "Convert between Word, ODT, Markdown, HTML, EPUB and LaTeX, with automatic Arabic direction."
 			}
 		},
@@ -2987,11 +2987,11 @@
 				"mka"
 			],
 			"ar": {
-				"name": "محوّل الصوت والفيديو (FFmpeg)",
+				"name": "محوّل الصوت والفيديو",
 				"desc": "للملفات الكبيرة والصيغ القديمة: AVI وWMV وFLV و3GP وAMR وWMA إلى MP4 أو MP3 وغيرها، مع الضغط وتغيير الدقة."
 			},
 			"en": {
-				"name": "Audio & video converter (FFmpeg)",
+				"name": "Audio & video converter",
 				"desc": "For big files and old formats: AVI, WMV, FLV, 3GP, AMR, WMA to MP4, MP3 and more, with compression and resizing."
 			}
 		},

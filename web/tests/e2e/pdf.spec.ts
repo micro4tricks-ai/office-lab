@@ -143,13 +143,58 @@ test.describe('pdf tools', () => {
 		await run(page, 'unlock-pdf', [pdf('locked.pdf')], (p) => p.getByLabel('Password (if any)').fill('1234'));
 		expect((await open((await grab(page)).bytes)).getPageCount()).toBe(1);
 
+		// A wrong password is asked for again in the same place, and the right one finishes the job.
 		await run(page, 'unlock-pdf', [pdf('locked.pdf')], (p) => p.getByLabel('Password (if any)').fill('wrong'));
-		await expect(page.getByRole('alert')).toContainText('password-protected');
+		await expect(page.getByRole('alert')).toContainText('protected with a password');
+		await page.getByTestId('pdf-password').fill('again wrong');
+		await page.getByTestId('pdf-open').click();
+		await expect(page.getByRole('alert')).toContainText('not right');
+		await page.getByTestId('pdf-password').fill('1234');
+		await page.getByTestId('pdf-open').click();
+		expect((await open((await grab(page)).bytes)).getPageCount()).toBe(1);
 	});
 
-	test('a locked file in another tool asks for the password', async ({ page }) => {
+	test('a locked file in another tool asks for the password there, and goes on with it', async ({ page }) => {
 		await run(page, 'rotate-pdf', [pdf('locked.pdf')]);
-		await expect(page.getByRole('alert')).toContainText('password-protected');
+		await expect(page.getByRole('alert')).toContainText('protected with a password');
+		await page.getByTestId('pdf-password').fill('1234');
+		await page.getByTestId('pdf-open').click();
+		const turned = await open((await grab(page)).bytes);
+		expect(turned.getPageCount()).toBe(1);
+		expect(turned.getPage(0).getRotation().angle).toBe(90);
+	});
+
+	test('a damaged or locked file among files to merge is named, and the others merge without it', async ({ page }) => {
+		await run(page, 'merge-pdf', [fx('wrong.pdf'), pdf('text3.pdf'), pdf('locked.pdf'), pdf('photo.pdf')]);
+		await expect(page.getByRole('alert').filter({ hasText: 'damaged' })).toHaveCount(1);
+		await expect(page.getByRole('alert').filter({ hasText: 'Protected with a password' })).toHaveCount(1);
+		await page.getByTestId('run').click();
+		await expect(page.locator('[data-status="waiting"], [data-status="working"]')).toHaveCount(0, { timeout: 60_000 });
+		expect((await open((await grab(page)).bytes)).getPageCount()).toBe(4);
+	});
+
+	test('a PDF cut short is called damaged, alone and among files to merge (never a blank success)', async ({ page }) => {
+		// A download that stopped: the first third of a real file.
+		const whole = readFileSync(pdf('photo.pdf'));
+		const cut = { name: 'cut.pdf', mimeType: 'application/pdf', buffer: whole.subarray(0, Math.floor(whole.length / 3)) };
+		await page.goto('en/compress-pdf/');
+		await page.getByTestId('file-input').setInputFiles(cut);
+		await page.getByTestId('run').click();
+		await expect(page.getByRole('alert')).toContainText('damaged', { timeout: 30_000 });
+
+		await page.goto('en/merge-pdf/');
+		await page.getByTestId('file-input').setInputFiles([{ name: 'text3.pdf', mimeType: 'application/pdf', buffer: readFileSync(pdf('text3.pdf')) }, cut]);
+		await page.getByTestId('run').click();
+		await expect(page.getByRole('alert').filter({ hasText: 'damaged' })).toHaveCount(1, { timeout: 30_000 });
+	});
+
+	test('a locked file in the signing editor asks for the password first, then opens the pages', async ({ page }) => {
+		await page.goto('en/sign-pdf/');
+		await page.getByTestId('file-input').setInputFiles(pdf('locked.pdf'));
+		await expect(page.getByRole('alert')).toContainText('protected with a password', { timeout: 30_000 });
+		await page.getByTestId('pdf-password').fill('1234');
+		await page.getByTestId('pdf-open').click();
+		await expect(page.getByRole('img', { name: 'Page 1 of 1' })).toBeVisible({ timeout: 30_000 });
 	});
 
 	test('edit and wipe metadata', async ({ page }) => {
@@ -314,9 +359,14 @@ test('saved signature: save once, reuse after a reload, delete (roadmap Stage 2.
 	await page.goto('en/sign-pdf/');
 	await page.getByTestId('file-input').setInputFiles(pdf('text3.pdf'));
 	await expect(page.getByRole('img', { name: 'Page 1 of 3' })).toBeVisible({ timeout: 30_000 });
-	await page.getByTestId('save-signature').setInputFiles(fx('images/alpha.png'));
-	await page.getByRole('button', { name: 'Use saved signature' }).click();
+	// Nothing to save before a signature exists: the offer comes with the picture just placed.
+	await expect(page.getByText('Save your signature')).toHaveCount(0);
+	await page.getByTestId('place-image').setInputFiles(fx('images/alpha.png'));
 	await expect(page.getByTestId('placed-item')).toHaveCount(1);
+	await page.getByTestId('keep-signature').click();
+	await expect(page.getByText('Saved on this device.')).toBeVisible();
+	await page.getByRole('button', { name: 'Use saved signature' }).click();
+	await expect(page.getByTestId('placed-item')).toHaveCount(2);
 
 	// Still there after a reload: it lives in this browser (IndexedDB), not on a server.
 	await page.reload();
@@ -324,8 +374,8 @@ test('saved signature: save once, reuse after a reload, delete (roadmap Stage 2.
 	await expect(page.getByRole('button', { name: 'Use saved signature' })).toBeVisible({ timeout: 30_000 });
 	await page.getByRole('button', { name: 'Delete saved assets' }).click();
 	await expect(page.getByRole('button', { name: 'Use saved signature' })).toHaveCount(0);
-	await expect(page.getByText('Save your signature')).toBeVisible();
 	await page.reload();
 	await page.getByTestId('file-input').setInputFiles(pdf('text3.pdf'));
-	await expect(page.getByText('Save your signature')).toBeVisible({ timeout: 30_000 });
+	await expect(page.getByRole('img', { name: 'Page 1 of 3' })).toBeVisible({ timeout: 30_000 });
+	await expect(page.getByRole('button', { name: 'Use saved signature' })).toHaveCount(0);
 });

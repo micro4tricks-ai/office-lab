@@ -56,7 +56,7 @@ export async function imagesToPdf(images: ImageData[], quality = 0.9): Promise<U
 		const h = (img.height * 72) / 96;
 		doc.addPage([w, h]).drawImage(embedded, { x: 0, y: 0, width: w, height: h });
 	}
-	doc.setProducer('Office Lab');
-	doc.setCreator('Office Lab');
+	doc.setProducer('Rozma');
+	doc.setCreator('Rozma');
 	return doc.save();
 }

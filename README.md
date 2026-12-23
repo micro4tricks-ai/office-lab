@@ -28,7 +28,7 @@
 - [x] المرحلة 0: الفحص والتجربة على المنصات الثلاث ([النتيجة وجدول الأدوات الـ114](docs/APPS-STAGE-0.md))
 - [x] المرحلة 1: تصميم جديد للبرنامج
 - [x] المرحلة 2: ماسح ضوئي بالكاميرا ينتج PDF
-- [ ] المرحلة 3 (جارية): برنامج ويندوز ولينكس، ومنه تحويل Word وExcel وPowerPoint والكتب دون إنترنت. تم حتى الآن: حزم المحرّكات، وفتح الملفات والمجلدات كاملة من خارج البرنامج، والقائمة عند النقر بالزر الأيمن، وعدة نوافذ، ونقل صور الهاتف إلى الكمبيوتر برمز QR. بقي: التحديثات، والتوقيع، والتجربة على أجهزة نظيفة.
+- [x] المرحلة 3: برنامج ويندوز ولينكس، ومنه تحويل Word وExcel وPowerPoint والكتب دون إنترنت ببرامج مساعدة تُنزَّل من داخله، وفتح الملفات والمجلدات كاملة، والقائمة عند النقر بالزر الأيمن، وعدة نوافذ، ونقل صور الهاتف برمز QR، وتنزيل نماذج الذكاء الاصطناعي، والتحديث من داخل البرنامج بعد إذنك. جُرّب التثبيت والعمل دون إنترنت والتحديث والإزالة على أجهزة نظيفة.
 - [ ] المرحلة 4: تطبيق أندرويد
 - [ ] المرحلة 5: الإصدار الأول
 
@@ -57,7 +57,7 @@ It runs on your own device, **offline and without an account**, and never upload
 - **Audio and video:** MP4, MP3, compress, trim, rotate, GIF.
 - **Office helpers:** amounts in Arabic words, Hijri dates, a tax calculator for any rate, QR codes, barcodes, WhatsApp chat to PDF.
 
-Now in progress: the Windows and Linux programs with offline Word, Excel, PowerPoint and ebook conversion (engine packs, opening whole folders, right-click actions, several windows and phone photos to the PC by QR are done; updates, signing and clean-machine checks are left). After that: the Android app, then the first release. See the [apps roadmap](office-lab-apps-roadmap.md) and the [stage 0 report with all 114 tools](docs/APPS-STAGE-0.md) (Arabic).
+Done: the Windows and Linux programs with offline Word, Excel, PowerPoint and ebook conversion (helper programs and AI models downloaded from inside the app, whole folders, right-click actions, several windows, phone photos to the PC by QR, updates that ask first); install, offline use, update and uninstall were checked on clean machines. Next: the Android app, then the first release. See the [apps roadmap](office-lab-apps-roadmap.md) and the [stage 0 report with all 114 tools](docs/APPS-STAGE-0.md) (Arabic).
 
 ### Build from source
 

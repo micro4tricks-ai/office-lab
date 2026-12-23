@@ -20,7 +20,7 @@ test.skipIf(!dir || !existsSync(join(dir, 'list.json')))('SmartDoc: how often an
 		const rgba = cv.matFromArray(it.h, it.w, cv.CV_8UC4, []);
 		rgba.data.set(readFileSync(join(dir, it.file)));
 		const t = performance.now();
-		const found = findPage(cv, rgba);
+		const found = findPage(cv, rgba, Number(process.env.SEARCH) || undefined);
 		const ms = performance.now() - t;
 		const quad = found && refine(cv, rgba, found.quad);
 		rgba.delete();

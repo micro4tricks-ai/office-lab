@@ -46,9 +46,14 @@ export type HomeTool = ToolEntry & { tool: Tool };
 export function homeTools(cfg: SiteConfig = BUNDLED, all: Tool[] = registry): HomeTool[] {
 	const byId = new Map(all.map((t) => [t.id, t]));
 	return cfg.tools
-		.filter((e) => e.enabled && byId.has(e.id) && CATEGORIES.includes(e.category))
+		.filter((e) => e.enabled && byId.has(e.id) && !byId.get(e.id)!.mergedInto && CATEGORIES.includes(e.category))
 		.sort((a, b) => a.order - b.order)
-		.map((e) => ({ ...e, tool: byId.get(e.id)! }));
+		.map((e) => {
+			const tool = byId.get(e.id)!;
+			// The apps do some of the server's work themselves.
+			const told = tool.absorbs ? { ar: { ...e.ar, desc: tool.i18n.ar.desc }, en: { ...e.en, desc: tool.i18n.en.desc } } : {};
+			return { ...e, ...told, runsOn: tool.runtime === 'browser' ? 'device' : e.runsOn, tool };
+		});
 }
 
 /**

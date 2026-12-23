@@ -1,7 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { droppedFiles, visibleFiles } from '../folders';
 	import { t } from '../i18n';
+	import { takes } from '../suggest';
 	import type { Lang } from '../registry/types';
+	import { platform } from '../platform';
+	import { say } from '../toast.svelte';
 	import Tile from './Tile.svelte';
 	import Ui from './Ui.svelte';
 
@@ -29,12 +33,25 @@
 	let over = $state(false);
 	let depth = 0;
 
-	function drop(e: DragEvent) {
+	/** From a folder only what the tool takes is picked out; files chosen one by one are all shown, with the reason if refused. */
+	const list = $derived(accept.split(',').map((a) => a.trim().replace(/^\./, '')).filter(Boolean));
+	function fromFolder(files: File[]) {
+		const fit = visibleFiles(files).filter((f) => !list.length || takes(list, f));
+		if (fit.length) onfiles(multiple ? fit : fit.slice(0, 1));
+		else say(t(lang, 'drop.noneFit'));
+	}
+	let folder = $state<HTMLInputElement>();
+	let canFolder = $state(false);
+	onMount(() => (canFolder = platform() !== 'android' && 'webkitdirectory' in document.createElement('input') && matchMedia('(hover: hover)').matches));
+
+	async function drop(e: DragEvent) {
 		e.preventDefault();
 		over = false;
 		depth = 0;
-		const files = [...(e.dataTransfer?.files ?? [])];
-		if (files.length) onfiles(multiple ? files : files.slice(0, 1));
+		const folders = [...(e.dataTransfer?.items ?? [])].some((i) => i.webkitGetAsEntry?.()?.isDirectory);
+		const files = await droppedFiles(e.dataTransfer);
+		if (folders) fromFolder(files);
+		else if (files.length) onfiles(multiple ? files : files.slice(0, 1));
 	}
 
 	// Files chosen before hydration finished would otherwise be ignored.
@@ -69,6 +86,10 @@
 	<p class="h1">{t(lang, multiple ? 'drop.titleMany' : 'drop.title')}</p>
 	<p class="muted">{t(lang, 'drop.or')}</p>
 	<button class="btn act big" type="button" onclick={() => input.click()}><Ui name="folder-open" w="fill" />{t(lang, multiple ? 'drop.pick' : 'drop.pickOne')}</button>
+	{#if multiple && canFolder}
+		<button class="btn ghost" type="button" onclick={() => folder?.click()}><Ui name="folder-simple" />{t(lang, 'drop.folder')}</button>
+		<input bind:this={folder} class="visually-hidden" type="file" webkitdirectory tabindex="-1" aria-hidden="true" onchange={(e) => { const f = [...(e.currentTarget.files ?? [])]; e.currentTarget.value = ''; if (f.length) fromFolder(f); }} data-testid="folder-input" />
+	{/if}
 	<p class="help">{t(lang, 'drop.accepts', { formats, mb: maxMB })}</p>
 	<input bind:this={input} class="visually-hidden" type="file" tabindex="-1" aria-hidden="true" {accept} {multiple} onchange={picked} data-testid="file-input" />
 </div>

@@ -1,0 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { launch, fx, timed } from './app.mjs';
+const a = await launch({ width: 1366, height: 768 }); const p = a.page;
+await a.go('ar/compress-image/');
+const buf = readFileSync(fx('pdf/photo-src.jpg'));
+await p.getByTestId('file-input').setInputFiles(Array.from({ length: 20 }, (_, i) => ({ name: `صورة ${i + 1}.jpg`, mimeType: 'image/jpeg', buffer: buf })));
+await p.waitForTimeout(1000); await a.shot('j6-1-20-photos');
+const t = performance.now(); await p.getByTestId('run').click();
+await p.waitForFunction(() => !document.querySelector('.prog') && document.querySelector('.done, .results, [class*=result]'), null, { timeout: 60000 }).catch(() => console.log('no end seen'));
+console.log('ms', Math.round(performance.now() - t)); await p.waitForTimeout(800); await a.shot('j6-2-after');
+console.log((await p.locator('.page').innerText()).replace(/\n+/g, ' | ').slice(0, 900));
+await a.close();

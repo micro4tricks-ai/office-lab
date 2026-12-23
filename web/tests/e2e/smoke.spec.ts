@@ -12,14 +12,14 @@ test('root sends visitors to Arabic', async ({ page }) => {
 
 test('home works in both languages, switched in Settings and remembered', async ({ page }) => {
 	await page.goto('ar/');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('المعمل');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('روزمة');
 	await page.goto('ar/settings/');
 	await page.getByRole('link', { name: 'English' }).click();
 	await expect(page).toHaveURL(/\/en\/settings\/$/);
 	await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 	await page.goto('./');
 	await expect(page).toHaveURL(/\/en\/$/);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Office Lab');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rozma');
 });
 
 test('search finds tools by name first, then close ones', async ({ page }) => {
@@ -36,8 +36,13 @@ test('search: "/" focuses it, Arabic spellings and the other language match', as
 	const phone = process.env.APP_SHELL === 'android'; // no keyboard shortcuts there
 	await page.goto('ar/', { waitUntil: 'networkidle' }); // the key works once the page's scripts run
 	if (!phone) {
+		// With a mouse and keyboard, typing lands in search as soon as Home opens.
+		if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+			await expect(page.getByRole('searchbox')).toBeFocused();
+		}
 		await page.keyboard.press('/');
 		await expect(page.getByRole('searchbox')).toBeFocused();
+		await expect(page.getByRole('searchbox')).toHaveValue(''); // the shortcut types nothing
 	}
 	await page.getByRole('searchbox').fill('اضافه صوره'); // «إضافة … صورة» written without hamza and with ه
 	await expect(page.getByRole('link', { name: 'إضافة نص أو صورة إلى PDF' })).toBeVisible();
@@ -48,7 +53,9 @@ test('search: "/" focuses it, Arabic spellings and the other language match', as
 test('every tool is on Home once, with its own icon that loads', async ({ page }) => {
 	await page.goto('en/', { waitUntil: 'networkidle' });
 	const cells = page.locator('.shelves [data-tool]');
-	await expect(cells).toHaveCount(114);
+	// The apps show two pairs of look-alike tools as one tool each.
+	const inApp = !!(process.env.APP_EXECUTABLE || process.env.APP_SHELL || process.env.APP_NAME) || (await page.evaluate(() => location.protocol === 'app:'));
+	await expect(cells).toHaveCount(inApp ? 112 : 114);
 	const broken = await page.locator('.shelves [data-tool] img').evaluateAll(async (imgs) => {
 		const bad: string[] = [];
 		for (const i of imgs as HTMLImageElement[]) {
@@ -58,9 +65,11 @@ test('every tool is on Home once, with its own icon that loads', async ({ page }
 	});
 	expect(broken).toEqual([]);
 	const srcs = await page.locator('.shelves [data-tool] img').evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src));
-	expect(new Set(srcs).size).toBe(114);
+	expect(new Set(srcs).size).toBe(inApp ? 112 : 114);
+	// A phone keeps the type tabs behind "All tools".
+	if (await page.getByTestId('all-tools').isVisible()) await page.getByTestId('all-tools').click();
 	await page.getByRole('button', { name: 'PDF', exact: true }).click();
-	await expect(cells).toHaveCount(43);
+	await expect(cells).toHaveCount(inApp ? 42 : 43);
 });
 
 test('give a file first: suggestions, then the tool opens with it loaded', async ({ page }) => {
@@ -85,25 +94,30 @@ test('suggestions for an image, an Excel file and a mixed set', async ({ page })
 	await input.setInputFiles(fixture('pdf/photo-src.jpg'));
 	await expect(links.first()).toHaveAccessibleName('Compress images');
 	await input.setInputFiles(fixture('data/sales.xlsx'));
-	await expect(links.first()).toHaveAccessibleName('Excel to CSV'); // Excel to PDF first when a server is there
+	await expect(links.first()).toHaveAccessibleName(/^Excel to (CSV|PDF)/); // PDF first where LibreOffice can be had: the server, the desktop app
 	await input.setInputFiles([fixture('pdf/text3.pdf'), fixture('pdf/photo-src.jpg')]);
 	await expect(links.filter({ hasText: 'Make a ZIP' }).or(page.locator('.suggest [data-tool="create-zip"]'))).toHaveCount(1);
 	await expect(page.locator('.suggest [data-tool="merge-pdf"]')).toHaveCount(0);
 });
 
-test('phones: "Take photo" opens the rear camera; scan to PDF and extract text come first', async ({ page, isMobile }) => {
+test('Home has a door to the scanner; a phone starts from the job and still reaches every tool', async ({ page }) => {
 	await page.goto('en/', { waitUntil: 'networkidle' });
-	const cam = page.getByRole('button', { name: 'Take photo' });
-	if (!isMobile) {
-		await expect(cam).toBeHidden(); // computers with a mouse have no camera button
-		return;
+	await expect(page.getByRole('button', { name: 'Take photo' })).toHaveCount(0); // it looked like the scanner and was not
+	if (await page.getByTestId('all-tools').isVisible()) {
+		// Design B: eight job cards; the shelves wait behind a card or "All tools".
+		await expect(page.locator('[data-job]')).toHaveCount(8);
+		await expect(page.locator('.shelves')).toBeHidden();
+		await page.locator('[data-job="pages"]').click();
+		await expect(page.locator('.shelves [data-tool="merge-pdf"]')).toBeVisible();
+		await expect(page.locator('.shelves [data-tool="compress-image"]')).toHaveCount(0);
+		await page.goBack();
+		await expect(page.locator('[data-job]').first()).toBeVisible();
+		await page.getByTestId('all-tools').click();
+		await expect(page.locator('.shelves [data-tool="compress-image"]')).toBeVisible();
+		await page.goBack();
 	}
-	await expect(cam).toBeVisible();
-	await expect(page.getByTestId('home-camera-input')).toHaveAttribute('capture', 'environment');
-	await page.getByTestId('home-camera-input').setInputFiles(fixture('pdf/photo-src.jpg'));
-	const links = page.getByRole('region', { name: 'Suggested tools for your file' }).getByRole('link');
-	await expect(links.nth(0)).toHaveAccessibleName('Images to PDF');
-	await expect(links.nth(1)).toHaveAccessibleName('Image to text (OCR)');
+	await page.getByTestId('scan-door').click();
+	await expect(page).toHaveURL(/\/en\/scan\/$/);
 });
 
 test('appearance: dark is remembered, "System" follows the device', async ({ page }) => {
@@ -121,10 +135,21 @@ test('My files: a result is kept, opened again in another tool, and deleted', as
 	await page.getByTestId('file-input').setInputFiles(fixture('pdf/text3.pdf'));
 	await page.getByTestId('run').click();
 	await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 30_000 });
-	await expect(async () => {
-		await page.goto('en/files/');
-		await expect(page.getByTestId('my-file')).toHaveCount(1, { timeout: 2000 });
-	}).toPass();
+	// The copy is written just after the result shows: leaving in that very moment would lose it.
+	const kept = () =>
+		page.evaluate(async () => {
+			if (!(await indexedDB.databases()).some((d) => d.name === 'office-lab-files')) return 0;
+			return new Promise<number>((done) => {
+				const open = indexedDB.open('office-lab-files');
+				open.onsuccess = () => {
+					const n = open.result.transaction('list').objectStore('list').count();
+					n.onsuccess = () => (open.result.close(), done(n.result));
+				};
+			});
+		});
+	await expect.poll(kept, { timeout: 30_000 }).toBe(1);
+	await page.goto('en/files/');
+	await expect(page.getByTestId('my-file')).toHaveCount(1, { timeout: 20_000 });
 	await page.getByTestId('my-file').getByRole('button', { name: /^Open/ }).click();
 	await page.getByRole('dialog').getByRole('link', { name: 'Compress PDF' }).click();
 	await expect(page).toHaveURL(/\/en\/compress-pdf\/$/);
@@ -210,7 +235,7 @@ test('download all as ZIP with two outputs', async ({ page }) => {
 	await page.getByTestId('run').click();
 	const dl = page.waitForEvent('download');
 	await page.getByRole('button', { name: 'Save all (ZIP)' }).click();
-	expect((await dl).suggestedFilename()).toBe('office-lab.zip');
+	expect((await dl).suggestedFilename()).toBe('rozma.zip');
 });
 
 for (const path of ['ar/', 'en/', 'ar/txt-to-html/', 'ar/files/', 'ar/pipelines/', 'ar/settings/', 'ar/scan/', 'en/licenses/']) {

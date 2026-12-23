@@ -3,6 +3,7 @@
 	import { errorVars } from '../config';
 	import { downloadFile } from '../download';
 	import { t } from '../i18n';
+	import { IS_APP } from '../platform';
 	import { sendToServer } from '../remote';
 	import { ConvertError, type FileData, type Lang, type Options, type Tool } from '../registry/types';
 
@@ -35,7 +36,7 @@
 			if (out.type.startsWith('image/')) preview = URL.createObjectURL(new Blob([out.bytes as BlobPart], { type: out.type }));
 		} catch (err) {
 			const code = err instanceof ConvertError ? err.code : 'unknown';
-			error = code === 'options' ? t(lang, 'w.web.badUrl') : t(lang, `err.${code}`, errorVars());
+			error = code === 'options' ? t(lang, 'w.web.badUrl') : IS_APP && code === 'offline' ? t(lang, 'w.web.unreachable') : t(lang, `err.${code}`, errorVars());
 		} finally {
 			busy = false;
 		}
@@ -64,7 +65,7 @@
 	<div class="w-row">
 		<button class="btn btn-primary" type="submit" disabled={busy}>{t(lang, busy ? 'w.web.working' : 'w.web.go')}</button>
 	</div>
-	<p class="hint">{t(lang, 'w.web.note')}</p>
+	<p class="hint">{t(lang, IS_APP ? 'w.web.noteApp' : 'w.web.note')}</p>
 </form>
 
 <div aria-live="polite">

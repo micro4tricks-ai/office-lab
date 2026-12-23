@@ -1,4 +1,8 @@
-"""Writes the table of every tool by platform into docs/APPS-STAGE-0.md (stage 0, apps roadmap)."""
+"""Writes the table of every tool by platform into docs/APPS-STAGE-0.md.
+
+First written in stage 0 from estimates; the desktop column holds real results since stage 3
+(helper programs and AI models are downloaded from inside the app). The Android column is stage 4's.
+"""
 import json
 from pathlib import Path
 
@@ -9,8 +13,8 @@ OK, WORK, NO = "✅ تعمل", "🔧 تحتاج شغلًا", "❌ غير ممك�
 ENGINE = {}
 for ids, engine in {
     "word-to-pdf excel-to-pdf powerpoint-to-pdf convert-to-pdf pdf-to-pdfa": "LibreOffice",
-    "html-to-pdf url-to-pdf url-to-image": "متصفح التطبيق نفسه (دون تنزيل)",
-    "pdf-to-word pdf-to-excel": "حزمة Python (غير مذكورة في الخطة)",
+    "html-to-pdf url-to-pdf url-to-image": "",
+    "pdf-to-word pdf-to-excel": "Python مع pdf2docx وpdfplumber",
     "compress-pdf-strong repair-pdf": "Ghostscript وqpdf",
     "ocr-pdf-server": "OCRmyPDF",
     "ebook-convert epub-to-pdf pdf-to-epub mobi-to-epub": "Calibre",
@@ -20,7 +24,14 @@ for ids, engine in {
     for i in ids.split():
         ENGINE[i] = engine
 
-MODEL = {"translate-document": "نموذج ترجمة 118 MB لكل اتجاه", "remove-background": "نموذج 7 MB", "upscale-image": "نموذج 5 MB"}
+# Known faults, said in the table itself.
+FAULT = {
+    "pdf-to-word": "عيب معروف: نص الصفحة المدوَّرة يضيع",
+    "remove-background": "وضع «أي شيء» يفشل على بعض بطاقات الرسوم",
+}
+MERGED = {"compress-pdf-strong": "ضغط PDF", "ocr-pdf-server": "استخراج النص من PDF"}
+
+MODEL = {"translate-document": "235 MB", "remove-background": "121 MB", "upscale-image": "5 MB"}
 ANDROID = {
     "hijri-date": "التحويل يعمل، لكن اسم الشهر يظهر ميلاديًا",
     "markdown-to-pdf": "المعاينة تعمل، والطباعة وحفظ PDF لا يعملان بعد",
@@ -32,19 +43,24 @@ rows, count = [], {"d": {}, "a": {}}
 for t in tools:
     i, name = t["id"], t["ar"]["name"]
     if i in ENGINE:
-        d, a, why = WORK, NO, f"سطح المكتب: {ENGINE[i]}"
+        d, a = OK, NO
+        why = f"الحاسوب: ببرنامج مساعد يُنزَّل من داخل التطبيق ({ENGINE[i]})" if ENGINE[i] else "الحاسوب: بمتصفح التطبيق نفسه"
         if i in URL:
             why += ". تحتاج إنترنت بطبيعتها لفتح الصفحة"
         elif i == "html-to-pdf":
             a, why = WORK, why + ". أندرويد: ممكنة عبر طباعة النظام"
+        if i in MERGED:
+            why += f". في التطبيقات صارت اختيارًا داخل «{MERGED[i]}»"
     elif i in MODEL:
-        d = a = WORK
-        why = f"تعمل فعلًا عند وجود النموذج؛ الناقص هو شاشة تنزيله ({MODEL[i]})"
+        d, a = OK, WORK
+        why = f"الحاسوب: النموذج يُنزَّل من داخل التطبيق ({MODEL[i]}). أندرويد: شاشة التنزيل لم تُبنَ بعد"
     else:
         d, a = OK, WORK if i in ANDROID else OK
         why = f"أندرويد: {ANDROID[i]}" if i in ANDROID else ""
     for k, v in (("d", d), ("a", a)):
         count[k][v] = count[k].get(v, 0) + 1
+    if i in FAULT:
+        why = f"{why}. {FAULT[i]}" if why else FAULT[i]
     rows.append(f"| {len(rows) + 1} | {name} | {d} | {a} | {why} |")
 
 total = ["| | ويندوز ولينكس | أندرويد |", "|---|---|---|"]

@@ -63,8 +63,8 @@ export const ocrTools: Tool[] = [
 		to: ['txt', 'pdf'],
 		maxMB: 100,
 		i18n: {
-			ar: { title: 'OCR لملفات PDF الممسوحة', desc: 'اجعل الملف الممسوح ضوئيًا قابلًا للبحث والنسخ، أو استخرج نصه (حتى ٢٠ صفحة في المتصفح).', keywords: ['ocr', 'pdf ممسوح', 'scanned pdf', 'pdf قابل للبحث'] },
-			en: { title: 'OCR scanned PDFs', desc: 'Make a scanned PDF searchable and copyable, or get its text (up to 20 pages in the browser).', keywords: ['ocr', 'scanned pdf', 'searchable pdf'] }
+			ar: { title: 'OCR لملفات PDF الممسوحة', desc: 'اجعل الملف الممسوح ضوئيًا قابلًا للبحث والنسخ، أو استخرج نصه (حتى 20 صفحة).', keywords: ['ocr', 'pdf ممسوح', 'scanned pdf', 'pdf قابل للبحث'] },
+			en: { title: 'OCR scanned PDFs', desc: 'Make a scanned PDF searchable and copyable, or get its text (up to 20 pages).', keywords: ['ocr', 'scanned pdf', 'searchable pdf'] }
 		}
 	})
 ];

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">المعمل</string>
-    <string name="title_activity_main">المعمل</string>
-    <string name="package_name">io.github.micro4tricks_ai.officelab</string>
-    <string name="custom_url_scheme">io.github.micro4tricks_ai.officelab</string>
+    <string name="app_name">روزمة</string>
+    <string name="title_activity_main">روزمة</string>
+    <string name="package_name">io.github.micro4tricks_ai.rozma</string>
+    <string name="custom_url_scheme">io.github.micro4tricks_ai.rozma</string>
 </resources>

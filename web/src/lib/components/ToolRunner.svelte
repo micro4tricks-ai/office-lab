@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
-	import { takeHandoff } from '../handoff';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { handOff, takeHandoff, takeWanted } from '../handoff';
 	import { fileIcon } from '../file-icon';
 	import { formatSize, pageCount, t } from '../i18n';
-	import { formatList } from '../registry/tools';
+	import { optionsOf } from '../registry/merged';
+	import { formatList, runTool } from '../registry/tools';
 	import type { FormValues, Lang, OptionSpec, Options, PagePlan, Placement, Tool } from '../registry/types';
 	import { ConvertError } from '../registry/types';
 	import { prepare } from '../workers/prepare';
@@ -12,6 +15,9 @@
 	import { keepResults, loadRecent, recent, recentFile, type Recent } from '../recent.svelte';
 	import { saveAll } from '../save';
 	import { reportRun } from '../stats';
+	import { platform } from '../platform';
+	import { chooseFolder, saveInto, showFolder, taskbar, type Folder } from '../platform/desktop';
+	import { say } from '../toast.svelte';
 	import { takes } from '../suggest';
 	import { actionOf } from '../tools-ui';
 	import DonePanel from './DonePanel.svelte';
@@ -25,7 +31,15 @@
 	import Ui from './Ui.svelte';
 
 	/** A file tool from start to end: choose, set, run, result. `stage` is the big pane, `side` the options. */
-	let { tool, lang, cta = $bindable(false) }: { tool: Tool; lang: Lang; cta?: boolean } = $props();
+	/** `blocked`: the helper program this tool needs is still on its way; files and settings can be given meanwhile. */
+	/** `doing`: the other tool that does the work for the choices made (`Tool.via`), for the page to know which helper program is needed. */
+	let {
+		tool,
+		lang,
+		cta = $bindable(false),
+		blocked = false,
+		doing = $bindable(null)
+	}: { tool: Tool; lang: Lang; cta?: boolean; blocked?: boolean; doing?: string | null } = $props();
 
 	const runner = createRunner();
 	onDestroy(runner.dispose);
@@ -42,6 +56,16 @@
 	let pages = $state<number | null>(null);
 	let more = $state<HTMLInputElement>();
 
+	// ---- the desktop app: results straight into a folder, and the taskbar's progress
+	const desktop = platform() === 'desktop';
+	let folder = $state<Folder | null>(null);
+	/** Pictures of every file would slow a large batch down. */
+	const plainCards = $derived(items.length > 40);
+	$effect(() => {
+		if (desktop) taskbar(busy ? progress : null);
+	});
+	onDestroy(() => desktop && taskbar(null));
+
 	const comma = $derived(lang === 'ar' ? '، ' : ', ');
 	const pending = $derived(items.some((i) => i.status === 'waiting'));
 	const finished = $derived(!busy && items.length > 0 && items.every((i) => i.status === 'done' || i.status === 'error'));
@@ -50,7 +74,13 @@
 	const many = $derived(!tool.editor && (items.length > 1 || !!tool.combine));
 	const formats = $derived(formatList(tool.from).join(lang === 'ar' ? '، ' : ', '));
 	const shown = (o: OptionSpec) => !o.when || o.when.in.includes(options[o.when.id] as string);
-	const visible = $derived((tool.options ?? []).filter(shown));
+	/** The other tool some choices need is on this device (not on the phone). */
+	let viaOk = $state(false);
+	const visible = $derived(optionsOf(tool, viaOk).filter(shown));
+	$effect(() => {
+		const via = tool.via;
+		doing = via && viaOk && via.when.in.includes(String(options[via.when.id])) ? via.tool : null;
+	});
 	const progress = $derived(items.length ? items.reduce((n, i) => n + (i.status === 'done' || i.status === 'error' ? 1 : i.progress), 0) / items.length : 0);
 	const outputs = $derived(items.flatMap((i) => i.outputs));
 	const reopen = $derived(recent.list.filter((r) => takes(tool.from, { name: r.name, type: r.type } as File)).slice(0, 5));
@@ -65,6 +95,7 @@
 	let limitVars = $state<Record<string, number>>({});
 	onMount(async () => {
 		loadRecent();
+		if (tool.via) viaOk = (await serverInfo()).tools.has(tool.via.tool);
 		if (tool.runtime !== 'server') return;
 		const s = await serverInfo();
 		if (s.tools.has(tool.id)) {
@@ -75,15 +106,40 @@
 
 	// Files sent here from Home, "My files", another tool's result or the Share menu.
 	onMount(() => {
+		const wanted = takeWanted();
+		for (const o of tool.options ?? []) if (o.id in wanted) options[o.id] = wanted[o.id];
 		const shared = takeHandoff();
 		if (shared.length) add(shared);
 	});
 
+	/** These tools read the text that is in a PDF: a scanned one has none, and gives back a picture. */
+	const READS_TEXT = new Set(['pdf-to-word', 'pdf-to-excel', 'pdf-to-epub']);
+	let scanned = $state(false);
+	async function lookForText(file: File) {
+		scanned = false;
+		if (!READS_TEXT.has(tool.id) || !isPdf(file)) return;
+		const none = await runEngine('pdf-text', file, {}).then(
+			() => false,
+			(e) => e instanceof ConvertError && e.code === 'nothing'
+		);
+		if (items[0]?.file === file) scanned = none;
+	}
+	function textFirst() {
+		// As a searchable PDF, so the result can come straight back here.
+		handOff(items.map((i) => i.file), { output: 'pdf' });
+		goto(resolve('/[lang]/[tool]', { lang, tool: 'ocr-pdf' }) + '/');
+	}
+
 	function add(files: File[]) {
 		if (!tool.batch) items = [];
 		pages = null;
+		if (files[0]) void lookForText(files[0]);
 		for (const file of tool.batch ? files : files.slice(0, 1)) {
 			const err = validate(tool, file, maxMB);
+			if (!err && tool.editor && isPdf(file)) {
+				void addChecked(file);
+				continue;
+			}
 			items.push({
 				id: ++seq,
 				file,
@@ -93,6 +149,11 @@
 				outputs: []
 			});
 		}
+	}
+	/** The page editors open the file at once: a protected or damaged PDF is caught before, with the password asked in place. */
+	async function addChecked(file: File) {
+		const bad = await probe(file);
+		items.push({ id: ++seq, file, status: bad ? 'error' : 'waiting', error: bad ?? undefined, progress: 0, outputs: [] });
 	}
 	async function addRecent(r: Recent) {
 		add([await recentFile(r)]);
@@ -105,6 +166,15 @@
 	/** The one file an editor works on (editor tools take a single file). */
 	const editing = $derived(tool.editor ? items.find((i) => i.status === 'waiting') : undefined);
 
+	// Seconds since the work began, for jobs that report no percent.
+	let seconds = $state(0);
+	$effect(() => {
+		if (!busy) return;
+		seconds = 0;
+		const tick = setInterval(() => seconds++, 1000);
+		return () => clearInterval(tick);
+	});
+
 	let cancelled = false;
 	function cancel() {
 		cancelled = true;
@@ -114,6 +184,8 @@
 
 	/** Unexpected failures go to the console so a bug report can include them. */
 	function errorCode(e: unknown) {
+		const told = /^not saved: (space|write)/.exec(e instanceof Error ? e.message : '')?.[1];
+		if (told) return told as 'space' | 'write';
 		const code = e instanceof ConvertError ? e.code : 'unknown';
 		if (code === 'unknown') console.error(`[office-lab] ${tool.id}:`, e);
 		return code;
@@ -126,10 +198,17 @@
 		item.status = 'working';
 		const started = performance.now();
 		try {
-			item.outputs = await job((r) => (item.progress = r));
+			const made = await job((r) => (item.progress = r));
+			if (folder && !tool.combine) {
+				const names: string[] = [];
+				for (const o of made) names.push(await saveInto(folder, o.name, o.bytes));
+				item.savedAs = names.join(comma);
+			} else {
+				item.outputs = made;
+				keepResults(tool.id, made);
+			}
 			item.status = 'done';
 			counted(true, started);
-			keepResults(tool.id, item.outputs);
 		} catch (e) {
 			if (cancelled) return;
 			item.status = 'error';
@@ -173,7 +252,17 @@
 		];
 		await work(items[0], (p) => runner.runAll(tool, inputs.map((i) => i.file), { ...options, uiLang: lang }, p));
 		if (cancelled) items = before;
+		else if (items[0].status === 'error' && (items[0].error === 'password' || items[0].error === 'corrupted' || items[0].error === 'unknown')) {
+			// Which file was it? Mark it in the list, so the others can go on without it.
+			const bad = await Promise.all(inputs.map((i) => (isPdf(i.file) ? probe(i.file) : null)));
+			if (bad.some(Boolean)) {
+				inputs.forEach((i, n) => bad[n] && Object.assign(i, { status: 'error', error: bad[n] }));
+				items = before;
+			}
+		}
 	}
+
+	const needsItem = $derived(tool.editor === 'place' && !(options.items as Placement[] | undefined)?.length);
 
 	async function convert() {
 		const need = visible.find(
@@ -196,17 +285,69 @@
 		// The runner queues these and runs as many at once as it has workers.
 		else
 			await Promise.all(
-				items.filter((i) => i.status === 'waiting').map((i) => work(i, (p) => runner.run(tool, i.file, { ...options, uiLang: lang }, p)))
+				items.filter((i) => i.status === 'waiting').map((i) => work(i, (p) => runTool(tool, { ...options, uiLang: lang }, (t2, o2) => runner.run(t2, i.file, o2, p))))
 			);
 		busy = false;
 	}
 
 	function reset() {
 		items = [];
+		wrongPassword = false;
+		wentInto = null;
+	}
+
+	// The desktop: many results are written into a folder as they are, not packed into a ZIP.
+	let wentInto = $state<{ folder: Folder; n: number } | null>(null);
+	async function saveAllInto() {
+		const to = await chooseFolder();
+		if (!to) return;
+		try {
+			for (const o of outputs) await saveInto(to, o.name, o.bytes);
+			wentInto = { folder: to, n: outputs.length };
+		} catch (e) {
+			console.error('[office-lab] save:', e);
+			say(t(lang, 'save.failed'));
+		}
+	}
+
+	const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+	/** Opens a PDF with a password and gives back the open copy; throws ConvertError('password') if it is wrong. */
+	async function unlocked(file: File, password: string): Promise<File> {
+		const [out] = await runEngine('pdf-security', file, { action: 'unlock', password });
+		return new File([out.bytes as Uint8Array<ArrayBuffer>], file.name, { type: 'application/pdf' });
+	}
+	/** What is wrong with this PDF, if anything: protected, or cannot be read. */
+	const probe = (file: File): Promise<'password' | 'corrupted' | null> =>
+		unlocked(file, '').then(
+			() => null,
+			(e) => (e instanceof ConvertError && e.code === 'password' ? 'password' : 'corrupted')
+		);
+
+	// A protected PDF: the password is asked for right where the work stopped.
+	let typed = $state('');
+	let wrongPassword = $state(false);
+	let opening = $state(false);
+	async function openWithPassword(item: Item) {
+		if (!typed || opening) return;
+		opening = true;
+		try {
+			if (tool.engine === 'pdf-security' && tool.params?.action === 'unlock') options.password = typed;
+			else item.file = await unlocked(item.file, typed);
+			wrongPassword = false;
+			typed = '';
+			retry();
+			// An editor opens the file now; any other tool goes on with the work that stopped.
+			if (!tool.editor) await convert();
+			if (item.error === 'password') wrongPassword = true;
+		} catch (e) {
+			if (e instanceof ConvertError && e.code === 'password') wrongPassword = true;
+			else Object.assign(item, { error: errorCode(e) });
+		}
+		opening = false;
 	}
 	/** Same files, other settings. */
 	function retry() {
-		for (const i of items) if (!validate(tool, i.file, maxMB)) Object.assign(i, { status: 'waiting', progress: 0, outputs: [], error: undefined });
+		for (const i of items) if (!validate(tool, i.file, maxMB)) Object.assign(i, { status: 'waiting', progress: 0, outputs: [], error: undefined, savedAs: undefined });
 	}
 </script>
 
@@ -223,9 +364,16 @@
 
 {#snippet running()}
 	<div class="prog card" role="status">
-		<div class="pct num">{Math.round(progress * 100)}%</div>
-		<strong>{t(lang, 'tool.converting')}</strong>
-		<div class="bar" style="--p:{Math.max(3, progress * 100)}%"><i></i></div>
+		{#if progress > 0}
+			<div class="pct num">{Math.round(progress * 100)}%</div>
+			<strong>{t(lang, 'tool.converting')}</strong>
+			<div class="bar" style="--p:{Math.max(3, progress * 100)}%"><i></i></div>
+		{:else}
+			<!-- A helper program gives no percent: show that it is working, and for how long. -->
+			<div class="pct num">{t(lang, 'tool.seconds', { n: seconds })}</div>
+			<strong>{t(lang, 'tool.converting')}</strong>
+			<div class="bar noend" style="--p:100%"><i></i></div>
+		{/if}
 		{#if items.length > 1}<span class="muted">{t(lang, 'tool.ofFiles', { n: items.filter((i) => i.status === 'done').length, total: items.length })}</span>{/if}
 	</div>
 {/snippet}
@@ -243,13 +391,28 @@
 					<Ui name={only.error === 'password' || only.error === 'drm' ? 'lock-key' : 'warning'} w="fill" />
 				</span>
 				<h2 class="h1">{t(lang, 'error.title')}</h2>
-				<p role="alert">{t(lang, `err.${only.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</p>
+				{#if only.error === 'password' && isPdf(only.file)}
+					<p role="alert">{t(lang, wrongPassword ? 'err.passwordWrong' : 'err.passwordAsk')}</p>
+					<form class="pwform" onsubmit={(e) => (e.preventDefault(), openWithPassword(only))}>
+						<label class="visually-hidden" for="pdf-password">{t(lang, 'err.passwordLabel')}</label>
+						<input id="pdf-password" class="input" class:bad={wrongPassword} type="password" autocomplete="off" bind:value={typed} placeholder={t(lang, 'err.passwordLabel')} data-testid="pdf-password" />
+						<button class="btn act big" type="submit" disabled={!typed || opening} data-testid="pdf-open">{t(lang, 'err.passwordGo')}</button>
+					</form>
+				{:else}
+					<p role="alert">{t(lang, `err.${only.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</p>
+				{/if}
 				<div class="acts">
-					<button class="btn act big" type="button" onclick={reset}>{t(lang, 'tool.other')}</button>
-					{#if !validate(tool, only.file, maxMB)}<button class="btn line big" type="button" onclick={retry}><Ui name="arrow-counter-clockwise" />{t(lang, 'tool.retry')}</button>{/if}
+					<button class="btn big" class:act={only.error !== 'password'} class:line={only.error === 'password'} type="button" onclick={reset}>{t(lang, 'tool.other')}</button>
+					{#if only.error !== 'password' && !validate(tool, only.file, maxMB)}<button class="btn line big" type="button" onclick={retry}><Ui name="arrow-counter-clockwise" />{t(lang, 'tool.retry')}</button>{/if}
 				</div>
 			</div>
 		{:else if finished}
+			{#if items.length > 1}
+				<div class="filebar" data-testid="batch-report">
+					<div class="grow"><strong>{t(lang, 'batch.report', { ok: items.filter((i) => i.status === 'done').length, bad: items.filter((i) => i.status === 'error').length })}</strong>{#if folder}<div class="fmeta">{t(lang, 'batch.saved')}</div>{/if}</div>
+					{#if folder}<button class="btn act-soft" type="button" onclick={() => showFolder(folder!)}><Ui name="folder-open" />{t(lang, 'batch.open')}</button>{/if}
+				</div>
+			{/if}
 			<div class="scrolls"><ResultList {lang} {items} {maxMB} vars={limitVars} /></div>
 		{:else if many}
 			<div class="filebar">
@@ -281,11 +444,11 @@
 						}}
 					>
 						<span class="ord">{i + 1}</span>
-						<span class="paper"><FilePreview file={item.file} width={160} /></span>
+						<span class="paper">{#if plainCards}<span class="ftype"><Ui name={fileIcon(item.file)} w="fill" /></span>{:else}<FilePreview file={item.file} width={160} />{/if}</span>
 						<div class="ftx">
 							<div class="fn fname">{item.file.name}</div>
 							<div class="fmeta">
-								{#if item.status === 'error'}<span class="bad" role="alert">{t(lang, `err.${item.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</span>
+								{#if item.status === 'error'}<span class="bad" role="alert">{t(lang, item.error === 'password' || item.error === 'corrupted' ? `err.${item.error}InList` : `err.${item.error ?? 'unknown'}`, { mb: maxMB, ...limitVars })}</span>
 								{:else}{formatSize(lang, item.file.size)}{/if}
 							</div>
 						</div>
@@ -323,6 +486,13 @@
 			{#if busy}<div class="over">{@render running()}</div>{/if}
 		{:else}
 			{@render filebar(items[0])}
+			{#if scanned && !busy}
+				<div class="note warn" role="status" data-testid="scanned-note">
+					<Ui name="warning" w="fill" />
+					<div class="ntx"><strong>{t(lang, 'tool.scanned')}</strong><p>{t(lang, 'tool.scannedHint')}</p></div>
+					<button class="btn act-soft" type="button" onclick={textFirst}>{t(lang, 'tool.scannedGo')}</button>
+				</div>
+			{/if}
 			<div class="stagein" data-status={items[0].status}>
 				<div class="big" class:dim={busy}><FilePreview file={items[0].file} width={720} onpages={(n) => (pages = n)} /></div>
 				{#if busy}<div class="over">{@render running()}</div>{/if}
@@ -344,18 +514,21 @@
 						{/each}
 					</div>
 				{/if}
-				<h2 class="h2">{t(lang, 'tool.how')}</h2>
-				<ol class="how">
-					{#each [1, 2, 3] as const as n (n)}
-						<li><span class="num">{n}</span><span>{t(lang, `tool.how${n}`)}</span></li>
-					{/each}
-				</ol>
 				<div class="note ok"><Ui name="shield-check" w="fill" /><div class="ntx"><strong>{t(lang, 'tool.privacy')}</strong><p>{t(lang, 'tool.private')}</p></div></div>
 			{:else if finished}
 				{#if only}
 					<div class="preview"><FilePreview file={only.outputs.length ? new File([only.outputs[0].bytes as Uint8Array<ArrayBuffer>], only.outputs[0].name, { type: only.outputs[0].type }) : only.file} width={380} /><span class="muted">{t(lang, 'done.preview')}</span></div>
 				{:else if outputs.length > 1}
-					<button class="btn act big wide" type="button" onclick={() => saveAll(lang, outputs)}><Ui name="floppy-disk" w="fill" />{t(lang, 'result.downloadAll')}</button>
+					{#if desktop}
+						<button class="btn act big wide" type="button" onclick={saveAllInto} data-testid="save-into"><Ui name="folder-simple" w="fill" />{t(lang, 'result.intoFolder')}</button>
+						{#if wentInto}
+							<div class="into" role="status" data-testid="saved-where"><Ui name="check-circle" w="fill" /><span class="grow">{t(lang, 'result.savedN', { n: wentInto.n })} <bdi class="fname">{wentInto.folder.path}</bdi></span>
+								<button class="iconbtn sm" type="button" onclick={() => showFolder(wentInto!.folder)} aria-label={t(lang, 'result.show')}><Ui name="folder-open" /></button></div>
+						{/if}
+						<button class="btn line wide" type="button" onclick={() => saveAll(lang, outputs)}>{t(lang, 'result.downloadAll')}</button>
+					{:else}
+						<button class="btn act big wide" type="button" onclick={() => saveAll(lang, outputs)}><Ui name="floppy-disk" w="fill" />{t(lang, 'result.downloadAll')}</button>
+					{/if}
 				{/if}
 				{#if visible.length && !tool.combine && !tool.editor}<button class="btn act-soft wide" type="button" onclick={retry}><Ui name="sliders-horizontal" />{t(lang, 'tool.settings')}</button>{/if}
 				<button class="btn ghost wide" type="button" onclick={reset}><Ui name="plus" />{t(lang, 'tool.again')}</button>
@@ -373,13 +546,27 @@
 				{:else if !tool.editor && !tool.combine}
 					<p class="help">{t(lang, 'tool.noOptions')}</p>
 				{/if}
+				{#if desktop && items.length > 1 && !tool.combine}
+					<div class="field">
+						<span class="label">{t(lang, 'batch.into')}</span>
+						{#if folder}
+							<div class="into"><Ui name="folder-simple" w="fill" /><bdi class="fname grow" title={folder.path}>{folder.path}</bdi>
+								<button class="iconbtn sm" type="button" disabled={busy} onclick={() => (folder = null)} aria-label={t(lang, 'batch.clear')}><Ui name="x" /></button></div>
+						{:else}
+							<button class="btn act-soft wide" type="button" disabled={busy} onclick={async () => (folder = await chooseFolder())}><Ui name="folder-simple" />{t(lang, 'batch.choose')}</button>
+						{/if}
+						<small class="muted">{t(lang, 'batch.hint')}</small>
+					</div>
+				{/if}
 				{#if editorError}<p class="errtx" role="alert"><Ui name="warning-circle" w="fill" />{editorError}</p>{/if}
 				</div>
 				<div class="cta">
 					{#if busy}
 						<button class="btn line big wide" type="button" onclick={cancel}><Ui name="x" w="bold" />{t(lang, 'tool.cancel')}</button>
 					{:else}
-						<button class="btn act big wide" type="button" onclick={convert} disabled={!pending} data-testid="run">{actionOf(tool.id, lang)}</button>
+						{#if blocked && pending}<p class="help" role="status">{t(lang, 'pack.wait')}</p>{/if}
+						<!-- In the page editor the button stays quiet until something is on the page. -->
+						<button class="btn {needsItem ? 'line' : 'act'} big wide" type="button" onclick={convert} disabled={!pending || blocked} data-testid="run">{actionOf(tool.id, lang)}</button>
 					{/if}
 				</div>
 			{/if}
@@ -401,6 +588,22 @@
 </div>
 
 <style>
+	.into {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: var(--touch);
+		padding-inline: 12px 4px;
+		border-radius: var(--r-md);
+		background: var(--h-tint, var(--sunk));
+	}
+	.into .fname {
+		direction: ltr;
+		text-align: start;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 	.stagein > .big {
 		/* The whole page fits the pane, whatever its shape. */
 		position: absolute;
@@ -426,31 +629,6 @@
 	}
 	.side:has(.opts) {
 		overflow: hidden;
-	}
-	.how {
-		display: grid;
-		gap: 14px;
-		margin: 0 0 4px;
-		padding: 0;
-		list-style: none;
-	}
-	.how li {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		color: var(--ink2);
-		font-weight: 500;
-	}
-	.how .num {
-		flex: none;
-		display: grid;
-		place-items: center;
-		width: 32px;
-		height: 32px;
-		border-radius: 50%;
-		background: var(--h-soft, var(--brand-tint));
-		color: var(--h-ink, var(--brand-ink));
-		font-weight: 700;
 	}
 	.cta {
 		flex: none;
@@ -506,6 +684,29 @@
 	}
 	.preview :global(img) {
 		max-height: 240px;
+	}
+	.bar.noend i {
+		animation: working 1.1s ease-in-out infinite alternate;
+	}
+	@keyframes working {
+		to {
+			opacity: 0.4;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bar.noend i {
+			animation: none;
+		}
+	}
+	.pwform {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		justify-content: center;
+		width: min(520px, 100%);
+	}
+	.pwform .input {
+		flex: 1 1 220px;
 	}
 	.problem .acts {
 		justify-content: center;

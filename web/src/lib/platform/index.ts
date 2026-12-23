@@ -58,12 +58,12 @@ export async function nameFreely(name: string, taken: (name: string) => Promise<
 }
 
 /**
- * Android's WebView ignores `download` links: write to Documents/Office Lab, in pieces, under a
+ * Android's WebView ignores `download` links: write to Documents/Rozma, in pieces, under a
  * temporary name. The file gets its own name once it is whole, so nobody opens half a file.
  */
 async function saveOnAndroid(blob: Blob, name: string) {
 	const fs = <T = unknown>(method: string, options: object) => capacitor()!.nativePromise<T>('Filesystem', method, options);
-	const at = (file: string) => ({ path: `Office Lab/${file}`, directory: 'DOCUMENTS' });
+	const at = (file: string) => ({ path: `Rozma/${file}`, directory: 'DOCUMENTS' });
 	const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') || 'file';
 	const part = at(`${Date.now()}.part`);
 	await fs('writeFile', { ...part, data: await base64(blob.slice(0, PIECE)), recursive: true });
@@ -78,6 +78,41 @@ async function saveOnAndroid(blob: Blob, name: string) {
 		await fs('deleteFile', part).catch(() => {});
 		throw e;
 	}
+}
+
+/**
+ * Android's share sheet (WhatsApp, e-mail, Drive…). The WebView has no `navigator.share` for
+ * files: each file is written to the app's own cache and handed over by its address. What was
+ * shared before is cleared first, so nothing piles up.
+ */
+async function shareOnAndroid(files: { name: string; blob: Blob }[]) {
+	const call = <T = unknown>(plugin: string, method: string, options: object) => capacitor()!.nativePromise<T>(plugin, method, options);
+	const dir = { path: 'shared', directory: 'CACHE' };
+	await call('Filesystem', 'rmdir', { ...dir, recursive: true }).catch(() => {});
+	const uris: string[] = [];
+	const taken = new Set<string>();
+	for (const f of files) {
+		let name = f.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') || 'file';
+		for (let n = 2; taken.has(name); n++) name = f.name.replace(/(\.[^./]+)?$/, ` (${n})$1`);
+		taken.add(name);
+		const at = { path: `shared/${name}`, directory: 'CACHE' };
+		await call('Filesystem', 'writeFile', { ...at, data: await base64(f.blob.slice(0, PIECE)), recursive: true });
+		for (let i = PIECE; i < f.blob.size; i += PIECE) await call('Filesystem', 'appendFile', { ...at, data: await base64(f.blob.slice(i, i + PIECE)) });
+		uris.push((await call<{ uri: string }>('Filesystem', 'getUri', at)).uri);
+	}
+	await call('Share', 'share', { files: uris });
+}
+
+/** Can these files be handed to another app from here? (The desktop shows the saved file in its folder instead.) */
+export function canShareFiles(files: File[]): boolean {
+	if (!files.length || files.length > 10) return false;
+	if (platform() === 'android') return true;
+	return platform() === 'web' && typeof navigator !== 'undefined' && !!navigator.canShare && navigator.canShare({ files });
+}
+/** Opens the system's share sheet; closing it without sharing is not an error. */
+export async function shareFiles(files: File[]): Promise<void> {
+	if (platform() === 'android') await shareOnAndroid(files.map((f) => ({ name: f.name, blob: f })));
+	else await navigator.share({ files });
 }
 
 export async function saveFile(blob: Blob, name: string): Promise<void> {
