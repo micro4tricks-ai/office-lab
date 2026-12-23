@@ -23,6 +23,22 @@ Brief: the owner's `rozma-fable-prompt.md` (2026-12-22). Part 1 is `docs/QUALITY
 - [ ] Waiting for the owner: the checklist on the phone and the computer, and the decisions listed in PART3.md (PDF to Word and a rotated page, the black-and-white look on dark photos, the way out for a file over the limit, a few words).
 - Not built, said plainly: a way out for a file over the size limit (none exists yet; no fake exit was added), and the three-step strip on the result screen.
 
+## Apps, stage 4: Android (branch `apps-stage-4`)
+Stage 3 was merged on 2026-12-23 (PR #19). No Android toolchain on the owner's PC: everything here was compiled and run on the emulator on GitHub (Android 16, `tests/apps/android.spec.ts`).
+- [x] Back goes one page back; from the first page it leaves the app without closing it. (Before, back closed the app from any page.)
+- [x] Files from "Share" and "Open with" (`Incoming.java`): copied into the app's cache, read by a token like the desktop's opened files; only another app's content addresses are accepted.
+- [x] Home-screen shortcuts: Scan, Merge PDF, Compress PDF (`rozma://go/<page>`).
+- [x] Printing (`RozmaPlugin.print`): the document is laid out in a WebView of its own, closed to the outside, and handed to the system print dialog, which also saves a PDF. Used by the invoice, Markdown and the scanner.
+- [x] "Save somewhere else": the system's own picker, so no storage permission. The plain Save still goes to Documents/Rozma.
+- [x] AI models download inside the app (`Models.java`, the desktop's `models.json`).
+- [x] Long jobs (`JobService`): after four seconds a foreground service keeps the app alive, with progress and cancel in a notice. Leave for notices is asked the first time.
+- [x] Out of memory is said plainly (`err.memory`), and the size limit follows the phone's memory (100, 250 or 500 MB).
+- [x] Signed APK and AAB are built when the secrets `ANDROID_KEYSTORE` and `ANDROID_KEYSTORE_PASSWORD` exist (the owner adds them; the key is on his computer). No native libraries, so the 16 KB rule is met.
+- [x] `docs/ANDROID-STORE.md`: listing in Arabic and English, data safety answers, Google Play's steps, installing outside the store.
+- [x] Tablet, tablet on its side, folding phone and half a screen are pictured in every run (`android-*.png`); a tablet no longer shows the computer's words.
+- Permissions now: camera (at the scanner), internet (a model, when asked for), notices and foreground service (long jobs). No storage permission.
+- Not tried, said plainly: any real phone or tablet; the signed release build (no key in the secrets yet, and its WebView cannot be driven by the tests); the notice permission dialog itself (the tests grant it first); memory limits on a weak phone; Google Play's own checks.
+
 ## Apps, stage 3: desktop (branch `apps-stage-3`)
 - [x] html-to-pdf, url-to-pdf, url-to-image run inside the app (`apps/desktop/local.mjs`): it answers the server version's own addresses, so the page did not change. A saved HTML page opens with the network shut.
 - [x] Engine packs (`docs/ENGINE-PACKS.md`): all 21 server tools now run in the desktop app; on Windows all 17 engine tools passed on real files.
