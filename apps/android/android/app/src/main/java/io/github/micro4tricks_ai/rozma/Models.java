@@ -107,12 +107,14 @@ final class Models {
         busy.put(id, job);
         new Thread(() -> {
             try {
-                if (root.getUsableSpace() < 300_000_000L + sizeOf(id)) throw new Problem("space");
+                root.mkdirs();
+                if (root.getUsableSpace() < 50_000_000L + sizeOf(id)) throw new Problem("space");
                 for (Part p : all.get(id)) fetch(p, job);
                 forget(id, job);
             } catch (Exception e) {
                 if (job.stop) forget(id, job);
                 else {
+                    android.util.Log.w("Rozma", "model " + id + ": " + e);
                     job.error = e instanceof Problem ? e.getMessage() : "network";
                     job.state = "failed";
                 }

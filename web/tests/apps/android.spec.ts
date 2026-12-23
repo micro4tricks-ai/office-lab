@@ -16,6 +16,25 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const onTop = () => /mResumedActivity[^\n]*|topResumedActivity[^\n]*/.exec(sh('dumpsys activity activities'))?.[0] ?? '';
 type Native = { Capacitor: { nativePromise<T>(plugin: string, method: string, options: object): Promise<T> } };
 
+/** What is written on the screen now. */
+const screen = () => sh('uiautomator dump /sdcard/rozma-ui.xml >/dev/null 2>&1; cat /sdcard/rozma-ui.xml').replace(/\r/g, '');
+/** Taps the first thing on the screen with one of these words on it. */
+async function tap(words: string[], tries = 10): Promise<boolean> {
+	for (let i = 0; i < tries; i++) {
+		await sleep(1500);
+		const xml = screen();
+		for (const w of words) {
+			const m = new RegExp(`text="${w}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i').exec(xml);
+			if (m) {
+				sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`);
+				return true;
+			}
+		}
+	}
+	console.log('ON SCREEN:', [...screen().matchAll(/text="([^"]+)"/g)].map((m) => m[1]).join(' | ').slice(0, 1500));
+	return false;
+}
+
 /** A file in the phone's shared storage, by the address another app would hand over (the system's media store). */
 function give(name: string, from: string) {
 	execFileSync('adb', ['shell', `mkdir -p /sdcard/Download && cat > "/sdcard/Download/${name}"`], { input: readFileSync(from) });
@@ -26,6 +45,7 @@ function give(name: string, from: string) {
 	return `content://media/external/file/${id}`;
 }
 /** Read leave for the file goes with the intent, as when a person shares it. */
+// (`am` gives the leave only for the intent's main address, so a shared file is named there too; a real share carries it for the shared address itself.)
 const GRANT = '--grant-read-uri-permission';
 
 test('back goes one page back, and from the first page leaves the app without closing it', async ({ page }) => {
@@ -44,7 +64,7 @@ test('back goes one page back, and from the first page leaves the app without cl
 
 test('a file shared from another app, and "open with", arrive with the tools that fit; several files too', async ({ page }) => {
 	const one = give('contract.pdf', fx('pdf/text3.pdf'));
-	sh(`am start -n ${ID}/.MainActivity -a android.intent.action.SEND -t application/pdf ${GRANT} --eu android.intent.extra.STREAM '${one}'`);
+	sh(`am start -n ${ID}/.MainActivity -a android.intent.action.SEND -d '${one}' -t application/pdf ${GRANT} --eu android.intent.extra.STREAM '${one}'`);
 	await expect(page).toHaveURL(/\/ar\/share\/\?open=/, { timeout: 30_000 });
 	await expect(page.getByTestId('shared-files')).toContainText('contract.pdf');
 	await page.locator('[data-tool="compress-pdf"]').first().click();
@@ -76,7 +96,8 @@ test('the home-screen shortcuts open their page', async ({ page }) => {
 	sh(`am start -a android.intent.action.VIEW -d 'rozma://go/..%2F..%2Fx' ${ID}`);
 	await sleep(1500);
 	await expect(page).toHaveURL(/\/ar\/scan\/$/);
-	expect(sh('dumpsys shortcut').match(/rozma:\/\/go\/(scan|merge-pdf|compress-pdf)/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+	const listed = sh(`dumpsys shortcut | grep -A400 'Package: ${ID}' | grep -i -E 'ShortcutInfo|id=' | head -20`);
+	for (const id of ['scan', 'merge', 'compress']) expect(listed, listed).toMatch(new RegExp(`id=${id}\\b`));
 });
 
 test('printing opens the system print dialog with the document', async ({ page }) => {
@@ -101,16 +122,7 @@ test('"save somewhere else" asks the system where, and the file is written there
 	await page.getByTestId('save-as').click();
 	await expect.poll(onTop, { timeout: 30_000 }).toContain('documentsui');
 	// The picker's own SAVE button, found on the screen.
-	let tapped = false;
-	for (let i = 0; i < 10 && !tapped; i++) {
-		await sleep(1500);
-		const xml = sh('uiautomator dump /dev/tty').replace(/\r/g, '');
-		const m = /text="(?:SAVE|Save|حفظ)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(xml);
-		if (m) {
-			sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`);
-			tapped = true;
-		}
-	}
+	const tapped = await tap(['SAVE', 'حفظ']);
 	expect(tapped, 'the picker showed a Save button').toBe(true);
 	await expect.poll(onTop, { timeout: 30_000 }).toContain(ID);
 	await expect(page.getByRole('status').filter({ hasText: 'حُفظ باسم' })).toBeVisible({ timeout: 20_000 });
@@ -124,7 +136,7 @@ test('an AI model is downloaded with its checksum, served to the page, and delet
 	expect((await call<List>('models')).list.map((m) => m.id).sort()).toEqual(['background', 'translate', 'upscale']);
 	expect((await upscale()).state).toBe('none');
 	await call('getModel', { id: 'upscale' });
-	await expect.poll(async () => (await upscale()).state, { timeout: 180_000, intervals: [1000] }).toBe('ready');
+	await expect.poll(async () => { const m = await upscale(); return m.state === 'failed' ? `failed: ${m.error}` : m.state; }, { timeout: 180_000, intervals: [1000] }).toBe('ready');
 	expect(sh(`run-as ${ID} sh -c 'ls -l files/models/CoderViking/realesr-general-x4v3-onnx/'`)).toContain('4866417');
 	const size = await page.evaluate(async () => (await (await fetch('/models/CoderViking/realesr-general-x4v3-onnx/realesr-general-x4v3.onnx')).arrayBuffer()).byteLength);
 	expect(size).toBe(4866417);
@@ -154,15 +166,7 @@ test('a long job shows its progress in a notice, goes on while the app is in the
 	await start();
 	await expect.poll(notice, { timeout: 60_000 }).toBe(true);
 	sh('cmd statusbar expand-notifications');
-	let tapped = false;
-	for (let i = 0; i < 8 && !tapped; i++) {
-		await sleep(1500);
-		const m = /text="إلغاء"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(sh('uiautomator dump /dev/tty'));
-		if (m) {
-			sh(`input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`);
-			tapped = true;
-		}
-	}
+	const tapped = await tap(['إلغاء'], 8);
 	sh('cmd statusbar collapse');
 	expect(tapped, 'the notice has a cancel button').toBe(true);
 	await expect(page.getByTestId('run')).toBeEnabled({ timeout: 30_000 });
