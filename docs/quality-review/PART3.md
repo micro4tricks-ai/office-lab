@@ -33,13 +33,16 @@ Timings (baseline, now): app start 1.06 to 1.28 s, 1.02 to 1.14 s; a tool's page
 - **Sign page**: a new item landed exactly on the last one (a stamp hid the signature); each lands a little aside now. "Keep it for later" was under the page, out of view; it is beside the tools.
 - **Wording**: «ك.ب» is «كيلوبايت»; «بمتصفح Chromium» is gone from HTML to PDF; the target-size unit reads «ميجابايت» in Arabic.
 
-## Not fixed: for the owner to decide
+## Decided by the owner on 2026-12-23 and fixed in 1.0.1
 
-- **PDF to Word loses the text of a rotated page** (seen on one file: three pages in, page 2 rotated, its text missing from the Word file, no warning). This is the helper program's work (pdf2docx); it needs its own look.
-- **Scanner, "black and white" on a dark photo** gives a page of black specks, and the export of such pages is slow (105 s against 15 s) and large. The looks were not to be touched in this work unless the benchmark improves. It needs its own task with the benchmark.
-- **A file over the size limit** still has one button, "choose another file". No way out was built.
-- **Words**: «الموبايل» and «الكمبيوتر» in four tool descriptions against «الهاتف» and «الحاسوب» in the scanner; "OCR" in a group title and two tool titles. The owner should choose one of each.
-- **The bottom tab «الماسح الضوئي» takes two lines** on a 360px phone.
+- **PDF to Word lost the text of a turned page.** Cause: the helper gives the text's places in the page's own frame and the page's size in the turned one, so the text fell outside the page and was cut. A page turned for the reader is now given its own frame back before conversion. Measured on the words that are on page 2 only: 0 of 6 before, 6 of 6 after, for a quarter turn and a half turn; pages stored sideways that look upright were right before and still are. Tried in the real app with the helper program downloaded from the internet. The page arrives upright in Word (a Word page cannot lie on its side with its text).
+- **Scanner, black and white in poor light** filled the page with specks. In poor light the page is now smoothed over a wider patch and a point must be darker than its surroundings by more to count as ink. On the twenty test photos (`web/review/scan-bw.mjs`): the four low-light pages went from about 280 KB and 7.9% black to about 70 KB and 3.9%; the other sixteen changed by 0.2% at most. The export time of such pages was not measured again.
+- **A file over a tool's limit** is offered the tools that make it smaller first (a PDF: compress or split; a picture: compress or resize), only when they can take the file themselves.
+- **Words:** «الهاتف» and «الحاسوب» everywhere (search still finds «موبايل»); "OCR" stays in brackets after the plain words.
+- **The scanner's tab** in the bar at the bottom of a phone says «الماسح», on one line.
+
+## Still open (smaller things)
+
 - Merge still shows no page count; merge, organize and compress keep the first file's name; 20 photos show no total; "delete saved items" does not ask first; light, medium and strong sometimes return a file barely smaller with no note; after a password the result is saved without it and the screen does not say so; the Unlock tool says "type the password" after a wrong one; the keyboard path after a result (Save is 11 Tabs away) and the scanner's delete dialog does not hold the focus.
 
 ## Not tested by anyone yet

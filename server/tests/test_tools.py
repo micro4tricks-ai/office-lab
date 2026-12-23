@@ -202,6 +202,17 @@ def test_pdf_to_word_lam_alef_is_not_swapped(client):
     assert [w for w in text if re.search("[؀-ۿ]", w)] == words
 
 
+def test_pdf_to_word_keeps_the_text_of_a_turned_page(client):
+    """Page 2 of this file is turned for the reader; its text used to be cut away, with no word about it."""
+    src = Path(__file__).parents[2] / "web/tests/fixtures/pdf/text3.pdf"
+    if not src.exists():
+        pytest.skip("the web fixtures are not in this container")
+    xml = docx_xml(convert(client, "pdf-to-word", ("turned.pdf", src.read_bytes())).content)
+    text = re.sub(r"<[^>]+>", " ", xml)
+    for word in ("fox", "Invoice", "1500", "Cairo"):
+        assert word in text
+
+
 def test_pdf_to_word_keeps_every_letter_in_ruled_cells(client):
     from openpyxl import Workbook
     from openpyxl.styles import Border, Side

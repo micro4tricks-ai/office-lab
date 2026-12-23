@@ -1,7 +1,7 @@
 {
 	"name": "rozma",
 	"productName": "Rozma",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"private": true,
 	"description": "Rozma (روزمة): file tools that run on your computer",
 	"homepage": "https://github.com/micro4tricks-ai/office-lab",
