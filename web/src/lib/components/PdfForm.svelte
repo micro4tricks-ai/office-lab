@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import type { FieldInfo } from '../adapters/pdf/forms';
 	import { t } from '../i18n';
 	import type { FileData, FormValues, Lang } from '../registry/types';
@@ -21,7 +21,10 @@
 	let loading = $state(true);
 	let failed = $state(false);
 
+	/** Back from the result: what was typed. */
+	const before = untrack(() => values);
 	$effect(() => {
+		if (loading) return;
 		values = { ...filled };
 	});
 
@@ -29,7 +32,7 @@
 		try {
 			const [json] = await run('pdf-forms', file, { action: 'fields' });
 			fields = (JSON.parse(new TextDecoder().decode(json.bytes)) as FieldInfo[]).filter((f) => f.type !== 'other');
-			filled = Object.fromEntries(fields.map((f) => [f.name, f.value]));
+			filled = Object.fromEntries(fields.map((f) => [f.name, before?.[f.name] ?? f.value]));
 		} catch {
 			failed = true;
 		}

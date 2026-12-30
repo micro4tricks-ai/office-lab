@@ -39,6 +39,8 @@
 	let off = $state(false);
 	/** The runner has its main button on screen (phones pin it to the bottom edge). */
 	let cta = $state(false);
+	/** A result is on screen: the arrow at the top goes back to the work, not to Home. */
+	let back = $state.raw<(() => void) | null>(null);
 	/** The app has no copy of the AI model this tool needs. */
 	let missing = $state(false);
 	/** In the desktop app it can be downloaded from here. */
@@ -97,7 +99,7 @@
 
 <div class="page hue {hue(tool.id)}" class:tpage={tall} class:calcpage={!tall} class:nocta={!cta}>
 	<header class="thead">
-		<a class="iconbtn on-card" href={resolve('/[lang]', { lang }) + '/'} aria-label={t(lang, 'nav.back')}><Ui name={lang === 'ar' ? 'arrow-right' : 'arrow-left'} /></a>
+		<a class="iconbtn on-card" href={resolve('/[lang]', { lang }) + '/'} onclick={(e) => back && (e.preventDefault(), back())} aria-label={t(lang, 'nav.back')}><Ui name={lang === 'ar' ? 'arrow-right' : 'arrow-left'} /></a>
 		<Tile id={tool.id} />
 		<div class="ttx">
 			<h1 class="h1">{text.title}</h1>
@@ -140,7 +142,7 @@
 		<!-- The file can be chosen while the helper program downloads. -->
 		{#if usable && packMissing && pack}<PackCard {lang} id={pack} slim />{/if}
 		{#key tool.id}
-			<ToolRunner {tool} {lang} bind:cta bind:doing blocked={usable && packMissing} />
+			<ToolRunner {tool} {lang} bind:cta bind:doing bind:back blocked={usable && packMissing} />
 		{/key}
 	{/if}
 </div>

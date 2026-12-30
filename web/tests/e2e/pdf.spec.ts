@@ -291,7 +291,8 @@ test.describe('interactive pdf editors', () => {
 		await page.getByRole('button', { name: 'إضافة للصفحة' }).click();
 		await page.getByLabel('على كل الصفحات').check();
 
-		await page.getByRole('button', { name: 'تاريخ اليوم' }).click();
+		await page.getByRole('button', { name: 'التاريخ' }).click();
+		await page.getByTestId('date-ar').click();
 		await expect(page.getByTestId('placed-item')).toHaveCount(3);
 
 		// Nudge the date with the keyboard.
@@ -301,6 +302,105 @@ test.describe('interactive pdf editors', () => {
 		await page.getByRole('button', { name: /^حفظ text3/ }).click();
 		const counts = await imagesPerPage(readFileSync((await (await dl).path())!));
 		expect(counts).toEqual([3, 1, 1]); // drawn + typed + date on page 1; typed on every page
+	});
+
+	test('sign: the date in the language chosen, delete, undo and redo, and back from the result', async ({ page }, info) => {
+		await page.goto('ar/sign-pdf/');
+		await page.getByTestId('file-input').setInputFiles(pdf('text3.pdf'));
+		await expect(page.getByRole('img', { name: 'صفحة 1 من 3' })).toBeVisible({ timeout: 30_000 });
+		const placed = page.getByTestId('placed-item');
+		const addDate = async (id: string) => {
+			await page.getByRole('button', { name: 'التاريخ' }).click();
+			await page.getByTestId(`date-${id}`).click();
+		};
+		await expect(page.getByTestId('undo')).toBeDisabled();
+		await page.getByRole('button', { name: 'التاريخ' }).click();
+		await page.getByLabel('اليوم', { exact: true }).fill('2026-12-30');
+		await expect(page.getByTestId('date-ar')).toHaveText('٣٠ ديسمبر ٢٠٢٦');
+		await page.screenshot({ path: info.outputPath('dates.png') });
+		await page.getByTestId('date-en').click();
+		await expect(page.getByRole('button', { name: /^30 December 2026/ })).toHaveCount(1);
+		await addDate('digits');
+		await addDate('hijri');
+		await expect(placed).toHaveCount(3);
+		await page.screenshot({ path: info.outputPath('placed.png') });
+
+		// The × on the item itself, then the button above the page.
+		await page.getByTestId('item-x').click();
+		await expect(placed).toHaveCount(2);
+		await placed.first().click();
+		await page.getByTestId('remove-item').click();
+		await expect(placed).toHaveCount(1);
+		await page.getByTestId('undo').click();
+		await page.getByTestId('undo').click();
+		await expect(placed).toHaveCount(3);
+		await page.getByTestId('redo').click();
+		await expect(placed).toHaveCount(2);
+
+		// A move is undone too, with the keyboard.
+		const at = () => placed.first().evaluate((e) => (e as HTMLElement).style.top);
+		const was = await at();
+		await placed.first().press('ArrowUp');
+		await placed.first().press('ArrowUp');
+		expect(await at()).not.toBe(was);
+		await page.keyboard.press('Control+KeyZ');
+		await expect.poll(at).toBe(was);
+
+		// From the result back to the page, with everything still on it.
+		await page.getByTestId('run').click();
+		await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 60_000 });
+		await page.screenshot({ path: info.outputPath('done.png') });
+		await page.getByTestId('step-back').click();
+		await expect(placed).toHaveCount(2, { timeout: 30_000 });
+		await addDate('en');
+		await page.getByTestId('run').click();
+		await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 60_000 });
+		// The arrow at the top does the same.
+		await page.getByRole('link', { name: 'رجوع' }).click();
+		await expect(placed).toHaveCount(3, { timeout: 30_000 });
+
+		// Leaving with work on the page asks first.
+		await page.getByRole('link', { name: 'رجوع' }).click();
+		await page.getByTestId('leave-no').click();
+		await expect(placed).toHaveCount(3);
+		await page.getByRole('link', { name: 'رجوع' }).click();
+		await page.getByTestId('leave-yes').click();
+		await expect(page).toHaveURL(/\/ar\/$/);
+	});
+
+	test('back from the result: arranged pages, a filled form and merged files are still there', async ({ page }) => {
+		const run = async () => {
+			await page.getByTestId('run').click();
+			await expect(page.locator('[data-status="done"]')).toHaveCount(1, { timeout: 60_000 });
+		};
+		await page.goto('en/organize-pdf/');
+		await page.getByTestId('file-input').setInputFiles(pdf('text3.pdf'));
+		await expect(page.getByTestId('page-card')).toHaveCount(3, { timeout: 30_000 });
+		await page.getByRole('button', { name: 'Delete Page 2' }).click();
+		await run();
+		await page.getByTestId('step-back').click();
+		await expect(page.getByTestId('page-card')).toHaveCount(2, { timeout: 30_000 });
+		await run();
+		expect((await open((await grab(page)).bytes)).getPageCount()).toBe(2);
+
+		await page.goto('en/fill-pdf-form/');
+		await page.getByTestId('file-input').setInputFiles(pdf('form.pdf'));
+		await page.getByLabel('city', { exact: true }).fill('Cairo');
+		await run();
+		await page.getByTestId('step-back').click();
+		await expect(page.getByLabel('city', { exact: true })).toHaveValue('Cairo', { timeout: 30_000 });
+		// Another file starts clean.
+		await page.getByRole('button', { name: 'Change' }).click();
+		await page.getByTestId('file-input').setInputFiles(pdf('form.pdf'));
+		await expect(page.getByLabel('city', { exact: true })).not.toHaveValue('Cairo', { timeout: 30_000 });
+
+		await page.goto('en/merge-pdf/');
+		await page.getByTestId('file-input').setInputFiles([pdf('text3.pdf'), pdf('photo.pdf')]);
+		await run();
+		await page.getByTestId('step-back').click();
+		await expect(page.locator('.fcard:not(.add)')).toHaveCount(2);
+		await run();
+		expect((await open((await grab(page)).bytes)).getPageCount()).toBeGreaterThan(3);
 	});
 
 	test('fill a form in Arabic: flattened and editable', async ({ page }) => {

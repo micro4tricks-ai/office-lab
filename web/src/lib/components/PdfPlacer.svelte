@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
+	import { dateTexts, dayOf } from '../editors/dates';
 	import { exportInk, imageToPng, loadSignatureFonts, pngSize, textPng, type FontKey } from '../editors/ink';
 	import { t } from '../i18n';
 	import type { FileData, Lang, Placement } from '../registry/types';
 	import { toSide } from '../side';
 	import Icon from './Icon.svelte';
+	import Ui from './Ui.svelte';
 	import SavedAssets from './SavedAssets.svelte';
 	import { saveAsset, type AssetKind } from '../assets.svelte';
 
@@ -30,12 +32,19 @@
 	let sizes = $state<Size[]>([]);
 	let current = $state(0);
 	let pageUrls = $state<Record<number, string>>({});
-	let items = $state<Item[]>([]);
+	const urls = new Set<string>();
+	const urlOf = (png: FileData) => {
+		const url = URL.createObjectURL(new Blob([png.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
+		urls.add(url);
+		return url;
+	};
+	let seq = 0;
+	// Back from the result: what was on the pages is still there.
+	let items = $state<Item[]>(untrack(() => (placements ?? []).map((p) => ({ ...p, id: ++seq, url: urlOf(p.png), label: p.label ?? '' }))));
 	let selected = $state<number | null>(null);
-	let panel = $state<'draw' | 'type' | 'text' | null>(null);
+	let panel = $state<'draw' | 'type' | 'text' | 'date' | null>(null);
 	let loading = $state(true);
 	let failed = $state(false);
-	let seq = 0;
 	let stage: HTMLDivElement | undefined = $state();
 
 	// Panel fields
@@ -45,9 +54,10 @@
 	let textSize = $state(14);
 	let pad: HTMLCanvasElement | undefined = $state();
 	let inked = $state(false);
+	let day = $state(dayOf(new Date()));
 
 	$effect(() => {
-		placements = items.map(({ page, x, y, w, h, png }) => ({ page, x, y, w, h, png }));
+		placements = items.map(({ page, x, y, w, h, png, label, free }) => ({ page, x, y, w, h, png, label, free }));
 	});
 
 	async function loadPage(n: number) {
@@ -68,7 +78,7 @@
 	});
 	onDestroy(() => {
 		Object.values(pageUrls).forEach((u) => URL.revokeObjectURL(u));
-		items.forEach((i) => URL.revokeObjectURL(i.url));
+		urls.forEach((u) => URL.revokeObjectURL(u));
 	});
 
 	async function go(n: number) {
@@ -78,23 +88,73 @@
 		await loadPage(n);
 	}
 
+	// --- undo and redo ---
+	/** The items as they were, and the page that was open. */
+	type Step = { items: Item[]; page: number };
+	let past = $state.raw<Step[]>([]);
+	let future = $state.raw<Step[]>([]);
+	const now = (): Step => ({ items: items.map((i) => ({ ...i })), page: current });
+	/** Called before a change. Changes of one kind that follow each other quickly (arrow keys) are one step. */
+	let lastKind = '';
+	let lastAt = 0;
+	function remember(kind = '') {
+		const quick = kind !== '' && kind === lastKind && Date.now() - lastAt < 1000;
+		lastKind = kind;
+		lastAt = Date.now();
+		if (quick) return;
+		past = [...past.slice(-99), now()];
+		future = [];
+	}
+	async function step(back: boolean) {
+		const from = back ? past : future;
+		const to = from.at(-1);
+		if (!to) return;
+		if (back) {
+			future = [...future, now()];
+			past = past.slice(0, -1);
+		} else {
+			past = [...past, now()];
+			future = future.slice(0, -1);
+		}
+		lastKind = '';
+		items = to.items;
+		selected = null;
+		if (to.page !== current) await go(to.page);
+	}
+	/** Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z: by the key's place, so an Arabic keyboard works too. */
+	function shortcuts(e: KeyboardEvent) {
+		if (!(e.ctrlKey || e.metaKey) || e.altKey || (e.target as HTMLElement).matches?.('input:not([type="checkbox"]), textarea, select')) return;
+		const redo = e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey);
+		if (!redo && e.code !== 'KeyZ') return;
+		e.preventDefault();
+		void step(!redo);
+	}
+
 	const page = $derived(sizes[current] ?? { w: 595, h: 842 });
+
+	/** In the middle, at the height asked for or the nearest place above it (then below) where it covers no other item. */
+	function freeSpot(w: number, h: number, y: number) {
+		const x = 0.5 - w / 2;
+		const others = items.filter((i) => i.page === current || i.page === -1);
+		const free = (at: number) => at >= 0 && at + h <= 1 && !others.some((i) => x < i.x + i.w && i.x < x + w && at < i.y + i.h && i.y < at + h);
+		for (const way of [-1, 1]) for (let at = y; at >= 0 && at + h <= 1; at += way * 0.01) if (free(at)) return { x, y: at };
+		return { x, y: Math.max(0, y - 0.03 * (others.length % 8)) };
+	}
 
 	/** Adds a PNG to the current page; `printedWidth` in points (else a share of the page). */
 	function add(png: FileData, label: string, { printedWidth = 0, share = 0.3, y = 0.5, keep = false } = {}) {
 		const px = pngSize(png.bytes);
 		const w = Math.min(0.9, printedWidth ? printedWidth / page.w : share);
 		const h = (w * page.w * (px.h / px.w)) / page.h;
+		remember();
 		const item: Item = {
 			id: ++seq,
 			page: current,
-			// Each new item a little aside of the ones already on the page, so none hides another.
-			x: Math.min(1 - w, Math.max(0, 0.5 - w / 2 - 0.12 * (items.filter((i) => i.page === current).length % 4))),
-			y: Math.min(1 - h, Math.max(0, y - h / 2)),
+			...freeSpot(w, h, Math.min(1 - h, Math.max(0, y - h / 2))),
 			w,
 			h,
 			png,
-			url: URL.createObjectURL(new Blob([png.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' })),
+			url: urlOf(png),
 			label,
 			keep
 		};
@@ -112,6 +172,8 @@
 		const bytes = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
 		const w = 0.35;
 		const h = 0.035;
+		remember();
+		const png = { name: 'box.png', type: 'image/png', bytes };
 		items.push({
 			id: ++seq,
 			page: current,
@@ -119,8 +181,8 @@
 			y: 0.3,
 			w,
 			h,
-			png: { name: 'box.png', type: 'image/png', bytes },
-			url: URL.createObjectURL(new Blob([bytes], { type: 'image/png' })),
+			png,
+			url: urlOf(png),
 			label: t(lang, 'place.boxLabel'),
 			free: true
 		});
@@ -141,11 +203,10 @@
 		add(png, typed.trim(), { printedWidth: (w * textSize * 1.6) / h });
 		typed = '';
 	}
-	async function addDate() {
-		const text = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'long' }).format(new Date());
+	async function addDate(text: string) {
 		const png = await textPng(text, { font: 'cairo', color, px: 96, weight: 600 });
-		const { w, h } = pngSize(png.bytes);
-		add(png, text, { printedWidth: (w * 12 * 1.6) / h, y: 0.9 });
+		// Drawn at 96 px, printed as 14 points: the same size in every language.
+		add(png, text, { printedWidth: (pngSize(png.bytes).w * 14) / 96, y: 0.9 });
 	}
 	async function addImage(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
@@ -213,13 +274,13 @@
 	}
 
 	// --- moving and resizing items ---
-	let drag: { id: number; kind: 'move' | 'size'; sx: number; sy: number; x: number; y: number; w: number; h: number } | null = null;
+	let drag: { before: Step; moved: boolean; id: number; kind: 'move' | 'size'; sx: number; sy: number; x: number; y: number; w: number; h: number } | null = null;
 	function startDrag(e: PointerEvent, item: Item, kind: 'move' | 'size') {
 		e.preventDefault();
 		e.stopPropagation();
 		selected = item.id;
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-		drag = { id: item.id, kind, sx: e.clientX, sy: e.clientY, x: item.x, y: item.y, w: item.w, h: item.h };
+		drag = { before: now(), moved: false, id: item.id, kind, sx: e.clientX, sy: e.clientY, x: item.x, y: item.y, w: item.w, h: item.h };
 	}
 	function onDrag(e: PointerEvent) {
 		if (!drag) return;
@@ -228,6 +289,12 @@
 		const r = stage!.getBoundingClientRect();
 		const dx = (e.clientX - drag.sx) / r.width;
 		const dy = (e.clientY - drag.sy) / r.height;
+		if (!drag.moved && (dx || dy)) {
+			drag.moved = true;
+			lastKind = '';
+			past = [...past.slice(-99), drag.before];
+			future = [];
+		}
 		if (drag.kind === 'move') {
 			item.x = Math.min(1 - item.w, Math.max(0, drag.x + dx));
 			item.y = Math.min(1 - item.h, Math.max(0, drag.y + dy));
@@ -243,6 +310,7 @@
 	const endDrag = () => (drag = null);
 
 	function keys(e: KeyboardEvent, item: Item) {
+		if (e.ctrlKey || e.metaKey) return;
 		const step = e.shiftKey ? 0.05 : 0.01;
 		const moves: Record<string, [number, number]> = {
 			ArrowLeft: [-step, 0],
@@ -251,10 +319,12 @@
 			ArrowDown: [0, step]
 		};
 		if (moves[e.key]) {
+			remember(`keys ${item.id}`);
 			const [dx, dy] = moves[e.key];
 			item.x = Math.min(1 - item.w, Math.max(0, item.x + dx));
 			item.y = Math.min(1 - item.h, Math.max(0, item.y + dy));
 		} else if (e.key === '+' || e.key === '=' || e.key === '-') {
+			remember(`keys ${item.id}`);
 			const k = e.key === '-' ? 0.9 : 1.1;
 			const w = Math.min(1 - item.x, Math.max(0.03, item.w * k));
 			item.h = (item.h / item.w) * w;
@@ -264,14 +334,15 @@
 		e.preventDefault();
 	}
 	function remove(id: number) {
-		const item = items.find((i) => i.id === id);
-		if (item) URL.revokeObjectURL(item.url);
+		remember();
 		items = items.filter((i) => i.id !== id);
 		selected = null;
 	}
 	const sel = $derived(items.find((i) => i.id === selected));
 	const shown = $derived(items.filter((i) => i.page === current || i.page === -1));
 </script>
+
+<svelte:window onkeydown={shortcuts} />
 
 <section class="placer" aria-labelledby="place-title">
 	<div class="x-tools" {@attach toSide}>
@@ -299,7 +370,7 @@
 			</label>
 		{/if}
 		{#if mode === 'sign'}
-			<button class="btn" type="button" onclick={addDate}>{t(lang, 'place.date')}</button>
+			<button class="btn" type="button" aria-pressed={panel === 'date'} onclick={() => (panel = panel === 'date' ? null : 'date')}>{t(lang, 'place.date')}</button>
 		{/if}
 	</div>
 
@@ -335,6 +406,19 @@
 				<button class="btn" type="button" onclick={padClear}>{t(lang, 'place.clear')}</button>
 				<button class="btn btn-primary" type="button" onclick={() => padDone()} disabled={!inked}>{t(lang, 'place.use')}</button>
 				<button class="btn" type="button" onclick={() => padDone(true)} disabled={!inked}>{t(lang, 'place.useSave')}</button>
+			</div>
+		</div>
+	{:else if panel === 'date'}
+		<div class="panel">
+			<div class="x-row">
+				<label class="x-field grow"><span>{t(lang, 'place.day')}</span><input type="date" bind:value={day} /></label>
+				<label class="x-field"><span>{t(lang, 'place.color')}</span><input type="color" bind:value={color} /></label>
+			</div>
+			<p class="x-hint">{t(lang, 'place.dateHint')}</p>
+			<div class="dates">
+				{#each dateTexts(day, lang) as d (d.id)}
+					<button class="btn" type="button" dir="auto" onclick={() => addDate(d.text)} data-testid="date-{d.id}">{d.text}</button>
+				{/each}
 			</div>
 		</div>
 	{:else if panel === 'type' || panel === 'text'}
@@ -378,6 +462,7 @@
 	{:else if failed}
 		<p class="err" role="alert">{t(lang, 'err.corrupted')}</p>
 	{:else}
+		<div class="x-bar">
 		<div class="x-pager">
 			<button class="icon" type="button" onclick={() => go(current - 1)} disabled={current === 0} aria-label={t(lang, 'place.prev')}>
 				<Icon name={lang === 'ar' ? 'right' : 'left'} />
@@ -386,6 +471,27 @@
 			<button class="icon" type="button" onclick={() => go(current + 1)} disabled={current >= sizes.length - 1} aria-label={t(lang, 'place.next')}>
 				<Icon name={lang === 'ar' ? 'left' : 'right'} />
 			</button>
+		</div>
+
+		<!-- Always here, above the page: what can be done with the item that is selected, and a way back. -->
+		<div class="x-row selbar" role="toolbar" aria-label={t(lang, 'place.edit')}>
+			<button class="btn" type="button" onclick={() => step(true)} disabled={!past.length} data-testid="undo"><Ui name="arrow-counter-clockwise" />{t(lang, 'place.undo')}</button>
+			<button class="btn" type="button" onclick={() => step(false)} disabled={!future.length} data-testid="redo"><Ui name="arrow-clockwise" />{t(lang, 'place.redo')}</button>
+			<button class="btn" type="button" onclick={() => sel && remove(sel.id)} disabled={!sel} data-testid="remove-item"><Ui name="trash" />{t(lang, 'place.remove')}</button>
+			<label class="check" class:off={!sel}>
+				<input
+					type="checkbox"
+					disabled={!sel}
+					checked={sel?.page === -1}
+					onchange={(e) => {
+						if (!sel) return;
+						remember();
+						sel.page = (e.currentTarget as HTMLInputElement).checked ? -1 : current;
+					}}
+				/>
+				<span>{t(lang, 'place.allPages')}</span>
+			</label>
+		</div>
 		</div>
 
 		<div class="stage-wrap">
@@ -417,25 +523,14 @@
 						<img src={item.url} alt="" draggable="false" />
 						{#if selected === item.id}
 							<span class="handle" role="presentation" onpointerdown={(e) => startDrag(e, item, 'size')}></span>
+							<!-- For the finger and the mouse; the keyboard has Delete, and the button above. -->
+							<span class="del" role="presentation" title={t(lang, 'place.remove')} onpointerdown={(e) => e.stopPropagation()} onclick={() => remove(item.id)} data-testid="item-x"><Ui name="x" w="bold" /></span>
 						{/if}
 					</div>
 				{/each}
 			</div>
 		</div>
 
-		{#if sel}
-			<div class="x-row selbar">
-				<label class="check">
-					<input
-						type="checkbox"
-						checked={sel.page === -1}
-						onchange={(e) => (sel.page = (e.currentTarget as HTMLInputElement).checked ? -1 : current)}
-					/>
-					<span>{t(lang, 'place.allPages')}</span>
-				</label>
-				<button class="btn" type="button" onclick={() => remove(sel.id)}><Icon name="x" />{t(lang, 'place.remove')}</button>
-			</div>
-		{/if}
 		<p class="x-hint" role="status">{kept}</p>
 		<p class="x-hint">{items.length ? t(lang, 'place.count', { n: items.length }) : t(lang, mode === 'redact' ? 'place.redactEmpty' : 'place.empty')}</p>
 	{/if}
@@ -500,6 +595,7 @@
 		flex: 1 1 12rem;
 	}
 	.x-field input[type='text'],
+	.x-field input[type='date'],
 	.x-field select {
 		min-height: var(--tap);
 		padding: 0 var(--space-3);
@@ -595,12 +691,57 @@
 		border: 2px solid #fff;
 		cursor: nwse-resize;
 	}
+	.x-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2) var(--space-5, 28px);
+	}
+	@media (max-width: 599px) {
+		.selbar .btn {
+			padding-inline: 12px;
+		}
+	}
+	.del {
+		position: absolute;
+		/* Outside the corner: a date is a small thing, and must stay readable. */
+		right: 100%;
+		bottom: 100%;
+		margin: 0 -4px -4px 0;
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: var(--danger);
+		color: #fff;
+		border: 2px solid #fff;
+		cursor: pointer;
+	}
+	.del::after {
+		/* A finger needs more room than the eye. */
+		content: '';
+		position: absolute;
+		inset: -8px 2px 2px -8px;
+	}
+	.del :global(.ui) {
+		width: 14px;
+		height: 14px;
+	}
+	.dates {
+		display: grid;
+		gap: var(--space-2);
+	}
+	.check.off {
+		opacity: 0.5;
+	}
 	.keep {
 		align-items: center;
 	}
 	.selbar {
 		align-items: center;
-		justify-content: space-between;
+		justify-content: center;
 	}
 	.check {
 		display: flex;

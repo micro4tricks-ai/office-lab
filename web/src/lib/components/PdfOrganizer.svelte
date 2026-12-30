@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, untrack } from 'svelte';
 	import { t } from '../i18n';
 	import type { FileData, Lang, PagePlan } from '../registry/types';
 	import { toSide } from '../side';
@@ -25,7 +25,10 @@
 	let dragKey = $state<number | null>(null);
 	let live = $state('');
 
+	/** Back from the result: the pages as they were arranged. */
+	const before = untrack(() => plan);
 	$effect(() => {
+		if (loading) return;
 		plan = cards.map((c) => ({ src: c.src, rotate: c.rotate }));
 	});
 
@@ -38,7 +41,7 @@
 				rotate: 0,
 				url: URL.createObjectURL(new Blob([f.bytes as Uint8Array<ArrayBuffer>], { type: f.type }))
 			}));
-			cards = [...all];
+			cards = before?.length ? before.map((p) => ({ ...all[p.src], rotate: p.rotate })) : [...all];
 		} catch {
 			failed = true;
 		}
