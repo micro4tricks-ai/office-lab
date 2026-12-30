@@ -146,15 +146,36 @@ function sendContents(page: Page) {
 	};
 }
 
+/**
+ * Starts the app and connects to its page. On a busy emulator the connection (not the app: its log shows a
+ * normal start) sometimes never answers; then the app is started again, and the log says so.
+ */
+async function attach(device: AndroidDevice): Promise<Page> {
+	for (let go = 1; ; go++) {
+		await device.shell(`am start -n ${ANDROID_ID}/.MainActivity`);
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		try {
+			return await Promise.race([
+				device.webView({ pkg: ANDROID_ID }, { timeout: 25_000 }).then((view) => view.page()),
+				new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error('no connection to the app in 30 s')), 30_000)))
+			]);
+		} catch (e) {
+			if (go === 3) throw e;
+			console.log(`attach ${go}: ${(e as Error).message}; starting the app again`);
+			await device.shell(`am force-stop ${ANDROID_ID}`);
+		} finally {
+			clearTimeout(timer);
+		}
+	}
+}
+
 async function androidPage(device: AndroidDevice, use: (page: Page) => Promise<void>) {
 	emptySaved();
 	await device.shell(`am force-stop ${ANDROID_ID}`);
 	await device.shell(`pm clear ${ANDROID_ID}`);
 	// A long job asks once whether notices may be shown; a system dialog in the middle of a test would cover the page.
 	await device.shell(`pm grant ${ANDROID_ID} android.permission.POST_NOTIFICATIONS`);
-	await device.shell(`am start -n ${ANDROID_ID}/.MainActivity`);
-	const view = await device.webView({ pkg: ANDROID_ID }, { timeout: 60_000 });
-	const page = await view.page();
+	const page = await attach(device);
 	await noPrintDialog(page);
 	sendContents(page);
 	relativeTo(page, 'https://localhost/');
