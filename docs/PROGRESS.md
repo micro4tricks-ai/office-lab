@@ -23,6 +23,13 @@ Brief: the owner's `rozma-fable-prompt.md` (2026-12-22). Part 1 is `docs/QUALITY
 - [ ] Waiting for the owner: the checklist on the phone and the computer, and the decisions listed in PART3.md (PDF to Word and a rotated page, the black-and-white look on dark photos, the way out for a file over the limit, a few words).
 - Not built, said plainly: a way out for a file over the size limit (none exists yet; no fake exit was added), and the three-step strip on the result screen.
 
+## 1.0.3 (branch `apps-1.0.3-sign`)
+The owner's notes on signing (2026-12-30): he could not delete one of several signatures, the date only came in Arabic, and there was no way back after the result.
+- Undo, redo and Delete are always above the page, with an × on the selected item (Ctrl+Z / Ctrl+Y too). New items look for a free place instead of covering each other.
+- The date: any day, five ways of writing it (Arabic, Arabic with 0-9, English, digits, Hijri), and its colour.
+- From a result there is a way back, by a button, the arrow at the top or the phone's Back: the page editors keep what was placed, arranged or typed; a merge keeps its files. Leaving the page editor with work on it asks first.
+- The Android tests keep the system log, because the app once closed during a test on 2026-12-30 and nothing said why.
+
 ## 1.0.2 (branch `apps-1.0.2-mirrors`)
 On 2026-12-30 the owner installed the program and the "Office files" helper stayed at 0 bytes: the only server it was fetched from (LibreOffice's archive) was down (500/503). A helper file can now name more servers (`mirrors` in `packs.json`); a server that fails, breaks off or is silent for 30 seconds is left for the next one, and the download goes on from where it stopped. The checksum is the same for all. LibreOffice has its main download address as the second server; that address drops old versions in time, so it needs renewing with the pack.
 

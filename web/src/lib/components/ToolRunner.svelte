@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { handOff, takeHandoff, takeWanted } from '../handoff';
 	import { fileIcon } from '../file-icon';
@@ -38,8 +38,9 @@
 		lang,
 		cta = $bindable(false),
 		blocked = false,
-		doing = $bindable(null)
-	}: { tool: Tool; lang: Lang; cta?: boolean; blocked?: boolean; doing?: string | null } = $props();
+		doing = $bindable(null),
+		back = $bindable(null)
+	}: { tool: Tool; lang: Lang; cta?: boolean; blocked?: boolean; doing?: string | null; back?: (() => void) | null } = $props();
 
 	const runner = createRunner();
 	onDestroy(runner.dispose);
@@ -153,8 +154,14 @@
 		goto(resolve('/[lang]/[tool]', { lang, tool: 'ocr-pdf' }) + '/');
 	}
 
+	/** What an editor made belongs to one file: another file starts clean. */
+	function clearEdits() {
+		for (const k of ['items', 'plan', 'fields']) delete options[k];
+	}
+
 	function add(files: File[]) {
 		if (!tool.batch) items = [];
+		if (tool.editor) clearEdits();
 		pages = null;
 		if (files[0]) void lookForText(files[0]);
 		for (const file of tool.batch ? files : files.slice(0, 1)) {
@@ -256,12 +263,15 @@
 		items.splice(to, 0, it);
 	}
 
+	/** The files behind a combined result, to go back to. */
+	let combined: Item[] = [];
 	/** Combine tools: every waiting file goes into one job; its result replaces the list. */
 	async function convertCombined(min: number, max = Infinity) {
 		const inputs = items.filter((i) => i.status === 'waiting');
 		countError = inputs.length < min || inputs.length > max;
 		if (countError) return;
 		const before = items;
+		combined = before;
 		items = [
 			{
 				id: ++seq,
@@ -315,6 +325,7 @@
 
 	function reset() {
 		items = [];
+		if (tool.editor) clearEdits();
 		wrongPassword = false;
 		wentInto = null;
 	}
@@ -372,6 +383,39 @@
 	function retry() {
 		for (const i of items) if (!validate(tool, i.file, maxMB)) Object.assign(i, { status: 'waiting', progress: 0, outputs: [], error: undefined, savedAs: undefined });
 	}
+
+	/** From the result, one step back: the editor with what was placed, the list of files, or the settings. */
+	function stepBack() {
+		if (tool.combine) items = combined;
+		wentInto = null;
+		retry();
+	}
+	const canStepBack = $derived(finished && items.some((i) => i.status === 'done'));
+	$effect(() => {
+		back = canStepBack ? stepBack : null;
+	});
+	// The phone's own Back (and Alt+Left) does the same; leaving the page editor with work on it asks first.
+	beforeNavigate((nav) => {
+		if (nav.willUnload) return;
+		if (canStepBack && nav.type === 'popstate') {
+			nav.cancel();
+			stepBack();
+		} else if (!sure && nav.to && editing && tool.editor === 'place' && (options.items as Placement[] | undefined)?.length) {
+			nav.cancel();
+			const { type, to } = nav;
+			const delta = type === 'popstate' ? nav.delta : undefined;
+			leave = () => {
+				sure = true;
+				leave = null;
+				if (delta) history.go(delta);
+				else goto(to.url);
+			};
+		}
+	});
+	/** Where the person was going when work was still on the page; asked about in a dialog. */
+	let leave = $state.raw<(() => void) | null>(null);
+	let sure = false;
+	const focusIt = (node: HTMLElement) => node.focus();
 </script>
 
 {#snippet filebar(item: Item)}
@@ -557,7 +601,9 @@
 						<button class="btn act big wide" type="button" onclick={() => saveAll(lang, outputs)}><Ui name="floppy-disk" w="fill" />{t(lang, 'result.downloadAll')}</button>
 					{/if}
 				{/if}
-				{#if visible.length && !tool.combine && !tool.editor}<button class="btn act-soft wide" type="button" onclick={retry}><Ui name="sliders-horizontal" />{t(lang, 'tool.settings')}</button>{/if}
+				{#if canStepBack && (visible.length || tool.combine || tool.editor)}
+					<button class="btn act-soft wide" type="button" onclick={stepBack} data-testid="step-back"><Ui name={tool.editor || tool.combine ? (lang === 'ar' ? 'arrow-right' : 'arrow-left') : 'sliders-horizontal'} />{t(lang, tool.editor ? 'tool.backEdit' : tool.combine ? 'tool.backFiles' : 'tool.settings')}</button>
+				{/if}
 				<button class="btn ghost wide" type="button" onclick={reset}><Ui name="plus" />{t(lang, 'tool.again')}</button>
 			{:else}
 				<div class="opts">
@@ -613,6 +659,20 @@
 		}}
 	/>
 </div>
+
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (leave = null)} />
+{#if leave}
+	<div class="scrim">
+		<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="lvt" aria-describedby="lvd" data-testid="leave">
+			<h2 class="dtitle" id="lvt">{t(lang, 'tool.leaveTitle')}</h2>
+			<p id="lvd">{t(lang, 'tool.leave')}</p>
+			<div class="dacts">
+				<button class="btn line" type="button" onclick={() => leave?.()} data-testid="leave-yes">{t(lang, 'tool.leaveYes')}</button>
+				<button class="btn act" type="button" onclick={() => (leave = null)} {@attach focusIt} data-testid="leave-no">{t(lang, 'tool.leaveNo')}</button>
+			</div>
+		</div>
+	</div>
+{/if}
 
 <style>
 	.into {

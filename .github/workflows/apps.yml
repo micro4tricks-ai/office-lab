@@ -182,5 +182,6 @@ jobs:
           name: android-${{ matrix.shard }}
           path: |
             web/app-results/*.json
+            web/app-results/logcat.txt
             web/app-results/shots
           retention-days: 14

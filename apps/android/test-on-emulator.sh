@@ -4,9 +4,15 @@ set -uo pipefail
 id=io.github.micro4tricks_ai.rozma
 adb install -r ../apps/android/out/test.apk || exit 1
 adb shell dumpsys webviewupdate | grep -i "current webview"
+# Why the app closed, if it does: crashes, and what the system stopped.
+mkdir -p app-results
+adb logcat -c
+adb logcat -v time ActivityManager:I AndroidRuntime:E DEBUG:F libc:F lowmemorykiller:I chromium:W '*:S' > app-results/logcat.txt 2>&1 &
+log=$!
 # The global limit ends a stuck run while its results can still be written.
 npx playwright test -c playwright.apps.config.ts --shard "${SHARD:-1/1}" --global-timeout 2400000
 code=$?
+kill $log 2>/dev/null
 mkdir -p app-results/shots
 shot() { adb shell am force-stop $id; adb shell am start -n $id/.MainActivity >/dev/null; sleep 25; adb exec-out screencap -p > "app-results/shots/android-$1.png"; }
 shot phone
