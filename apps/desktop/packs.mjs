@@ -157,7 +157,10 @@ const hashOf = (path) =>
 		createReadStream(path).on('data', (d) => h.update(d)).on('end', () => done(h.digest('hex'))).on('error', fail);
 	});
 
-/** One file into downloads/; a broken-off download goes on from where it stopped. */
+// A server that says nothing for this long is given up, and the next one is asked.
+const SILENCE = Number(process.env.OFFICE_LAB_PACK_SILENCE) || 30_000;
+
+/** One file into downloads/; a broken-off download goes on from where it stopped, from another server when there is one. */
 async function fetchFile(f, job) {
 	const to = join(root, 'downloads', f.name);
 	const before = job.done;
@@ -170,28 +173,43 @@ async function fetchFile(f, job) {
 	}
 	if (!existsSync(to) || statSync(to).size !== f.size) {
 		const part = `${to}.part`;
+		const urls = [f.url, ...(f.mirrors ?? [])];
 		for (let tries = 0; ; tries++) {
 			const have = existsSync(part) ? statSync(part).size : 0;
 			job.done = before + have;
 			if (have >= f.size) break;
+			const quiet = new AbortController();
+			let timer;
+			const heard = () => {
+				clearTimeout(timer);
+				timer = setTimeout(() => quiet.abort(), SILENCE);
+			};
 			try {
-				const res = await net.fetch(f.url, { signal: job.stop.signal, headers: have ? { range: `bytes=${have}-` } : {} });
+				heard();
+				const res = await net.fetch(urls[tries % urls.length], { signal: AbortSignal.any([job.stop.signal, quiet.signal]), headers: have ? { range: `bytes=${have}-` } : {} });
 				if (!res.ok) throw new Error(`HTTP ${res.status}`);
 				const go = res.status === 206;
+				const length = Number(res.headers.get('content-length'));
+				if (!go && length && length !== f.size) throw new Error(`${length} bytes instead of ${f.size}`);
 				if (!go) job.done = before;
 				const out = createWriteStream(part, { flags: go ? 'a' : 'w' });
 				try {
 					for await (const piece of res.body) {
+						heard();
 						if (!out.write(piece)) await new Promise((r) => out.once('drain', r));
 						job.done += piece.length;
 					}
 				} finally {
 					await new Promise((r) => out.end(r));
 				}
+				if (statSync(part).size < f.size) throw new Error('the download broke off');
 				break;
 			} catch (e) {
-				if (job.stop.signal.aborted || tries === 4) throw Object.assign(new Error(e.message), { why: 'network' });
-				await new Promise((r) => setTimeout(r, 1500 * (tries + 1)));
+				if (job.stop.signal.aborted || tries >= 4 * urls.length) throw Object.assign(new Error(e.message), { why: 'network' });
+				// The next server is asked at once; after a full round, wait a little.
+				if ((tries + 1) % urls.length === 0) await new Promise((r) => setTimeout(r, 1500 * ((tries + 1) / urls.length)));
+			} finally {
+				clearTimeout(timer);
 			}
 		}
 		await gone(to);
