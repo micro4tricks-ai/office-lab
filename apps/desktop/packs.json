@@ -11,7 +11,10 @@
 					"url": "https://downloadarchive.documentfoundation.org/libreoffice/old/26.8.3.1/win/x86_64/LibreOffice_26.8.3.1_Win_x86-64.msi",
 					"name": "LibreOffice_26.8.3.1_Win_x86-64.msi",
 					"size": 376311808,
-					"sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94"
+					"sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94",
+					"mirrors": [
+						"https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi"
+					]
 				}
 			]
 		},
@@ -22,7 +25,10 @@
 					"url": "https://downloadarchive.documentfoundation.org/libreoffice/old/26.8.3.1/deb/x86_64/LibreOffice_26.8.3.1_Linux_x86-64_deb.tar.gz",
 					"name": "LibreOffice_26.8.3.1_Linux_x86-64_deb.tar.gz",
 					"size": 221377373,
-					"sha256": "e7cd3538e85818ff9dd9bb65386769fde927011242aace5a144989f4000dcabf"
+					"sha256": "e7cd3538e85818ff9dd9bb65386769fde927011242aace5a144989f4000dcabf",
+					"mirrors": [
+						"https://download.documentfoundation.org/libreoffice/stable/26.8.3/deb/x86_64/LibreOffice_26.8.3_Linux_x86-64_deb.tar.gz"
+					]
 				}
 			]
 		}

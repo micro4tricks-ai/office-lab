@@ -23,6 +23,9 @@ Brief: the owner's `rozma-fable-prompt.md` (2026-12-22). Part 1 is `docs/QUALITY
 - [ ] Waiting for the owner: the checklist on the phone and the computer, and the decisions listed in PART3.md (PDF to Word and a rotated page, the black-and-white look on dark photos, the way out for a file over the limit, a few words).
 - Not built, said plainly: a way out for a file over the size limit (none exists yet; no fake exit was added), and the three-step strip on the result screen.
 
+## 1.0.2 (branch `apps-1.0.2-mirrors`)
+On 2026-12-30 the owner installed the program and the "Office files" helper stayed at 0 bytes: the only server it was fetched from (LibreOffice's archive) was down (500/503). A helper file can now name more servers (`mirrors` in `packs.json`); a server that fails, breaks off or is silent for 30 seconds is left for the next one, and the download goes on from where it stopped. The checksum is the same for all. LibreOffice has its main download address as the second server; that address drops old versions in time, so it needs renewing with the pack.
+
 ## 1.0.1 (branch `apps-1.0.1`)
 The owner asked for the five decisions left by the quality review to be carried out as recommended and released as 1.0.1 (2026-12-23). What was done and measured is in `docs/quality-review/PART3.md`: PDF to Word keeps the text of a turned page, the scanner's black and white in poor light, a way on for a file over the limit, one set of Arabic words, a one-line scanner tab. This release is also the first real test of updating from inside an installed program (1.0.0 to 1.0.1).
 
