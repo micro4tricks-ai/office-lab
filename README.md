@@ -87,7 +87,7 @@
 
 - **ويندوز:** تظهر عند أول تشغيل نافذة زرقاء لأن البرنامج غير موقَّع بشهادة مدفوعة. اضغط **More info** ثم **Run anyway**.
 - **أندرويد:** وافق على «التثبيت من هذا المصدر» عندما يسألك الهاتف.
-- بعض الأدوات على الحاسوب (Word وExcel والكتب والفيديو) تحتاج برنامجًا مساعدًا مجانيًا يُنزَّل من داخل روزمة مرة واحدة، مع عرض حجمه أولًا.
+- تحتاج بعض الأدوات إلى برنامج مساعد مجاني أو نموذج ذكاء اصطناعي تُنزِّله روزمة مرة واحدة بعد أن تعرض عليك حجمه، ثم تعمل دون إنترنت. على الحاسوب: Word وExcel وPowerPoint، والكتب الإلكترونية، وبعض ملفات الصوت والفيديو، وتحويل المستندات، والضغط القوي لملفات PDF وإصلاحها وصيغة PDF/A. وعلى الحاسوب والهاتف: الترجمة، وإزالة الخلفية، وتكبير الصور. أما حفظ صفحة إنترنت بصيغة PDF أو صورة (على الحاسوب) فيحتاج إلى الإنترنت دائمًا.
 
 [سياسة الخصوصية](docs/PRIVACY.md) · [الصيغ المدعومة](docs/FORMATS.md) · [أبلغ عن مشكلة أو اقترح فكرة](https://github.com/micro4tricks-ai/office-lab/issues/new/choose)
 
@@ -129,7 +129,7 @@ Everything is under [Releases](https://github.com/micro4tricks-ai/office-lab/rel
 
 - **Windows:** a blue window appears on first start because the program is not signed with a paid certificate. Press **More info**, then **Run anyway**.
 - **Android:** allow "install from this source" when the phone asks.
-- Some computer tools (Word, Excel, ebooks, video) need a free helper program that Rozma downloads once, after showing you its size.
+- Some tools need a free helper program or an AI model that Rozma downloads once, after showing you its size; after that they work offline. On a computer: Word, Excel, PowerPoint, ebooks, some audio and video, document conversion, strong PDF compression, PDF repair and PDF/A. On a computer or a phone: translation, background removal and picture enlarging. Saving a web page as a PDF or a picture (on a computer) always needs the internet.
 
 [Privacy policy](docs/PRIVACY.md) · [Supported formats](docs/FORMATS.md) · [Report a problem or suggest an idea](https://github.com/micro4tricks-ai/office-lab/issues/new/choose)
 
