@@ -14,7 +14,6 @@ const SHELL = `shell-${version}`;
 const PAGES = 'pages';
 const FILES = 'files';
 const INBOX = 'share-inbox';
-const KEEP = [SHELL, PAGES, FILES, INBOX];
 
 const scope = new URL(self.registration.scope);
 const at = (path: string) => new URL(path, scope).href;
@@ -69,7 +68,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		(async () => {
-			for (const key of await caches.keys()) if (!KEEP.includes(key)) await caches.delete(key);
+			// Other sites share this origin (Mihrab, Developer Journey): delete only this site's own old shells.
+			for (const key of await caches.keys()) if (/^shell-\d+$/.test(key) && key !== SHELL) await caches.delete(key);
 			// Drop build files and static files this version no longer has (keep all if the list is unreachable).
 			const workers = await workerFiles().catch(() => null);
 			if (workers) {
