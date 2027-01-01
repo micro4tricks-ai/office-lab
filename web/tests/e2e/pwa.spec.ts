@@ -69,6 +69,20 @@ test('files from the Share menu reach the chosen tool', async ({ page }) => {
 	await expect(page.getByText('note.txt')).toBeVisible();
 });
 
+test('what the other sites on this address have saved stays', async ({ page }) => {
+	// GitHub Pages serves several sites from one address, and they share one store of saved files.
+	const others = ['shell-v73-0a1b2c', 'quran-v1', 'site-202612318'];
+	await page.goto('offline-files.json'); // no service worker yet
+	await page.evaluate(async (names) => {
+		for (const name of names) await (await caches.open(name)).put('/saved', new Response(name));
+	}, [...others, 'shell-1']);
+	await page.goto('en/');
+	await controlled(page);
+	const left = await page.evaluate(() => caches.keys());
+	expect(left).toEqual(expect.arrayContaining(others));
+	expect(left).not.toContain('shell-1'); // this site's own old shell
+});
+
 test('the share page explains when nothing was shared', async ({ page }) => {
 	await page.goto('ar/share/');
 	await expect(page.getByText('لا توجد ملفات مُشارَكة الآن.', { exact: false })).toBeVisible();
